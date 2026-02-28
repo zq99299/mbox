@@ -1,0 +1,133 @@
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f7fafc;
+}
+
+.container {
+  padding: 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.input-section,
+.output-section {
+  margin-bottom: 20px;
+}
+
+.input-section h3,
+.output-section h3 {
+  margin: 0 0 10px 0;
+  color: #2d3748;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#json-input {
+  width: 100%;
+  height: 200px;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  resize: vertical;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+}
+
+.controls {
+  margin-bottom: 20px;
+}
+
+.controls button {
+  padding: 8px 16px;
+  margin-right: 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.controls button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.controls button:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+#format-btn {
+  background-color: #3182ce;
+  color: white;
+}
+
+#format-btn:hover {
+  background-color: #2c5282;
+}
+
+#clear-btn {
+  background-color: #e2e8f0;
+  color: #4a5568;
+}
+
+#clear-btn:hover {
+  background-color: #cbd5e0;
+}
+
+#copy-btn {
+  background-color: #38a169;
+  color: white;
+}
+
+#copy-btn:hover {
+  background-color: #2f855a;
+}
+
+#json-output {
+  width: 100%;
+  min-height: 200px;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background-color: white;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow: auto;
+}
+
+.error-section {
+  padding: 10px;
+  border-radius: 4px;
+  margin-top: 10px;
+  color: #c53030;
+  background-color: #fed7d7;
+  border: 1px solid #feb2b2;
+  display: none;
+}
+
+/* 语法高亮 */
+.key {
+  color: #2563eb;
+}
+
+.string {
+  color: #22c55e;
+}
+
+.number {
+  color: #f59e0b;
+}
+
+.boolean {
+  color: #d97706;
+}
+
+.null {
+  color: #6b7280;
+}

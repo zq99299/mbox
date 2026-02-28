@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>mbox - JSON格式化工具</title>
+  <link rel="stylesheet" href="../../assets/css/mbox-global.css">
+  <style>
+    header {
+      padding: var(--spacing-md);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--card-background);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .header-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    
+    .header-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    
+    .container {
+      padding: var(--spacing-lg);
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    
+    .input-section,
+    .output-section {
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .input-section h3,
+    .output-section h3 {
+      margin-bottom: var(--spacing-sm);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    #json-input {
+      width: 100%;
+      height: 200px;
+      padding: var(--spacing-md);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-sm);
+      resize: vertical;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+      background-color: var(--card-background);
+    }
+    
+    .controls {
+      margin-bottom: var(--spacing-lg);
+      display: flex;
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
+    }
+    
+    .controls button {
+      flex: 1;
+      min-width: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-xs);
+    }
+    
+    .controls button::before {
+      content: "";
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    
+    #format-btn::before {
+      content: "✏️";
+    }
+    
+    #clear-btn::before {
+      content: "🗑️";
+    }
+    
+    #copy-btn::before {
+      content: "📋";
+    }
+    
+    #json-input {
+      transition: all var(--transition-normal);
+    }
+    
+    #json-input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+    }
+    
+    #json-output {
+      transition: all var(--transition-normal);
+    }
+    
+    .error-section {
+      animation: fadeIn var(--transition-normal);
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .success-message {
+      padding: var(--spacing-md);
+      border-radius: var(--border-radius-sm);
+      margin-top: var(--spacing-md);
+      color: var(--success-color);
+      background-color: rgba(56, 161, 105, 0.1);
+      border-left: 4px solid var(--success-color);
+      display: none;
+      animation: fadeIn var(--transition-normal);
+    }
+    
+    /* 页面加载动画 */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(49, 130, 206, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--primary-color);
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    
+    /* 按钮点击动画 */
+    .btn-clicked {
+      transform: scale(0.95);
+      transition: transform var(--transition-fast);
+    }
+    
+    /* 输入框和输出框动画 */
+    #json-input,
+    #json-output {
+      transition: all var(--transition-normal);
+    }
+    
+    #json-input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+      transform: translateY(-1px);
+    }
+    
+    #json-output {
+      transition: all var(--transition-normal);
+    }
+    
+    #json-output:hover {
+      box-shadow: var(--shadow-md);
+    }
+    
+    #json-output {
+      width: 100%;
+      min-height: 200px;
+      padding: var(--spacing-md);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-sm);
+      background-color: var(--card-background);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .error-section {
+      padding: var(--spacing-md);
+      border-radius: var(--border-radius-sm);
+      margin-top: var(--spacing-md);
+      color: var(--error-color);
+      background-color: rgba(229, 62, 62, 0.1);
+      border-left: 4px solid var(--error-color);
+      display: none;
+    }
+    
+    /* 语法高亮 */
+    .key {
+      color: var(--primary-color);
+    }
+    
+    .string {
+      color: var(--secondary-color);
+    }
+    
+    .number {
+      color: var(--accent-color);
+    }
+    
+    .boolean {
+      color: var(--accent-dark);
+    }
+    
+    .null {
+      color: var(--text-muted);
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      body {
+        font-size: 13px;
+      }
+      
+      header {
+        padding: var(--spacing-sm);
+      }
+      
+      .header-title {
+        font-size: 16px;
+      }
+      
+      .container {
+        padding: var(--spacing-md);
+      }
+      
+      #json-input {
+        height: 150px;
+      }
+      
+      #json-output {
+        min-height: 150px;
+      }
+      
+      .controls {
+        flex-direction: column;
+      }
+      
+      .controls button {
+        width: 100%;
+        min-width: unset;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .header-title {
+        font-size: 14px;
+      }
+      
+      .header-subtitle {
+        font-size: 10px;
+      }
+      
+      #json-input {
+        height: 120px;
+      }
+      
+      #json-output {
+        min-height: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-title">mbox · JSON格式化工具</div>
+    <div class="header-subtitle">高性能 · 智能修复</div>
+  </header>
+  
+  <div class="container">
+    <div class="input-section">
+      <h3>输入JSON</h3>
+      <textarea id="json-input" placeholder="在此粘贴JSON数据..."></textarea>
+    </div>
+    
+    <div class="controls">
+      <button class="btn-primary" id="format-btn">格式化</button>
+      <button class="btn-muted" id="clear-btn">清空</button>
+      <button class="btn-secondary" id="copy-btn">复制结果</button>
+    </div>
+    
+    <div class="output-section">
+      <h3>格式化结果</h3>
+      <pre id="json-output"></pre>
+    </div>
+    
+    <div class="error-section" id="error-message"></div>
+    <div class="success-message" id="success-message"></div>
+  </div>
+  
+  <script src="index.js"></script>
+</body>
+</html>

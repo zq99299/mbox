@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>mbox - 设置</title>
+  <link rel="stylesheet" href="../assets/css/mbox-global.css">
+  <style>
+    .container {
+      padding: var(--spacing-xl);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .page-title {
+      color: var(--text-primary);
+      font-size: 24px;
+      margin-bottom: var(--spacing-lg);
+      text-align: center;
+    }
+    
+    .setting-card {
+      background-color: var(--card-background);
+      border-radius: var(--border-radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+      transition: box-shadow var(--transition-normal);
+    }
+    
+    .setting-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    
+    .setting-label {
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: var(--spacing-xs);
+      font-size: 14px;
+    }
+    
+    .setting-value {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="page-title">mbox - 设置</h1>
+    
+    <div class="setting-card">
+      <div class="setting-label">插件版本</div>
+      <div class="setting-value">1.0.0</div>
+    </div>
+    
+    <div class="setting-card">
+      <div class="setting-label">关于</div>
+      <div class="setting-value">mbox - 我的工具箱，专为开发者打造</div>
+    </div>
+    
+    <div class="setting-card">
+      <div class="setting-label">功能</div>
+      <div class="setting-value">JSON格式化工具</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /* mbox 全局样式 */
 :root {
-  /* 色彩方案 */
+  /* 色彩方案 - 浅色主题 */
   --primary-color: #3182ce;
   --primary-dark: #2c5282;
   --secondary-color: #38a169;
@@ -37,6 +37,19 @@
   --transition-fast: 0.15s ease;
   --transition-normal: 0.2s ease;
   --transition-slow: 0.3s ease;
+}
+
+/* 深色主题 */
+body.dark-theme {
+  --background-color: #1a202c;
+  --card-background: #2d3748;
+  --text-primary: #f7fafc;
+  --text-secondary: #e2e8f0;
+  --text-muted: #a0aec0;
+  --border-color: #4a5568;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
 }
 
 /* 全局重置 */

@@ -4,6 +4,16 @@ document.addEventListener('DOMContentLoaded', function() {
   const formatBtn = document.getElementById('format-btn');
   const clearBtn = document.getElementById('clear-btn');
   const copyBtn = document.getElementById('copy-btn');
+  const loadBtn = document.getElementById('load-btn');
+  const fileInput = document.getElementById('file-input');
+  const layoutBtn = document.getElementById('layout-btn');
+  const layoutContainer = document.getElementById('layout-container');
+  const resizeHandle = document.getElementById('resize-handle');
+  const sampleBtn = document.getElementById('sample-btn');
+  const sampleMenu = document.getElementById('sample-menu');
+  const copyOutputBtn = document.getElementById('copy-output-btn');
+  const viewToggleBtn = document.getElementById('view-toggle-btn');
+  const jsonMetadata = document.getElementById('json-metadata');
   const errorMessage = document.getElementById('error-message');
   const successMessage = document.getElementById('success-message');
   const themeToggle = document.getElementById('theme-toggle');
@@ -30,6 +40,10 @@ document.addEventListener('DOMContentLoaded', function() {
       if (success) {
         // 显示格式化结果并添加语法高亮
         jsonOutput.innerHTML = syntaxHighlight(result);
+        // 更新元数据内容
+        if (typeof updateMetadata === 'function') {
+          updateMetadata(result);
+        }
         hideError();
         console.log(`JSON格式化完成，用时: ${time.toFixed(2)}ms`);
       } else {
@@ -72,6 +86,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const endTime = performance.now();
         // 显示格式化结果并添加语法高亮
         jsonOutput.innerHTML = syntaxHighlight(formatted);
+        // 更新元数据内容
+        if (typeof updateMetadata === 'function') {
+          updateMetadata(formatted);
+        }
         hideError();
         showSuccess('JSON格式化成功!');
         console.log(`JSON格式化完成，用时: ${(endTime - startTime).toFixed(2)}ms`);
@@ -106,6 +124,483 @@ document.addEventListener('DOMContentLoaded', function() {
       showError('复制失败，请手动复制');
     });
   });
+
+  // 加载文件按钮点击事件
+  loadBtn.addEventListener('click', function() {
+    addButtonClickEffect(this);
+    fileInput.click();
+  });
+
+  // 文件选择事件
+  fileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) {
+      return;
+    }
+
+    // 检查文件类型
+    if (!file.name.endsWith('.json')) {
+      showError('请选择JSON文件');
+      return;
+    }
+
+    // 读取文件
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const content = e.target.result;
+        jsonInput.value = content;
+        showSuccess('文件加载成功!');
+      } catch (error) {
+        showError('文件读取失败: ' + error.message);
+      }
+    };
+
+    reader.onerror = function() {
+      showError('文件读取失败');
+    };
+
+    reader.readAsText(file);
+  });
+
+  // 布局切换功能
+  function initLayout() {
+    // 加载保存的布局设置
+    try {
+      if (chrome && chrome.storage && chrome.storage.sync) {
+        chrome.storage.sync.get('layout', function(result) {
+          const currentLayout = result.layout || 'horizontal';
+          updateLayout(currentLayout);
+        });
+      } else {
+        // 在非插件环境中使用 localStorage
+        const currentLayout = localStorage.getItem('layout') || 'horizontal';
+        updateLayout(currentLayout);
+      }
+    } catch (error) {
+      // 处理错误，默认使用水平布局
+      updateLayout('horizontal');
+    }
+
+    // 绑定布局切换事件
+    layoutBtn.addEventListener('click', function() {
+      addButtonClickEffect(this);
+      
+      try {
+        if (chrome && chrome.storage && chrome.storage.sync) {
+          chrome.storage.sync.get('layout', function(result) {
+            const currentLayout = result.layout || 'horizontal';
+            const newLayout = currentLayout === 'horizontal' ? 'vertical' : 'horizontal';
+            
+            // 保存新布局
+            chrome.storage.sync.set({ 'layout': newLayout }, function() {
+              updateLayout(newLayout);
+            });
+          });
+        } else {
+          // 在非插件环境中使用 localStorage
+          const currentLayout = localStorage.getItem('layout') || 'horizontal';
+          const newLayout = currentLayout === 'horizontal' ? 'vertical' : 'horizontal';
+          localStorage.setItem('layout', newLayout);
+          updateLayout(newLayout);
+        }
+      } catch (error) {
+        // 处理错误，直接切换布局
+        const currentLayout = layoutContainer.classList.contains('horizontal') ? 'horizontal' : 'vertical';
+        const newLayout = currentLayout === 'horizontal' ? 'vertical' : 'horizontal';
+        updateLayout(newLayout);
+      }
+    });
+
+    // 更新布局
+    window.updateLayout = function(layout) {
+      if (layout === 'horizontal') {
+        layoutContainer.classList.add('horizontal');
+        // 更换为垂直布局图标
+        const iconElement = layoutBtn.querySelector('.btn-icon');
+        if (iconElement) {
+          iconElement.innerHTML = '<rect x="3" y="3" width="18" height="7"></rect><rect x="3" y="14" width="18" height="7"></rect>';
+        }
+      } else {
+        layoutContainer.classList.remove('horizontal');
+        // 更换为水平布局图标
+        const iconElement = layoutBtn.querySelector('.btn-icon');
+        if (iconElement) {
+          iconElement.innerHTML = '<rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>';
+        }
+      }
+      
+      // 更新调整手柄的可见性
+      if (typeof updateResizeHandleVisibility === 'function') {
+        updateResizeHandleVisibility();
+      }
+    }
+  }
+
+  // 初始化布局
+  initLayout();
+
+  // 示例数据功能
+  function initSampleData() {
+    // 显示/隐藏示例数据菜单
+    sampleBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      addButtonClickEffect(this);
+      sampleMenu.style.display = sampleMenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // 点击其他地方关闭菜单
+    document.addEventListener('click', function(e) {
+      if (!sampleBtn.contains(e.target) && !sampleMenu.contains(e.target)) {
+        sampleMenu.style.display = 'none';
+      }
+    });
+
+    // 菜单选项点击事件
+    const sampleItems = document.querySelectorAll('.sample-menu-item');
+    sampleItems.forEach(item => {
+      item.addEventListener('click', function() {
+        const type = this.getAttribute('data-type');
+        const sampleData = generateSampleData(type);
+        jsonInput.value = sampleData;
+        sampleMenu.style.display = 'none';
+        showSuccess('示例数据已加载!');
+      });
+    });
+
+    // 生成示例数据
+    function generateSampleData(type) {
+      switch (type) {
+        case 'simple':
+          return JSON.stringify({
+            name: 'John Doe',
+            age: 30,
+            email: 'john@example.com',
+            isActive: true,
+            hobbies: ['reading', 'gaming', 'hiking'],
+            address: {
+              street: '123 Main St',
+              city: 'New York',
+              country: 'USA'
+            }
+          }, null, 2);
+        
+        case 'nested':
+          return JSON.stringify({
+            company: 'Tech Corp',
+            employees: [
+              {
+                id: 1,
+                name: 'Alice Smith',
+                position: 'Software Engineer',
+                department: 'Engineering',
+                contact: {
+                  email: 'alice@techcorp.com',
+                  phone: '555-1234',
+                  address: {
+                    street: '456 Oak Ave',
+                    city: 'San Francisco',
+                    country: 'USA',
+                    zipCode: '94107'
+                  }
+                },
+                skills: ['JavaScript', 'React', 'Node.js'],
+                projects: [
+                  {
+                    name: 'Website Redesign',
+                    status: 'completed',
+                    timeline: {
+                      start: '2023-01-01',
+                      end: '2023-03-15'
+                    }
+                  }
+                ]
+              }
+            ],
+            departments: ['Engineering', 'Marketing', 'Finance', 'HR'],
+            headquarters: {
+              location: 'San Francisco',
+              building: 'Tech Tower',
+              floors: 20
+            }
+          }, null, 2);
+        
+        case 'large':
+          // 生成大于 1M 的 JSON
+          const largeData = {
+            items: []
+          };
+          // 大约生成 1.5M 的数据
+          for (let i = 0; i < 10000; i++) {
+            largeData.items.push({
+              id: i,
+              name: `Item ${i}`,
+              description: `This is a description for item ${i}. It contains some sample text to increase the size of the JSON data.`,
+              price: Math.random() * 1000,
+              quantity: Math.floor(Math.random() * 100),
+              category: `Category ${i % 10}`,
+              tags: [`tag${i % 5}`, `tag${(i + 1) % 5}`, `tag${(i + 2) % 5}`],
+              createdAt: new Date(Date.now() - i * 86400000).toISOString(),
+              updatedAt: new Date(Date.now() - i * 43200000).toISOString()
+            });
+          }
+          return JSON.stringify(largeData, null, 2);
+        
+        case 'extra-large':
+          // 生成大于 10M 的 JSON
+          const extraLargeData = {
+            items: []
+          };
+          // 大约生成 10M 的数据
+          for (let i = 0; i < 70000; i++) {
+            extraLargeData.items.push({
+              id: i,
+              name: `Item ${i}`,
+              description: `This is a description for item ${i}. It contains some sample text to increase the size of the JSON data. This is additional text to make each item larger.`,
+              price: Math.random() * 1000,
+              quantity: Math.floor(Math.random() * 100),
+              category: `Category ${i % 10}`,
+              tags: [`tag${i % 5}`, `tag${(i + 1) % 5}`, `tag${(i + 2) % 5}`, `tag${(i + 3) % 5}`],
+              createdAt: new Date(Date.now() - i * 86400000).toISOString(),
+              updatedAt: new Date(Date.now() - i * 43200000).toISOString(),
+              metadata: {
+                source: `Source ${i % 3}`,
+                priority: i % 5,
+                status: ['active', 'inactive', 'pending'][i % 3],
+                lastModifiedBy: `user${i % 100}`
+              }
+            });
+          }
+          return JSON.stringify(extraLargeData, null, 2);
+        
+        default:
+          return JSON.stringify({ message: 'No sample data selected' });
+      }
+    }
+  }
+
+  // 初始化示例数据功能
+  initSampleData();
+
+  // 分屏调整功能
+  function initResizeHandle() {
+    let isResizing = false;
+    let startX;
+    let startWidth;
+    let inputSection = document.querySelector('.input-section');
+    let outputSection = document.querySelector('.output-section');
+
+    // 加载保存的宽度设置
+    try {
+      if (chrome && chrome.storage && chrome.storage.sync) {
+        chrome.storage.sync.get('inputWidth', function(result) {
+          if (result.inputWidth) {
+            inputSection.style.flex = `0 0 ${result.inputWidth}%`;
+            outputSection.style.flex = `1`;
+          }
+        });
+      } else if (localStorage) {
+        const savedWidth = localStorage.getItem('inputWidth');
+        if (savedWidth) {
+          inputSection.style.flex = `0 0 ${savedWidth}%`;
+          outputSection.style.flex = `1`;
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load saved width:', error);
+    }
+
+    // 鼠标按下事件
+    resizeHandle.addEventListener('mousedown', function(e) {
+      isResizing = true;
+      startX = e.clientX;
+      startWidth = inputSection.getBoundingClientRect().width;
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    });
+
+    // 鼠标移动事件
+    document.addEventListener('mousemove', function(e) {
+      if (!isResizing) return;
+
+      const containerWidth = layoutContainer.getBoundingClientRect().width;
+      const handleWidth = resizeHandle.getBoundingClientRect().width + 16; // 包括边距
+      const deltaX = e.clientX - startX;
+      const newWidth = startWidth + deltaX;
+      const newWidthPercent = (newWidth / containerWidth) * 100;
+
+      // 限制最小宽度为 20%
+      if (newWidthPercent > 20 && newWidthPercent < 80) {
+        inputSection.style.flex = `0 0 ${newWidthPercent}%`;
+        outputSection.style.flex = `1`;
+      }
+    });
+
+    // 鼠标释放事件
+    document.addEventListener('mouseup', function() {
+      if (isResizing) {
+        isResizing = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+
+        // 保存宽度设置
+        const containerWidth = layoutContainer.getBoundingClientRect().width;
+        const inputWidth = inputSection.getBoundingClientRect().width;
+        const inputWidthPercent = (inputWidth / containerWidth) * 100;
+
+        try {
+          if (chrome && chrome.storage && chrome.storage.sync) {
+            chrome.storage.sync.set({ 'inputWidth': inputWidthPercent });
+          } else if (localStorage) {
+            localStorage.setItem('inputWidth', inputWidthPercent);
+          }
+        } catch (error) {
+          console.error('Failed to save width:', error);
+        }
+      }
+    });
+
+    // 布局切换时的处理
+    window.updateResizeHandleVisibility = function() {
+      if (layoutContainer.classList.contains('horizontal')) {
+        resizeHandle.style.display = 'block';
+      } else {
+        resizeHandle.style.display = 'none';
+      }
+    };
+
+    // 初始调用
+    updateResizeHandleVisibility();
+
+    // 直接监听布局容器的类变化
+    const observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        if (mutation.attributeName === 'class') {
+          updateResizeHandleVisibility();
+        }
+      });
+    });
+
+    observer.observe(layoutContainer, { attributes: true });
+  }
+
+  // 初始化分屏调整功能
+  initResizeHandle();
+
+  // 初始化输出区域功能
+  function initOutputSection() {
+    let currentView = 'visual'; // visual 或 metadata
+    
+    // 加载保存的视图设置
+    try {
+      if (chrome && chrome.storage && chrome.storage.sync) {
+        chrome.storage.sync.get('viewMode', function(result) {
+          if (result.viewMode) {
+            currentView = result.viewMode;
+            updateView(currentView);
+          }
+        });
+      } else if (localStorage) {
+        const savedView = localStorage.getItem('viewMode');
+        if (savedView) {
+          currentView = savedView;
+          updateView(currentView);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load saved view mode:', error);
+    }
+
+    // 复制按钮点击事件
+    copyOutputBtn.addEventListener('click', function() {
+      addButtonClickEffect(this);
+      let output;
+      if (currentView === 'visual') {
+        output = jsonOutput.textContent;
+      } else {
+        output = jsonMetadata.textContent;
+      }
+      
+      if (!output) {
+        showError('没有可复制的内容');
+        return;
+      }
+
+      navigator.clipboard.writeText(output).then(function() {
+        showSuccess('复制成功!');
+      }).catch(function() {
+        showError('复制失败，请手动复制');
+      });
+    });
+
+    // 视图切换按钮点击事件
+    viewToggleBtn.addEventListener('click', function() {
+      addButtonClickEffect(this);
+      currentView = currentView === 'visual' ? 'metadata' : 'visual';
+      
+      // 保存视图设置
+      try {
+        if (chrome && chrome.storage && chrome.storage.sync) {
+          chrome.storage.sync.set({ 'viewMode': currentView });
+        } else if (localStorage) {
+          localStorage.setItem('viewMode', currentView);
+        }
+      } catch (error) {
+        console.error('Failed to save view mode:', error);
+      }
+      
+      updateView(currentView);
+    });
+
+    // 更新视图
+    function updateView(view) {
+      if (view === 'visual') {
+        jsonOutput.style.display = 'block';
+        jsonMetadata.style.display = 'none';
+        // 更换为元数据视图图标
+        const iconElement = viewToggleBtn.querySelector('.btn-icon');
+        if (iconElement) {
+          iconElement.innerHTML = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline>';
+        }
+        // 更新按钮文字
+        updateButtonText(viewToggleBtn, '元数据');
+      } else {
+        jsonOutput.style.display = 'none';
+        jsonMetadata.style.display = 'block';
+        // 更换为可视化视图图标
+        const iconElement = viewToggleBtn.querySelector('.btn-icon');
+        if (iconElement) {
+          iconElement.innerHTML = '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>';
+        }
+        // 更新按钮文字
+        updateButtonText(viewToggleBtn, '可视化');
+      }
+    }
+
+    // 更新按钮文字的辅助函数
+    function updateButtonText(button, text) {
+      // 找到按钮中的所有文本节点
+      const childNodes = button.childNodes;
+      for (let i = 0; i < childNodes.length; i++) {
+        if (childNodes[i].nodeType === Node.TEXT_NODE) {
+          // 更新文本节点的内容
+          childNodes[i].textContent = ' ' + text;
+          return;
+        }
+      }
+      // 如果没有文本节点，创建一个
+      const textNode = document.createTextNode(' ' + text);
+      button.appendChild(textNode);
+    }
+
+    // 更新元数据内容
+    window.updateMetadata = function(content) {
+      jsonMetadata.textContent = content;
+    };
+  }
+
+  // 初始化输出区域功能
+  initOutputSection();
 
   // 语法高亮函数
   function syntaxHighlight(json) {

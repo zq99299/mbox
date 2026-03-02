@@ -20,7 +20,12 @@ class JsonTree {
     const dataType = this.getType(data);
 
     if (dataType === 'object' || dataType === 'array') {
-      const isEmpty = dataType === 'object' ? Object.keys(data).length === 0 : data.length === 0;
+      let isEmpty = false;
+      if (dataType === 'object') {
+        isEmpty = typeof data === 'object' && data !== null && Object.keys(data).length === 0;
+      } else if (dataType === 'array') {
+        isEmpty = Array.isArray(data) && data.length === 0;
+      }
       const isRoot = key === 'root';
       const isArray = dataType === 'array';
 
@@ -85,25 +90,13 @@ class JsonTree {
           const entries = Object.entries(data);
           entries.forEach(([k, v], index) => {
             const entryWrapper = document.createElement('div');
-            entryWrapper.style.whiteSpace = 'nowrap';
-            
-            const entryNode = document.createElement('span');
-            entryNode.style.display = 'inline-block';
-            this.renderNode(entryNode, v, k, index < entries.length - 1);
-            entryWrapper.appendChild(entryNode);
-            
+            this.renderNode(entryWrapper, v, k, index < entries.length - 1);
             children.appendChild(entryWrapper);
           });
         } else if (dataType === 'array') {
           data.forEach((item, index, array) => {
             const arrayWrapper = document.createElement('div');
-            arrayWrapper.style.whiteSpace = 'nowrap';
-            
-            const arrayItemNode = document.createElement('span');
-            arrayItemNode.style.display = 'inline-block';
-            this.renderNode(arrayItemNode, item, '', index < array.length - 1);
-            arrayWrapper.appendChild(arrayItemNode);
-            
+            this.renderNode(arrayWrapper, item, '', index < array.length - 1);
             children.appendChild(arrayWrapper);
           });
         }
@@ -146,6 +139,23 @@ class JsonTree {
         const lengthElement = node.querySelector('.json-tree-array-length');
         if (children) {
           children.style.display = 'block';
+          // 展开根节点的子节点，并隐藏它们的元素个数
+          const childNodes = children.querySelectorAll('.json-tree-node');
+          childNodes.forEach(childNode => {
+            const childChildren = childNode.querySelector('.json-tree-children');
+            const childToggle = childNode.querySelector('.json-tree-toggle');
+            const childLengthElement = childNode.querySelector('.json-tree-array-length');
+            if (childChildren) {
+              childChildren.style.display = 'block';
+            }
+            if (childToggle) {
+              childToggle.classList.add('expanded');
+            }
+            if (childLengthElement) {
+              childLengthElement.style.visibility = 'hidden';
+              childLengthElement.style.display = 'none';
+            }
+          });
         }
         if (toggle) {
           toggle.classList.add('expanded');

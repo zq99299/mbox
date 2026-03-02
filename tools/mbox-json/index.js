@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', function() {
   const successMessage = document.getElementById('success-message');
   const themeToggle = document.getElementById('theme-toggle');
   const themeIcon = document.querySelector('.theme-icon');
+  
+  // JSON 树形组件实例
+  let jsonTreeInstance = null;
 
   // 从URL参数获取JSON数据（如果有）
   const urlParams = new URLSearchParams(window.location.search);
@@ -38,8 +41,18 @@ document.addEventListener('DOMContentLoaded', function() {
     jsonWorker.addEventListener('message', function(e) {
       const { success, result, error, time } = e.data;
       if (success) {
-        // 显示格式化结果并添加语法高亮
-        jsonOutput.innerHTML = syntaxHighlight(result);
+        // 解析结果并使用JSON树形组件显示
+        try {
+          const parsed = JSON.parse(result);
+          if (jsonTreeInstance) {
+            jsonTreeInstance.update(parsed);
+          } else {
+            jsonTreeInstance = new JsonTree(jsonOutput, parsed);
+          }
+        } catch (parseError) {
+          console.error('解析Worker返回的结果失败:', parseError);
+          jsonOutput.innerHTML = syntaxHighlight(result);
+        }
         // 更新元数据内容
         if (typeof updateMetadata === 'function') {
           updateMetadata(result);
@@ -84,8 +97,12 @@ document.addEventListener('DOMContentLoaded', function() {
         // 格式化JSON
         const formatted = JSON.stringify(parsed, null, 2);
         const endTime = performance.now();
-        // 显示格式化结果并添加语法高亮
-        jsonOutput.innerHTML = syntaxHighlight(formatted);
+        // 使用JSON树形组件显示结果
+        if (jsonTreeInstance) {
+          jsonTreeInstance.update(parsed);
+        } else {
+          jsonTreeInstance = new JsonTree(jsonOutput, parsed);
+        }
         // 更新元数据内容
         if (typeof updateMetadata === 'function') {
           updateMetadata(formatted);
@@ -104,6 +121,7 @@ document.addEventListener('DOMContentLoaded', function() {
     addButtonClickEffect(this);
     jsonInput.value = '';
     jsonOutput.innerHTML = '';
+    jsonTreeInstance = null;
     hideError();
     hideSuccess();
   });
@@ -273,10 +291,17 @@ document.addEventListener('DOMContentLoaded', function() {
       switch (type) {
         case 'simple':
           return JSON.stringify({
-            name: 'John Doe',
-            age: 30,
-            email: 'john@example.com',
+            BigIntSupported: 995815895020119788889,
+            date: '20180322',
+            url: 'https://www.baidu.com?wd=fehelper',
+            img: 'http://gips0.baidu.com/it/u=1490237218,4115737545&fm=3028&app=3028&f=JPEG&fmt=auto?w=1280&h=720',
+            message: 'Success !',
+            status: 200,
+            city: '北京',
+            count: 632,
             isActive: true,
+            isAdmin: false,
+            nullable: null,
             hobbies: ['reading', 'gaming', 'hiking'],
             address: {
               street: '123 Main St',
@@ -288,12 +313,17 @@ document.addEventListener('DOMContentLoaded', function() {
         case 'nested':
           return JSON.stringify({
             company: 'Tech Corp',
+            established: 2010,
+            isPublic: true,
+            annualRevenue: 1500000000,
             employees: [
               {
                 id: 1,
                 name: 'Alice Smith',
                 position: 'Software Engineer',
                 department: 'Engineering',
+                salary: 120000,
+                isFullTime: true,
                 contact: {
                   email: 'alice@techcorp.com',
                   phone: '555-1234',
@@ -305,10 +335,52 @@ document.addEventListener('DOMContentLoaded', function() {
                   }
                 },
                 skills: ['JavaScript', 'React', 'Node.js'],
+                certifications: null,
                 projects: [
                   {
                     name: 'Website Redesign',
                     status: 'completed',
+                    budget: 50000,
+                    timeline: {
+                      start: '2023-01-01',
+                      end: '2023-03-15'
+                    }
+                  },
+                  {
+                    name: 'Mobile App Development',
+                    status: 'in-progress',
+                    budget: 100000,
+                    timeline: {
+                      start: '2023-04-01',
+                      end: '2023-09-30'
+                    }
+                  }
+                ]
+              },
+              {
+                id: 2,
+                name: 'Bob Johnson',
+                position: 'Product Manager',
+                department: 'Product',
+                salary: 110000,
+                isFullTime: true,
+                contact: {
+                  email: 'bob@techcorp.com',
+                  phone: '555-5678',
+                  address: {
+                    street: '789 Pine St',
+                    city: 'New York',
+                    country: 'USA',
+                    zipCode: '10001'
+                  }
+                },
+                skills: ['Product Management', 'Agile', 'User Research'],
+                certifications: ['PMP', 'CSPO'],
+                projects: [
+                  {
+                    name: 'Website Redesign',
+                    status: 'completed',
+                    budget: 50000,
                     timeline: {
                       start: '2023-01-01',
                       end: '2023-03-15'
@@ -321,7 +393,33 @@ document.addEventListener('DOMContentLoaded', function() {
             headquarters: {
               location: 'San Francisco',
               building: 'Tech Tower',
-              floors: 20
+              floors: 20,
+              address: {
+                street: '100 Market St',
+                city: 'San Francisco',
+                country: 'USA',
+                zipCode: '94105'
+              }
+            },
+            offices: [
+              {
+                location: 'New York',
+                employees: 50
+              },
+              {
+                location: 'London',
+                employees: 30
+              },
+              {
+                location: 'Tokyo',
+                employees: 25
+              }
+            ],
+            technologies: {
+              frontend: ['React', 'TypeScript', 'Vue'],
+              backend: ['Node.js', 'Python', 'Java'],
+              database: ['MongoDB', 'PostgreSQL', 'Redis'],
+              cloud: ['AWS', 'Azure', 'GCP']
             }
           }, null, 2);
         

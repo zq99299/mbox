@@ -1,0 +1,139 @@
+.json-tree {
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  padding: 10px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.dark-theme .json-tree {
+  background: #2d2d2d;
+  color: #e0e0e0;
+}
+
+.json-tree-node {
+  position: relative;
+  padding-left: 20px;
+}
+
+.json-tree-node:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.dark-theme .json-tree-node:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.json-tree-toggle {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #666;
+}
+
+.dark-theme .json-tree-toggle {
+  color: #aaa;
+}
+
+.json-tree-toggle::before {
+  content: '▸';
+  transition: transform 0.2s ease;
+}
+
+.json-tree-toggle.expanded::before {
+  transform: rotate(90deg);
+}
+
+.json-tree-key {
+  color: #0000ff;
+  font-weight: normal;
+}
+
+.dark-theme .json-tree-key {
+  color: #81a1c1;
+}
+
+.json-tree-string {
+  color: #008000;
+}
+
+.dark-theme .json-tree-string {
+  color: #a3be8c;
+}
+
+.json-tree-number {
+  color: #ff6600;
+}
+
+.dark-theme .json-tree-number {
+  color: #ebcb8b;
+}
+
+.json-tree-boolean {
+  color: #800080;
+}
+
+.dark-theme .json-tree-boolean {
+  color: #b48ead;
+}
+
+.json-tree-null {
+  color: #808080;
+}
+
+.dark-theme .json-tree-null {
+  color: #81a1c1;
+}
+
+.json-tree-array-length {
+  color: #808080;
+  font-size: 12px;
+  margin-left: 5px;
+}
+
+.dark-theme .json-tree-array-length {
+  color: #666;
+}
+
+.json-tree-children {
+  margin-left: 10px;
+  border-left: 1px dashed #ccc;
+  padding-left: 10px;
+}
+
+.dark-theme .json-tree-children {
+  border-left: 1px dashed #444;
+}
+
+.json-tree-node.collapsed > .json-tree-children {
+  display: none;
+}
+
+.json-tree-bracket {
+  color: #666;
+}
+
+.dark-theme .json-tree-bracket {
+  color: #aaa;
+}
+
+.json-tree-separator {
+  color: #666;
+  margin: 0 5px;
+}
+
+.dark-theme .json-tree-separator {
+  color: #aaa;
+}

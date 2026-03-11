@@ -42,17 +42,19 @@ document.addEventListener('DOMContentLoaded', function() {
       const { success, result, error, time } = e.data;
       if (success) {
         // 解析结果并使用JSON树形组件显示
-        try {
-          const parsed = JSON.parse(result);
-          if (jsonTreeInstance) {
-            jsonTreeInstance.update(parsed);
-          } else {
-            jsonTreeInstance = new JsonTree(jsonOutput, parsed);
+          try {
+            const parsed = JSON.parse(result);
+            if (jsonTreeInstance) {
+              jsonTreeInstance.update(parsed);
+            } else {
+              jsonTreeInstance = new JsonTree(jsonOutput, parsed, {
+                defaultExpanded: true // 默认展开所有节点
+              });
+            }
+          } catch (parseError) {
+            console.error('解析Worker返回的结果失败:', parseError);
+            jsonOutput.innerHTML = syntaxHighlight(result);
           }
-        } catch (parseError) {
-          console.error('解析Worker返回的结果失败:', parseError);
-          jsonOutput.innerHTML = syntaxHighlight(result);
-        }
         // 更新元数据内容
         if (typeof updateMetadata === 'function') {
           updateMetadata(result);
@@ -90,29 +92,31 @@ document.addEventListener('DOMContentLoaded', function() {
       jsonWorker.postMessage({ action: 'format', data: input });
     } else {
       // 使用主线程处理
-      try {
-        const startTime = performance.now();
-        // 解析JSON
-        const parsed = JSON.parse(input);
-        // 格式化JSON
-        const formatted = JSON.stringify(parsed, null, 2);
-        const endTime = performance.now();
-        // 使用JSON树形组件显示结果
-        if (jsonTreeInstance) {
-          jsonTreeInstance.update(parsed);
-        } else {
-          jsonTreeInstance = new JsonTree(jsonOutput, parsed);
+        try {
+          const startTime = performance.now();
+          // 解析JSON
+          const parsed = JSON.parse(input);
+          // 格式化JSON
+          const formatted = JSON.stringify(parsed, null, 2);
+          const endTime = performance.now();
+          // 使用JSON树形组件显示结果
+          if (jsonTreeInstance) {
+            jsonTreeInstance.update(parsed);
+          } else {
+            jsonTreeInstance = new JsonTree(jsonOutput, parsed, {
+              defaultExpanded: true // 默认展开所有节点
+            });
+          }
+          // 更新元数据内容
+          if (typeof updateMetadata === 'function') {
+            updateMetadata(formatted);
+          }
+          hideError();
+          showSuccess('JSON格式化成功!');
+          console.log(`JSON格式化完成，用时: ${(endTime - startTime).toFixed(2)}ms`);
+        } catch (e) {
+          showError('JSON格式错误: ' + e.message);
         }
-        // 更新元数据内容
-        if (typeof updateMetadata === 'function') {
-          updateMetadata(formatted);
-        }
-        hideError();
-        showSuccess('JSON格式化成功!');
-        console.log(`JSON格式化完成，用时: ${(endTime - startTime).toFixed(2)}ms`);
-      } catch (e) {
-        showError('JSON格式错误: ' + e.message);
-      }
     }
   });
 
@@ -183,53 +187,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // 布局切换功能
   function initLayout() {
-    // 加载保存的布局设置
-    try {
-      if (chrome && chrome.storage && chrome.storage.sync) {
-        chrome.storage.sync.get('layout', function(result) {
-          const currentLayout = result.layout || 'horizontal';
-          updateLayout(currentLayout);
-        });
-      } else {
-        // 在非插件环境中使用 localStorage
-        const currentLayout = localStorage.getItem('layout') || 'horizontal';
-        updateLayout(currentLayout);
-      }
-    } catch (error) {
-      // 处理错误，默认使用水平布局
-      updateLayout('horizontal');
-    }
-
-    // 绑定布局切换事件
-    layoutBtn.addEventListener('click', function() {
-      addButtonClickEffect(this);
-      
-      try {
-        if (chrome && chrome.storage && chrome.storage.sync) {
-          chrome.storage.sync.get('layout', function(result) {
-            const currentLayout = result.layout || 'horizontal';
-            const newLayout = currentLayout === 'horizontal' ? 'vertical' : 'horizontal';
-            
-            // 保存新布局
-            chrome.storage.sync.set({ 'layout': newLayout }, function() {
-              updateLayout(newLayout);
-            });
-          });
-        } else {
-          // 在非插件环境中使用 localStorage
-          const currentLayout = localStorage.getItem('layout') || 'horizontal';
-          const newLayout = currentLayout === 'horizontal' ? 'vertical' : 'horizontal';
-          localStorage.setItem('layout', newLayout);
-          updateLayout(newLayout);
-        }
-      } catch (error) {
-        // 处理错误，直接切换布局
-        const currentLayout = layoutContainer.classList.contains('horizontal') ? 'horizontal' : 'vertical';
-        const newLayout = currentLayout === 'horizontal' ? 'vertical' : 'horizontal';
-        updateLayout(newLayout);
-      }
-    });
-
     // 更新布局
     window.updateLayout = function(layout) {
       if (layout === 'horizontal') {
@@ -253,6 +210,53 @@ document.addEventListener('DOMContentLoaded', function() {
         updateResizeHandleVisibility();
       }
     }
+
+    // 加载保存的布局设置
+    try {
+      if (chrome && chrome.storage && chrome.storage.sync) {
+        chrome.storage.sync.get('layout', function(result) {
+          const currentLayout = result.layout || 'horizontal';
+          window.updateLayout(currentLayout);
+        });
+      } else {
+        // 在非插件环境中使用 localStorage
+        const currentLayout = localStorage.getItem('layout') || 'horizontal';
+        window.updateLayout(currentLayout);
+      }
+    } catch (error) {
+      // 处理错误，默认使用水平布局
+      window.updateLayout('horizontal');
+    }
+
+    // 绑定布局切换事件
+    layoutBtn.addEventListener('click', function() {
+      addButtonClickEffect(this);
+      
+      try {
+        if (chrome && chrome.storage && chrome.storage.sync) {
+          chrome.storage.sync.get('layout', function(result) {
+            const currentLayout = result.layout || 'horizontal';
+            const newLayout = currentLayout === 'horizontal' ? 'vertical' : 'horizontal';
+            
+            // 保存新布局
+            chrome.storage.sync.set({ 'layout': newLayout }, function() {
+              window.updateLayout(newLayout);
+            });
+          });
+        } else {
+          // 在非插件环境中使用 localStorage
+          const currentLayout = localStorage.getItem('layout') || 'horizontal';
+          const newLayout = currentLayout === 'horizontal' ? 'vertical' : 'horizontal';
+          localStorage.setItem('layout', newLayout);
+          window.updateLayout(newLayout);
+        }
+      } catch (error) {
+        // 处理错误，直接切换布局
+        const currentLayout = layoutContainer.classList.contains('horizontal') ? 'horizontal' : 'vertical';
+        const newLayout = currentLayout === 'horizontal' ? 'vertical' : 'horizontal';
+        window.updateLayout(newLayout);
+      }
+    });
   }
 
   // 初始化布局

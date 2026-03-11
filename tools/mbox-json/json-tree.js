@@ -317,6 +317,60 @@ class JsonTree {
     this.data = data;
     this.render();
   }
+
+  // 一键展开所有节点
+  expandAll() {
+    const tree = this.container.querySelector('.json-tree');
+    if (tree) {
+      this._toggleAllNodes(tree, false);
+    }
+  }
+
+  // 一键折叠所有节点
+  collapseAll() {
+    const tree = this.container.querySelector('.json-tree');
+    if (tree) {
+      this._toggleAllNodes(tree, true);
+    }
+  }
+
+  // 递归遍历所有节点并设置其展开/折叠状态
+  _toggleAllNodes(node, collapsed) {
+    // 处理当前节点
+    if (node.classList.contains('json-tree-node')) {
+      if (collapsed) {
+        node.classList.add('collapsed');
+        const toggle = node.querySelector('.json-tree-toggle');
+        if (toggle) {
+          toggle.classList.remove('expanded');
+        }
+        // 显示元素个数
+        const lengthElement = node._lengthElement;
+        if (lengthElement) {
+          lengthElement.style.visibility = 'visible';
+          lengthElement.style.display = 'inline';
+        }
+      } else {
+        node.classList.remove('collapsed');
+        const toggle = node.querySelector('.json-tree-toggle');
+        if (toggle) {
+          toggle.classList.add('expanded');
+        }
+        // 隐藏元素个数
+        const lengthElement = node._lengthElement;
+        if (lengthElement) {
+          lengthElement.style.visibility = 'hidden';
+          lengthElement.style.display = 'none';
+        }
+      }
+    }
+
+    // 递归处理子节点
+    const childNodes = node.querySelectorAll('.json-tree-node');
+    childNodes.forEach(childNode => {
+      this._toggleAllNodes(childNode, collapsed);
+    });
+  }
 }
 
 // 导出 JsonTree 类

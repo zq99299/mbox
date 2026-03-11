@@ -18,6 +18,8 @@ document.addEventListener('DOMContentLoaded', function() {
   const successMessage = document.getElementById('success-message');
   const themeToggle = document.getElementById('theme-toggle');
   const themeIcon = document.querySelector('.theme-icon');
+  const collapseAllBtn = document.getElementById('collapse-all-btn');
+  const expandAllBtn = document.getElementById('expand-all-btn');
   
   // JSON 树形组件实例
   let jsonTreeInstance = null;
@@ -802,6 +804,25 @@ document.addEventListener('DOMContentLoaded', function() {
         themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
       }
     }
+  }
+
+  // 绑定一键折叠/展开按钮点击事件
+  if (collapseAllBtn) {
+    collapseAllBtn.addEventListener('click', function() {
+      addButtonClickEffect(this);
+      if (jsonTreeInstance) {
+        jsonTreeInstance.collapseAll();
+      }
+    });
+  }
+  
+  if (expandAllBtn) {
+    expandAllBtn.addEventListener('click', function() {
+      addButtonClickEffect(this);
+      if (jsonTreeInstance) {
+        jsonTreeInstance.expandAll();
+      }
+    });
   }
 
   // 初始化主题

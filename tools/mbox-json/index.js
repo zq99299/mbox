@@ -308,11 +308,21 @@ document.addEventListener('DOMContentLoaded', function() {
             isActive: true,
             isAdmin: false,
             nullable: null,
+            negativeNumber: -123,
+            decimalNumber: 3.14159,
+            emptyArray: [],
+            emptyObject: {},
             hobbies: ['reading', 'gaming', 'hiking'],
+            specialChars: 'Hello\nWorld\t!@#$%^&*()',
+            longString: 'This is a very long string that demonstrates how the JSON tree handles long text content. It should wrap properly and be easy to read.',
             address: {
               street: '123 Main St',
               city: 'New York',
-              country: 'USA'
+              country: 'USA',
+              coordinates: {
+                latitude: 40.7128,
+                longitude: -74.0060
+              }
             }
           }, null, 2);
         
@@ -322,6 +332,8 @@ document.addEventListener('DOMContentLoaded', function() {
             established: 2010,
             isPublic: true,
             annualRevenue: 1500000000,
+            negativeRevenue: -1000000,
+            decimalRevenue: 1500000000.50,
             employees: [
               {
                 id: 1,
@@ -329,7 +341,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 position: 'Software Engineer',
                 department: 'Engineering',
                 salary: 120000,
+                hourlyRate: 58.67,
                 isFullTime: true,
+                isRemote: false,
                 contact: {
                   email: 'alice@techcorp.com',
                   phone: '555-1234',
@@ -337,11 +351,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     street: '456 Oak Ave',
                     city: 'San Francisco',
                     country: 'USA',
-                    zipCode: '94107'
+                    zipCode: '94107',
+                    coordinates: {
+                      latitude: 37.7749,
+                      longitude: -122.4194
+                    }
                   }
                 },
                 skills: ['JavaScript', 'React', 'Node.js'],
                 certifications: null,
+                emptyCertifications: [],
                 projects: [
                   {
                     name: 'Website Redesign',
@@ -350,7 +369,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     timeline: {
                       start: '2023-01-01',
                       end: '2023-03-15'
-                    }
+                    },
+                    metadata: {}
                   },
                   {
                     name: 'Mobile App Development',
@@ -369,7 +389,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 position: 'Product Manager',
                 department: 'Product',
                 salary: 110000,
+                hourlyRate: 52.88,
                 isFullTime: true,
+                isRemote: true,
                 contact: {
                   email: 'bob@techcorp.com',
                   phone: '555-5678',
@@ -377,7 +399,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     street: '789 Pine St',
                     city: 'New York',
                     country: 'USA',
-                    zipCode: '10001'
+                    zipCode: '10001',
+                    coordinates: {
+                      latitude: 40.7128,
+                      longitude: -74.0060
+                    }
                   }
                 },
                 skills: ['Product Management', 'Agile', 'User Research'],
@@ -396,36 +422,67 @@ document.addEventListener('DOMContentLoaded', function() {
               }
             ],
             departments: ['Engineering', 'Marketing', 'Finance', 'HR'],
+            emptyDepartments: [],
             headquarters: {
               location: 'San Francisco',
               building: 'Tech Tower',
               floors: 20,
+              capacity: 1500,
+              isHeadquarters: true,
               address: {
                 street: '100 Market St',
                 city: 'San Francisco',
                 country: 'USA',
-                zipCode: '94105'
+                zipCode: '94105',
+                coordinates: {
+                  latitude: 37.7937,
+                  longitude: -122.3952
+                }
               }
             },
             offices: [
               {
                 location: 'New York',
-                employees: 50
+                employees: 50,
+                isActive: true
               },
               {
                 location: 'London',
-                employees: 30
+                employees: 30,
+                isActive: true
               },
               {
                 location: 'Tokyo',
-                employees: 25
+                employees: 25,
+                isActive: false
               }
             ],
             technologies: {
               frontend: ['React', 'TypeScript', 'Vue'],
               backend: ['Node.js', 'Python', 'Java'],
               database: ['MongoDB', 'PostgreSQL', 'Redis'],
-              cloud: ['AWS', 'Azure', 'GCP']
+              cloud: ['AWS', 'Azure', 'GCP'],
+              devOps: []
+            },
+            companyStats: {
+              totalEmployees: 205,
+              revenueGrowth: 0.15,
+              profitMargin: 0.25,
+              isGrowing: true,
+              futurePlans: null
+            },
+            companyLinks: {
+              website: 'https://techcorp.com',
+              careers: 'https://techcorp.com/careers',
+              blog: 'https://techcorp.com/blog',
+              github: 'https://github.com/techcorp',
+              linkedin: 'https://linkedin.com/company/techcorp',
+              twitter: 'https://twitter.com/techcorp'
+            },
+            contactInfo: {
+              email: 'info@techcorp.com',
+              phone: '+1 (555) 123-4567',
+              supportEmail: 'support@techcorp.com'
             }
           }, null, 2);
         
@@ -441,9 +498,24 @@ document.addEventListener('DOMContentLoaded', function() {
               name: `Item ${i}`,
               description: `This is a description for item ${i}. It contains some sample text to increase the size of the JSON data.`,
               price: Math.random() * 1000,
+              discountPrice: Math.random() * 500,
               quantity: Math.floor(Math.random() * 100),
               category: `Category ${i % 10}`,
               tags: [`tag${i % 5}`, `tag${(i + 1) % 5}`, `tag${(i + 2) % 5}`],
+              sku: `SKU${i.toString().padStart(8, '0')}`,
+              brand: `Brand ${i % 8}`,
+              url: `https://example.com/item/${i}`,
+              imageUrl: `https://example.com/images/item${i}.jpg`,
+              isInStock: Math.random() > 0.3,
+              isFeatured: Math.random() > 0.7,
+              rating: (Math.random() * 5).toFixed(1),
+              reviewCount: Math.floor(Math.random() * 1000),
+              seller: {
+                id: i % 100,
+                name: `Seller ${i % 100}`,
+                email: `seller${i % 100}@example.com`,
+                rating: (Math.random() * 5).toFixed(1)
+              },
               createdAt: new Date(Date.now() - i * 86400000).toISOString(),
               updatedAt: new Date(Date.now() - i * 43200000).toISOString()
             });
@@ -462,16 +534,38 @@ document.addEventListener('DOMContentLoaded', function() {
               name: `Item ${i}`,
               description: `This is a description for item ${i}. It contains some sample text to increase the size of the JSON data. This is additional text to make each item larger.`,
               price: Math.random() * 1000,
+              discountPrice: Math.random() * 500,
               quantity: Math.floor(Math.random() * 100),
               category: `Category ${i % 10}`,
               tags: [`tag${i % 5}`, `tag${(i + 1) % 5}`, `tag${(i + 2) % 5}`, `tag${(i + 3) % 5}`],
+              sku: `SKU${i.toString().padStart(8, '0')}`,
+              brand: `Brand ${i % 8}`,
+              url: `https://example.com/item/${i}`,
+              imageUrl: `https://example.com/images/item${i}.jpg`,
+              isInStock: Math.random() > 0.3,
+              isFeatured: Math.random() > 0.7,
+              rating: (Math.random() * 5).toFixed(1),
+              reviewCount: Math.floor(Math.random() * 1000),
+              seller: {
+                id: i % 100,
+                name: `Seller ${i % 100}`,
+                email: `seller${i % 100}@example.com`,
+                rating: (Math.random() * 5).toFixed(1),
+                website: `https://example.com/seller/${i % 100}`
+              },
+              shipping: {
+                freeShipping: Math.random() > 0.5,
+                estimatedDays: Math.floor(Math.random() * 7) + 1,
+                cost: Math.random() * 20
+              },
               createdAt: new Date(Date.now() - i * 86400000).toISOString(),
               updatedAt: new Date(Date.now() - i * 43200000).toISOString(),
               metadata: {
                 source: `Source ${i % 3}`,
                 priority: i % 5,
                 status: ['active', 'inactive', 'pending'][i % 3],
-                lastModifiedBy: `user${i % 100}`
+                lastModifiedBy: `user${i % 100}`,
+                lastModifiedAt: new Date(Date.now() - i * 3600000).toISOString()
               }
             });
           }

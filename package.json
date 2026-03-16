@@ -1,0 +1,32 @@
+{
+  "private": true,
+  "name": "vuedemo",
+  "description": "New tab page example rendered with Vue. Loads a small Vue app you can extend.",
+  "version": "0.0.1",
+  "license": "MIT",
+  "type": "module",
+  "author": {
+    "name": "Your Name",
+    "email": "your@email.com",
+    "url": "https://yourwebsite.com"
+  },
+  "dependencies": {
+    "@vue/compiler-sfc": "^3.5.30",
+    "vue": "^3.5.30",
+    "vue-loader": "^17.4.2"
+  },
+  "devDependencies": {
+    "extension": "^3.9.3",
+    "typescript": "5.3.3"
+  },
+  "scripts": {
+    "dev": "extension dev --browser chrome",
+    "start": "extension start --browser chrome",
+    "build": "extension build --browser chrome",
+    "preview": "extension preview --browser chrome",
+    "build:chrome": "extension build --browser chrome",
+    "build:firefox": "extension build --browser firefox",
+    "build:edge": "extension build --browser edge"
+  },
+  "packageManager": "npm@11.9.0"
+}

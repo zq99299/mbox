@@ -1,0 +1,1011 @@
+<template>
+  <div class="json-format-container">
+    <header>
+      <div class="header-title">mbox · JSON格式化工具-22</div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-outline" title="切换主题" @click="toggleTheme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon">
+            <path v-if="theme === 'dark'" d="M12 3a6 6 0 0 0-6 6v12a6 6 0 0 0 6 6 6 6 0 0 0-6-6V9a6 6 0 0 0-6-6z"></path>
+            <line v-if="theme === 'dark'" x1="12" y1="1" x2="12" y2="3"></line>
+            <line v-if="theme === 'dark'" x1="12" y1="21" x2="12" y2="23"></line>
+            <line v-if="theme === 'dark'" x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line v-if="theme === 'dark'" x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line v-if="theme === 'dark'" x1="1" y1="12" x2="3" y2="12"></line>
+            <line v-if="theme === 'dark'" x1="21" y1="12" x2="23" y2="12"></line>
+            <line v-if="theme === 'dark'" x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line v-if="theme === 'dark'" x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            <path v-else d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+  
+    <div class="container">
+      <div class="controls">
+        <button class="btn-primary" id="format-btn" @click="formatJson">
+          <svg class="btn-icon" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          格式化
+        </button>
+        <button class="btn-muted" id="clear-btn" @click="clearJson">
+          <svg class="btn-icon" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+          清空
+        </button>
+        <button class="btn-secondary" id="copy-btn" @click="copyResult">
+          <svg class="btn-icon" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          复制结果
+        </button>
+        <button class="btn-outline" id="load-btn" @click="loadFile">
+          <svg class="btn-icon" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          加载文件
+        </button>
+        <button class="btn-outline" id="layout-btn" title="切换布局" @click="toggleLayout">
+          <svg class="btn-icon" viewBox="0 0 24 24">
+            <template v-if="layout === 'horizontal'">
+              <rect x="3" y="3" width="18" height="7"></rect>
+              <rect x="3" y="14" width="18" height="7"></rect>
+            </template>
+            <template v-else>
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </template>
+          </svg>
+          切换布局
+        </button>
+
+        <div class="sample-btn-wrapper">
+          <button class="btn-outline" id="sample-btn" title="示例数据" @click="toggleSampleMenu">
+            <svg class="btn-icon" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            示例数据
+          </button>
+          
+          <!-- 示例数据下拉菜单 -->
+          <div id="sample-menu" class="sample-menu" v-show="showSampleMenu" ref="sampleMenu">
+            <div class="sample-menu-header">选择示例数据</div>
+            <div class="sample-menu-item" @click="loadSampleData('simple')">简单 JSON</div>
+            <div class="sample-menu-item" @click="loadSampleData('nested')">嵌套 JSON</div>
+            <div class="sample-menu-item" @click="loadSampleData('large')">大于 1M 的 JSON</div>
+            <div class="sample-menu-item" @click="loadSampleData('extra-large')">大于 10M 的 JSON</div>
+          </div>
+        </div>
+        <input type="file" id="file-input" accept=".json" style="display: none;" ref="fileInput" @change="handleFileUpload">
+      </div>
+      
+      <div class="layout-container" id="layout-container" :class="layout">
+        <div class="input-section">
+          <h3>输入JSON</h3>
+          <textarea id="json-input" v-model="jsonInput" placeholder="在此粘贴JSON数据..."></textarea>
+        </div>
+        
+        <div class="resize-handle" id="resize-handle" v-show="layout === 'horizontal'" @mousedown="startResize"></div>
+        
+        <div class="output-section">
+          <div class="section-header">
+            <h3>格式化结果</h3>
+            <div class="section-actions">
+              <button class="btn-outline" id="collapse-all-btn" title="一键折叠" @click="collapseAll">
+                <svg class="btn-icon" viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+                一键折叠
+              </button>
+              <button class="btn-outline" id="expand-all-btn" title="一键展开" @click="expandAll">
+                <svg class="btn-icon" viewBox="0 0 24 24">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+                一键展开
+              </button>
+              <button class="btn-outline" id="copy-output-btn" title="复制结果" @click="copyResult">
+                <svg class="btn-icon" viewBox="0 0 24 24">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                复制
+              </button>
+              <button class="btn-outline" id="view-toggle-btn" title="切换视图" @click="toggleView">
+                <svg class="btn-icon" viewBox="0 0 24 24">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                切换视图
+              </button>
+            </div>
+          </div>
+          <div v-if="currentView === 'tree'" ref="jsonOutput" class="json-tree">
+            <json-tree-node 
+              v-if="parsedData" 
+              :data="parsedData" 
+              :key-name="null" 
+              :has-comma="false" 
+              :default-expanded="true"
+              :global-collapsed="allCollapsed"
+            ></json-tree-node>
+          </div>
+          <pre v-else id="json-metadata">{{ jsonMetadata }}</pre>
+        </div>
+      </div>
+      
+      <div class="error-section" id="error-message" v-if="errorMessage">{{ errorMessage }}</div>
+      <div class="success-message" id="success-message" v-if="successMessage">{{ successMessage }}</div>
+    </div>
+  </div>
+</template>
+
+<script>
+import JsonTreeNode from './JsonTreeNode.vue';
+
+export default {
+  name: 'JsonFormatApp',
+  components: {
+    JsonTreeNode
+  },
+  data() {
+    return {
+      jsonInput: '',
+      jsonOutput: '',
+      jsonMetadata: '',
+      theme: 'light',
+      layout: 'horizontal',
+      currentView: 'tree',
+      errorMessage: '',
+      successMessage: '',
+      showSampleMenu: false,
+      worker: null,
+      parsedData: null,
+      isResizing: false,
+      allCollapsed: false
+    };
+  },
+  mounted() {
+    this.loadTheme();
+    this.loadLayout();
+    this.setupEventListeners();
+    this.initWorker();
+    this.loadUrlData();
+  },
+  beforeUnmount() {
+    if (this.worker) {
+      this.worker.terminate();
+    }
+    document.removeEventListener('mousemove', this.handleResize);
+    document.removeEventListener('mouseup', this.stopResize);
+  },
+  methods: {
+    loadUrlData() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const dataParam = urlParams.get('data');
+      if (dataParam) {
+        try {
+          const decodedData = decodeURIComponent(dataParam);
+          this.jsonInput = decodedData;
+        } catch (e) {
+          this.showError('无法解析URL参数中的JSON数据');
+        }
+      }
+    },
+    loadTheme() {
+      try {
+        if (chrome && chrome.storage && chrome.storage.sync) {
+          chrome.storage.sync.get('theme', (result) => {
+            this.theme = result.theme || 'light';
+            this.updateThemeUI();
+          });
+        } else {
+          this.theme = localStorage.getItem('theme') || 'light';
+          this.updateThemeUI();
+        }
+      } catch (error) {
+        this.theme = 'light';
+        this.updateThemeUI();
+      }
+    },
+    updateThemeUI() {
+      if (this.theme === 'dark') {
+        document.body.classList.add('dark-theme');
+      } else {
+        document.body.classList.remove('dark-theme');
+      }
+    },
+    toggleTheme() {
+      const newTheme = this.theme === 'light' ? 'dark' : 'light';
+      try {
+        if (chrome && chrome.storage && chrome.storage.sync) {
+          chrome.storage.sync.set({ 'theme': newTheme }, () => {
+            this.theme = newTheme;
+            this.updateThemeUI();
+          });
+        } else {
+          localStorage.setItem('theme', newTheme);
+          this.theme = newTheme;
+          this.updateThemeUI();
+        }
+      } catch (error) {
+        this.theme = newTheme;
+        this.updateThemeUI();
+      }
+    },
+    loadLayout() {
+      try {
+        if (chrome && chrome.storage && chrome.storage.sync) {
+          chrome.storage.sync.get('layout', (result) => {
+            this.layout = result.layout || 'horizontal';
+          });
+        } else {
+          this.layout = localStorage.getItem('layout') || 'horizontal';
+        }
+      } catch (error) {
+        this.layout = 'horizontal';
+      }
+    },
+    toggleLayout() {
+      const newLayout = this.layout === 'horizontal' ? 'vertical' : 'horizontal';
+      try {
+        if (chrome && chrome.storage && chrome.storage.sync) {
+          chrome.storage.sync.set({ 'layout': newLayout }, () => {
+            this.layout = newLayout;
+          });
+        } else {
+          localStorage.setItem('layout', newLayout);
+          this.layout = newLayout;
+        }
+      } catch (error) {
+        this.layout = newLayout;
+      }
+    },
+    setupEventListeners() {
+      document.addEventListener('click', (e) => {
+        if (!this.$refs.sampleMenu?.contains(e.target) && 
+            !e.target.closest('#sample-btn')) {
+          this.showSampleMenu = false;
+        }
+      });
+    },
+    initWorker() {
+      try {
+        const workerCode = `
+          self.onmessage = function(e) {
+            const { action, data } = e.data;
+            if (action === 'format') {
+              try {
+                const startTime = performance.now();
+                const parsed = JSON.parse(data);
+                const formatted = JSON.stringify(parsed, null, 2);
+                const endTime = performance.now();
+                self.postMessage({
+                  success: true,
+                  result: formatted,
+                  time: endTime - startTime
+                });
+              } catch (error) {
+                self.postMessage({
+                  success: false,
+                  error: error.message
+                });
+              }
+            }
+          };
+        `;
+        const blob = new Blob([workerCode], { type: 'application/javascript' });
+        this.worker = new Worker(URL.createObjectURL(blob));
+        
+        this.worker.onmessage = (e) => {
+          const { success, result, error, time } = e.data;
+          if (success) {
+            this.displayJsonResult(result);
+            this.hideError();
+            console.log('JSON格式化完成，用时：' + time.toFixed(2) + 'ms');
+          } else {
+            this.showError('JSON格式错误：' + error);
+          }
+        };
+      } catch (e) {
+        console.warn('Web Worker不可用，将使用主线程处理JSON');
+      }
+    },
+    displayJsonResult(formatted) {
+      try {
+        const parsed = JSON.parse(formatted);
+        this.parsedData = parsed;
+        this.updateMetadata(formatted);
+        this.showSuccess('JSON格式化成功!');
+      } catch (e) {
+        console.error('解析Worker返回的结果失败:', e);
+        this.showError('解析失败：' + e.message);
+      }
+    },
+    formatJson() {
+      const input = this.jsonInput.trim();
+      if (!input) {
+        this.showError('请输入JSON数据');
+        return;
+      }
+
+      if (input.length > 1024 * 1024 && this.worker) {
+        this.worker.postMessage({ action: 'format', data: input });
+      } else {
+        try {
+          const startTime = performance.now();
+          const parsed = JSON.parse(input);
+          const formatted = JSON.stringify(parsed, null, 2);
+          const endTime = performance.now();
+          
+          this.displayJsonResult(formatted);
+          console.log('JSON格式化完成，用时：' + (endTime - startTime).toFixed(2) + 'ms');
+        } catch (e) {
+          this.showError('JSON格式错误：' + e.message);
+        }
+      }
+    },
+    clearJson() {
+      this.jsonInput = '';
+      this.jsonOutput = '';
+      this.jsonMetadata = '';
+      this.parsedData = null;
+      this.hideError();
+      this.hideSuccess();
+    },
+    async copyResult() {
+      const output = this.jsonOutput || JSON.stringify(this.parsedData, null, 2);
+      if (!output) {
+        this.showError('没有可复制的内容');
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(output);
+        this.showSuccess('复制成功!');
+      } catch (error) {
+        this.showError('复制失败，请手动复制');
+      }
+    },
+    loadFile() {
+      this.$refs.fileInput.click();
+    },
+    handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.name.endsWith('.json')) {
+        this.showError('请选择JSON文件');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        this.jsonInput = e.target.result;
+        this.showSuccess('文件加载成功!');
+      };
+      reader.onerror = () => {
+        this.showError('文件读取失败');
+      };
+      reader.readAsText(file);
+    },
+    toggleSampleMenu() {
+      console.log("按钮点击事件", this.showSampleMenu);
+      this.showSampleMenu = !this.showSampleMenu;
+    },
+    loadSampleData(type) {
+      const sampleData = this.generateSampleData(type);
+      this.jsonInput = sampleData;
+      this.showSampleMenu = false;
+      this.showSuccess('示例数据已加载!');
+    },
+    generateSampleData(type) {
+      switch (type) {
+        case 'simple':
+          return JSON.stringify({
+            BigIntSupported: 995815895020119788889,
+            date: '20180322',
+            url: 'https://www.baidu.com?wd=fehelper',
+            img: 'http://gips0.baidu.com/it/u=1490237218,4115737545&fm=3028&app=3028&f=JPEG&fmt=auto?w=1280&h=720',
+            message: 'Success !',
+            status: 200,
+            city: '北京',
+            count: 632,
+            isActive: true,
+            isAdmin: false,
+            nullable: null,
+            negativeNumber: -123,
+            decimalNumber: 3.14159,
+            emptyArray: [],
+            emptyObject: {},
+            hobbies: ['reading', 'gaming', 'hiking'],
+            specialChars: 'Hello\nWorld\t!@#$%^&*()',
+            longString: 'This is a very long string that demonstrates how JSON tree handles long text content. It should wrap properly and be easy to read.',
+            address: {
+              street: '123 Main St',
+              city: 'New York',
+              country: 'USA',
+              coordinates: {
+                latitude: 40.7128,
+                longitude: -74.0060
+              }
+            }
+          }, null, 2);
+        
+        case 'nested':
+          return JSON.stringify({
+            company: 'Tech Corp',
+            established: 2010,
+            isPublic: true,
+            annualRevenue: 1500000000,
+            negativeRevenue: -1000000,
+            decimalRevenue: 1500000000.50,
+            employees: [
+              {
+                id: 1,
+                name: 'Alice Smith',
+                position: 'Software Engineer',
+                department: 'Engineering',
+                salary: 120000,
+                hourlyRate: 58.67,
+                isFullTime: true,
+                isRemote: false,
+                contact: {
+                  email: 'alice@techcorp.com',
+                  phone: '555-1234',
+                  address: {
+                    street: '456 Oak Ave',
+                    city: 'San Francisco',
+                    country: 'USA',
+                    zipCode: '94107',
+                    coordinates: {
+                      latitude: 37.7749,
+                      longitude: -122.4194
+                    }
+                  }
+                },
+                skills: ['JavaScript', 'React', 'Node.js'],
+                certifications: null,
+                emptyCertifications: [],
+                projects: [
+                  {
+                    name: 'Website Redesign',
+                    status: 'completed',
+                    budget: 50000,
+                    timeline: {
+                      start: '2023-01-01',
+                      end: '2023-03-15'
+                    },
+                    metadata: {}
+                  },
+                  {
+                    name: 'Mobile App Development',
+                    status: 'in-progress',
+                    budget: 100000,
+                    timeline: {
+                      start: '2023-04-01',
+                      end: '2023-09-30'
+                    }
+                  }
+                ]
+              }
+            ],
+            departments: ['Engineering', 'Marketing', 'Finance', 'HR'],
+            emptyDepartments: [],
+            headquarters: {
+              location: 'San Francisco',
+              building: 'Tech Tower',
+              floors: 20,
+              capacity: 1500,
+              isHeadquarters: true,
+              address: {
+                street: '100 Market St',
+                city: 'San Francisco',
+                country: 'USA',
+                zipCode: '94105',
+                coordinates: {
+                  latitude: 37.7937,
+                  longitude: -122.3952
+                }
+              }
+            }
+          }, null, 2);
+        
+        case 'large':
+          const largeData = { items: [] };
+          for (let i = 0; i < 10000; i++) {
+            largeData.items.push({
+              id: i,
+              name: `Item ${i}`,
+              description: `This is a description for item ${i}. It contains some sample text to increase the size of JSON data.`,
+              price: Math.random() * 1000,
+              discountPrice: Math.random() * 500,
+              quantity: Math.floor(Math.random() * 100),
+              category: `Category ${i % 10}`,
+              tags: [`tag${i % 5}`, `tag${(i + 1) % 5}`, `tag${(i + 2) % 5}`],
+              sku: `SKU${i.toString().padStart(8, '0')}`,
+              brand: `Brand ${i % 8}`,
+              url: `https://example.com/item/${i}`,
+              imageUrl: `https://example.com/images/item${i}.jpg`,
+              isInStock: Math.random() > 0.3,
+              isFeatured: Math.random() > 0.7,
+              rating: (Math.random() * 5).toFixed(1),
+              reviewCount: Math.floor(Math.random() * 1000),
+              seller: {
+                id: i % 100,
+                name: `Seller ${i % 100}`,
+                email: `seller${i % 100}@example.com`,
+                rating: (Math.random() * 5).toFixed(1)
+              },
+              createdAt: new Date(Date.now() - i * 86400000).toISOString(),
+              updatedAt: new Date(Date.now() - i * 43200000).toISOString()
+            });
+          }
+          return JSON.stringify(largeData, null, 2);
+        
+        case 'extra-large':
+          const extraLargeData = { items: [] };
+          for (let i = 0; i < 70000; i++) {
+            extraLargeData.items.push({
+              id: i,
+              name: `Item ${i}`,
+              description: `This is a description for item ${i}. It contains some sample text to increase the size of JSON data. This is additional text to make each item larger.`,
+              price: Math.random() * 1000,
+              discountPrice: Math.random() * 500,
+              quantity: Math.floor(Math.random() * 100),
+              category: `Category ${i % 10}`,
+              tags: [`tag${i % 5}`, `tag${(i + 1) % 5}`, `tag${(i + 2) % 5}`, `tag${(i + 3) % 5}`],
+              sku: `SKU${i.toString().padStart(8, '0')}`,
+              brand: `Brand ${i % 8}`,
+              url: `https://example.com/item/${i}`,
+              imageUrl: `https://example.com/images/item${i}.jpg`,
+              isInStock: Math.random() > 0.3,
+              isFeatured: Math.random() > 0.7,
+              rating: (Math.random() * 5).toFixed(1),
+              reviewCount: Math.floor(Math.random() * 1000),
+              seller: {
+                id: i % 100,
+                name: `Seller ${i % 100}`,
+                email: `seller${i % 100}@example.com`,
+                rating: (Math.random() * 5).toFixed(1),
+                website: `https://example.com/seller/${i % 100}`
+              },
+              shipping: {
+                freeShipping: Math.random() > 0.5,
+                estimatedDays: Math.floor(Math.random() * 7) + 1,
+                cost: Math.random() * 20
+              },
+              createdAt: new Date(Date.now() - i * 86400000).toISOString(),
+              updatedAt: new Date(Date.now() - i * 43200000).toISOString(),
+              metadata: {
+                source: `Source ${i % 3}`,
+                priority: i % 5,
+                status: ['active', 'inactive', 'pending'][i % 3]
+              }
+            });
+          }
+          return JSON.stringify(extraLargeData, null, 2);
+        
+        default:
+          return '';
+      }
+    },
+    toggleView() {
+      this.currentView = this.currentView === 'tree' ? 'metadata' : 'tree';
+    },
+    updateMetadata(formatted) {
+      try {
+        const obj = JSON.parse(formatted);
+        const stats = this.analyzeJson(obj);
+        this.jsonMetadata = 'JSON统计信息:\n' +
+               '- 类型：' + typeof obj + '\n' +
+               '- 键数量：' + stats.keys + '\n' +
+               '- 数组长度：' + stats.arrays + '\n' +
+               '- 嵌套深度：' + stats.depth + '\n' +
+               '- 总字符数：' + formatted.length + '\n' +
+               '- 格式化后行数：' + formatted.split('\n').length + '\n';
+      } catch (e) {
+        this.jsonMetadata = '无法生成元数据：' + e.message;
+      }
+    },
+    analyzeJson(obj, depth = 0) {
+      let keys = 0;
+      let arrays = 0;
+      let maxDepth = depth;
+      
+      const traverse = (item, currentDepth) => {
+        if (Array.isArray(item)) {
+          arrays += item.length;
+          item.forEach(subItem => traverse(subItem, currentDepth + 1));
+        } else if (item && typeof item === 'object') {
+          const objKeys = Object.keys(item);
+          keys += objKeys.length;
+          maxDepth = Math.max(maxDepth, currentDepth);
+          objKeys.forEach(key => traverse(item[key], currentDepth + 1));
+        }
+      };
+      
+      traverse(obj, depth);
+      
+      return {
+        keys,
+        arrays,
+        depth: maxDepth
+      };
+    },
+    collapseAll() {
+      this.allCollapsed = true;
+      this.$forceUpdate();
+    },
+    expandAll() {
+      this.allCollapsed = false;
+      this.$forceUpdate();
+    },
+    startResize(e) {
+      this.isResizing = true;
+      document.addEventListener('mousemove', this.handleResize);
+      document.addEventListener('mouseup', this.stopResize);
+    },
+    handleResize(e) {
+      if (!this.isResizing) return;
+      
+      const container = document.getElementById('layout-container');
+      const inputSection = container.querySelector('.input-section');
+      const outputSection = container.querySelector('.output-section');
+      
+      const containerRect = container.getBoundingClientRect();
+      const newWidth = e.clientX - containerRect.left;
+      
+      if (newWidth > 200 && newWidth < containerRect.width - 200) {
+        inputSection.style.flex = `0 0 ${newWidth}px`;
+        outputSection.style.flex = '1 1 auto';
+      }
+    },
+    stopResize() {
+      this.isResizing = false;
+      document.removeEventListener('mousemove', this.handleResize);
+      document.removeEventListener('mouseup', this.stopResize);
+    },
+    showError(message) {
+      this.errorMessage = message;
+      this.successMessage = '';
+      setTimeout(() => {
+        this.errorMessage = '';
+      }, 3000);
+    },
+    hideError() {
+      this.errorMessage = '';
+    },
+    showSuccess(message) {
+      this.successMessage = message;
+      this.errorMessage = '';
+      setTimeout(() => {
+        this.successMessage = '';
+      }, 3000);
+    },
+    hideSuccess() {
+      this.successMessage = '';
+    }
+  }
+};
+</script>
+
+<style>
+:root {
+  --primary-color: #3182ce;
+  --primary-dark: #2c5282;
+  --secondary-color: #38a169;
+  --secondary-dark: #2f855a;
+  --accent-color: #f6ad55;
+  --accent-dark: #dd6b20;
+  --background-color: #f7fafc;
+  --card-background: #ffffff;
+  --text-primary: #1a202c;
+  --text-secondary: #4a5568;
+  --text-muted: #718096;
+  --border-color: #e2e8f0;
+  --error-color: #e53e3e;
+  --success-color: #38a169;
+  
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+body.dark-theme {
+  --background-color: #1a202c;
+  --card-background: #2d3748;
+  --text-primary: #f7fafc;
+  --text-secondary: #e2e8f0;
+  --text-muted: #a0aec0;
+  --border-color: #4a5568;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--background-color);
+}
+</style>
+
+<style scoped>
+.json-format-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+header {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--card-background);
+  box-shadow: var(--shadow-sm);
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.controls {
+  padding: var(--spacing-md);
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  background-color: var(--card-background);
+  border-bottom: 1px solid var(--border-color);
+  position: relative;
+}
+
+.layout-container {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.layout-container.horizontal {
+  flex-direction: row;
+}
+
+.layout-container.vertical {
+  flex-direction: column;
+}
+
+.input-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--spacing-md);
+}
+
+.input-section h3 {
+  margin: 0 0 var(--spacing-sm) 0;
+  color: var(--text-primary);
+}
+
+#json-input {
+  flex: 1;
+  width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  padding: var(--spacing-md);
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  resize: none;
+  background-color: #f7fafc;
+  color: var(--text-primary);
+}
+
+body.dark-theme #json-input {
+  background-color: #2d3748;
+}
+
+.resize-handle {
+  width: 5px;
+  background-color: var(--border-color);
+  cursor: col-resize;
+  transition: background-color 0.2s;
+}
+
+.resize-handle:hover {
+  background-color: var(--primary-color);
+}
+
+.output-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--spacing-md);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.section-header h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.section-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.json-tree {
+  flex: 1;
+  overflow-y: auto;
+  background-color: var(--card-background);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-md);
+}
+
+#json-metadata {
+  flex: 1;
+  overflow-y: auto;
+  background-color: var(--card-background);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-md);
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.error-section {
+  padding: var(--spacing-md);
+  background-color: rgba(229, 62, 62, 0.1);
+  color: var(--error-color);
+  text-align: center;
+  border-left: 4px solid var(--error-color);
+}
+
+.success-message {
+  padding: var(--spacing-md);
+  background-color: rgba(56, 161, 105, 0.1);
+  color: var(--success-color);
+  text-align: center;
+  border-left: 4px solid var(--success-color);
+}
+
+.sample-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: auto;
+  background-color: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-md);
+  z-index: 1000;
+  min-width: 200px;
+}
+
+.sample-menu-header {
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-weight: bold;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.sample-menu-item {
+  padding: var(--spacing-sm) var(--spacing-md);
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.sample-menu-item:hover {
+  background-color: rgba(49, 130, 206, 0.1);
+}
+
+.btn-primary, .btn-secondary, .btn-muted, .btn-outline {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border-color);
+  background-color: var(--card-background);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-dark);
+}
+
+.btn-secondary {
+  background-color: var(--secondary-color);
+  color: white;
+  border-color: var(--secondary-color);
+}
+
+.btn-muted {
+  background-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+.btn-outline:hover {
+  background-color: rgba(49, 130, 206, 0.1);
+}
+
+.btn-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-clicked {
+  transform: scale(0.95);
+}
+
+.sample-btn-wrapper {
+  position: relative;
+}
+</style>

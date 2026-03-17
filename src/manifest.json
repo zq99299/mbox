@@ -3,8 +3,8 @@
   "chromium:manifest_version": 3,
   "firefox:manifest_version": 2,
   "version": "0.0.1",
-  "name": "vuedemo",
-  "description": "New tab page example rendered with Vue. Loads a small Vue app you can extend.",
+  "name": "mbox",
+  "description": "mbox - 开发者工具集合",
   "icons": {
     "16": "images/icon.png",
     "32": "images/icon.png",
@@ -12,11 +12,18 @@
     "64": "images/icon.png",
     "128": "images/icon.png"
   },
+  "permissions": [
+    "storage"
+  ],
   "background": {
     "chromium:service_worker": "background.js",
     "firefox:scripts": [
       "background.js"
     ]
+  },
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_icon": "images/icon.png"
   },
   "chrome_url_overrides": {
     "newtab": "newtab/index.html"

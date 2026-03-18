@@ -22,16 +22,6 @@
   
     <div class="container">
       <div class="controls">
-        <button class="btn-primary" id="format-btn" @click="formatJson">
-          <svg class="btn-icon" viewBox="0 0 24 24">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-            <polyline points="10 9 9 9 8 9"></polyline>
-          </svg>
-          格式化
-        </button>
         <button class="btn-muted" id="clear-btn" @click="clearJson">
           <svg class="btn-icon" viewBox="0 0 24 24">
             <polyline points="3 6 5 6 21 6"></polyline>
@@ -204,6 +194,16 @@ export default {
       isResizing: false,
       allCollapsed: false
     };
+  },
+  watch: {
+    jsonInput: {
+      handler(newVal) {
+        if (newVal && newVal.trim()) {
+          this.autoFormat(newVal);
+        }
+      },
+      debounce: 500
+    }
   },
   mounted() {
     this.loadTheme();
@@ -461,6 +461,19 @@ export default {
         this.showSuccess('JSON压缩成功!');
       } catch (e) {
         this.showError('JSON格式错误：' + e.message);
+      }
+    },
+    autoFormat(input) {
+      try {
+        const trimmed = input.trim();
+        if (!trimmed) return;
+        
+        const parsed = JSON.parse(trimmed);
+        const formatted = JSON.stringify(parsed, null, 2);
+        
+        this.displayJsonResult(formatted);
+      } catch (e) {
+        console.log('自动格式化失败，输入可能不完整:', e.message);
       }
     },
     loadSampleData(type) {

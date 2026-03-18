@@ -132,7 +132,7 @@
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                 </svg>
-                切换视图
+                {{ getViewName() }}
               </button>
             </div>
           </div>
@@ -146,7 +146,8 @@
               :global-collapsed="allCollapsed"
             ></json-tree-node>
           </div>
-          <pre v-else id="json-metadata">{{ jsonMetadata }}</pre>
+          <pre v-else-if="currentView === 'metadata'" id="json-metadata">{{ jsonMetadata }}</pre>
+          <pre v-else-if="currentView === 'formatted'" id="json-formatted">{{ formattedJson }}</pre>
         </div>
       </div>
       
@@ -169,6 +170,7 @@ export default {
       jsonInput: '',
       jsonOutput: '',
       jsonMetadata: '',
+      formattedJson: '',
       theme: 'light',
       layout: 'horizontal',
       currentView: 'tree',
@@ -331,6 +333,7 @@ export default {
       try {
         const parsed = JSON.parse(formatted);
         this.parsedData = parsed;
+        this.formattedJson = formatted;
         this.updateMetadata(formatted);
         this.showSuccess('JSON格式化成功!');
       } catch (e) {
@@ -406,7 +409,6 @@ export default {
       reader.readAsText(file);
     },
     toggleSampleMenu() {
-      console.log("按钮点击事件", this.showSampleMenu);
       this.showSampleMenu = !this.showSampleMenu;
     },
     loadSampleData(type) {
@@ -607,7 +609,17 @@ export default {
       }
     },
     toggleView() {
-      this.currentView = this.currentView === 'tree' ? 'metadata' : 'tree';
+      const views = ['tree', 'metadata', 'formatted'];
+      const currentIndex = views.indexOf(this.currentView);
+      this.currentView = views[(currentIndex + 1) % views.length];
+    },
+    getViewName() {
+      const viewNames = {
+        'tree': 'JSON 树',
+        'metadata': '统计信息',
+        'formatted': '格式化字符串'
+      };
+      return viewNames[this.currentView] || '切换视图';
     },
     updateMetadata(formatted) {
       try {
@@ -909,6 +921,19 @@ body.dark-theme #json-input {
   font-size: 14px;
   color: var(--text-primary);
   white-space: pre-wrap;
+}
+
+#json-formatted {
+  flex: 1;
+  overflow-y: auto;
+  background-color: var(--card-background);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-md);
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  line-height: 1.5;
 }
 
 .error-section {

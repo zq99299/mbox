@@ -21,8 +21,10 @@
           :data="isObject ? item[1] : item"
           :key-name="isObject ? item[0] : null"
           :has-comma="index < items.length - 1"
-          :default-expanded="defaultExpanded"
+          :default-expanded="shouldExpandChildren"
           :global-collapsed="globalCollapsed"
+          :max-initial-depth="maxInitialDepth"
+          :current-depth="currentDepth + 1"
           @toggle="handleChildToggle"
         ></json-tree-node>
       </div>
@@ -73,12 +75,36 @@ export default {
     globalCollapsed: {
       type: Boolean,
       default: false
+    },
+    maxInitialDepth: {
+      type: Number,
+      default: Infinity
+    },
+    currentDepth: {
+      type: Number,
+      default: 0
     }
   },
   data() {
     return {
       isCollapsed: !this.defaultExpanded
     };
+  },
+  mounted() {
+    if (this.items.length > 100) {
+      console.log(`JsonTreeNode mounted - key: ${this.keyName}, items: ${this.items.length}`);
+    }
+    console.log(`JsonTreeNode mounted - key: ${this.keyName}, depth: ${this.currentDepth}, defaultExpanded: ${this.defaultExpanded}, shouldExpandChildren: ${this.shouldExpandChildren}, isCollapsed: ${this.isCollapsed}`);
+  },
+  beforeUpdate() {
+    if (this.items.length > 100) {
+      console.log(`JsonTreeNode beforeUpdate - key: ${this.keyName}, items: ${this.items.length}`);
+    }
+  },
+  updated() {
+    if (this.items.length > 100) {
+      console.log(`JsonTreeNode updated - key: ${this.keyName}, items: ${this.items.length}`);
+    }
   },
   computed: {
     dataType() {
@@ -105,7 +131,7 @@ export default {
       return false;
     },
     canToggle() {
-      return (this.isObject || this.isArray) && !this.isEmpty && this.keyName !== null;
+      return (this.isObject || this.isArray) && !this.isEmpty;
     },
     items() {
       if (this.isArray) {
@@ -118,10 +144,14 @@ export default {
     },
     effectiveCollapsed() {
       return this.globalCollapsed || this.isCollapsed;
+    },
+    shouldExpandChildren() {
+      return this.currentDepth < this.maxInitialDepth;
     }
   },
   methods: {
     toggle() {
+      console.log(`toggle called - key: ${this.keyName}, depth: ${this.currentDepth}, wasCollapsed: ${this.isCollapsed}`);
       this.isCollapsed = !this.isCollapsed;
       this.$emit('toggle');
     },

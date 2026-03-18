@@ -149,13 +149,21 @@
             </div>
           </div>
           <div v-if="currentView === 'tree'" ref="jsonOutput" class="json-tree">
+            <div v-if="isLoading" class="loading-indicator">
+              <div class="spinner"></div>
+              <div class="loading-text">正在渲染JSON树...</div>
+            </div>
+            <div v-if="parsedData && !isLoading" class="tree-info">
+              <span class="info-text">初始展开深度：3层（点击节点展开更多）</span>
+            </div>
             <json-tree-node 
-              v-if="parsedData" 
+              v-if="parsedData && !isLoading" 
               :data="parsedData" 
               :key-name="null" 
               :has-comma="false" 
               :default-expanded="true"
               :global-collapsed="allCollapsed"
+              :max-initial-depth="3"
             ></json-tree-node>
           </div>
           <pre v-else-if="currentView === 'metadata'" id="json-metadata">{{ jsonMetadata }}</pre>
@@ -192,7 +200,8 @@ export default {
       worker: null,
       parsedData: null,
       isResizing: false,
-      allCollapsed: false
+      allCollapsed: false,
+      isLoading: false
     };
   },
   watch: {
@@ -352,15 +361,30 @@ export default {
       }
     },
     displayJsonResult(formatted) {
+      console.time('渲染JSON树');
+      console.log('开始渲染，数据长度:', formatted.length);
+      
+      this.isLoading = true;
+      
       try {
         const parsed = JSON.parse(formatted);
+        console.log('JSON解析完成');
+        
+        // this.parsedData = Object.freeze(parsed);
         this.parsedData = parsed;
         this.formattedJson = formatted;
         this.updateMetadata(formatted);
         this.showSuccess('JSON格式化成功!');
+        
+        this.$nextTick(() => {
+          console.timeEnd('渲染JSON树');
+          console.log('DOM更新完成');
+          this.isLoading = false;
+        });
       } catch (e) {
         console.error('解析Worker返回的结果失败:', e);
         this.showError('解析失败：' + e.message);
+        this.isLoading = false;
       }
     },
     formatJson() {
@@ -477,7 +501,10 @@ export default {
       }
     },
     loadSampleData(type) {
+      console.time('生成示例数据');
       const sampleData = this.generateSampleData(type);
+      console.timeEnd('生成示例数据');
+      
       this.jsonInput = sampleData;
       this.showSampleMenu = false;
       this.showSuccess('示例数据已加载!');
@@ -732,7 +759,6 @@ export default {
     },
     expandAll() {
       this.allCollapsed = false;
-      this.$forceUpdate();
     },
     startResize(e) {
       this.isResizing = true;
@@ -973,6 +999,48 @@ body.dark-theme #json-input {
   background-color: var(--card-background);
   border-radius: var(--border-radius-md);
   padding: var(--spacing-md);
+}
+
+.loading-indicator {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+  color: var(--text-secondary);
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  margin-top: var(--spacing-md);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.tree-info {
+  padding: var(--spacing-sm);
+  background-color: rgba(49, 130, 206, 0.1);
+  border-radius: var(--border-radius-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.info-text {
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
 #json-metadata {

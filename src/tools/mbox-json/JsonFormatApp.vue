@@ -1,7 +1,7 @@
 <template>
   <div class="json-format-container">
     <header>
-      <div class="header-title">mbox · JSON格式化工具-22</div>
+      <div class="header-title">mbox · JSON格式化工具</div>
       <div class="header-actions">
         <button id="theme-toggle" class="btn-outline" title="切换主题" @click="toggleTheme">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon">

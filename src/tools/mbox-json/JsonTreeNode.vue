@@ -5,9 +5,7 @@
       class="json-tree-toggle" 
       :class="{ 'expanded': !effectiveCollapsed }"
       @click.stop="toggle"
-    >
-      {{ effectiveCollapsed ? '▸' : '▾' }}
-    </span>
+    ></span>
     <span v-else class="json-tree-toggle" style="visibility: hidden;"></span>
     
     <span v-if="keyName" class="json-tree-key">"{{ keyName }}"</span>
@@ -137,7 +135,7 @@ export default {
 <style scoped>
 .json-tree-node {
   position: relative;
-  padding-left: 20px;
+  padding-left: 10px;
 }
 
 .json-tree-node:hover {
@@ -150,7 +148,7 @@ export default {
 
 .json-tree-toggle {
   position: absolute;
-  left: 0;
+  left: -5px;
   top: 2px;
   width: 16px;
   height: 16px;
@@ -166,17 +164,13 @@ export default {
   color: #aaa;
 }
 
-.json-tree-toggle.expanded::before {
-  content: '▾';
-}
-
 .json-tree-toggle::before {
   content: '▸';
   transition: transform 0.2s ease;
 }
 
 .json-tree-toggle.expanded::before {
-  transform: rotate(90deg);
+  content: '▾';
 }
 
 .json-tree-key {
@@ -231,9 +225,9 @@ export default {
 }
 
 .json-tree-children {
-  margin-left: 10px;
+  margin-left: 5px;
   border-left: 1px dashed #ccc;
-  padding-left: 10px;
+  padding-left: 5px;
 }
 
 .dark-theme .json-tree-children {

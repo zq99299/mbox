@@ -98,7 +98,29 @@
       
       <div class="layout-container" id="layout-container" :class="layout">
         <div class="input-section">
-          <h3>输入JSON</h3>
+          <div class="section-header">
+            <h3>输入JSON</h3>
+            <div class="section-actions">
+              <button class="btn-outline" id="format-input-btn" title="格式化输入" @click="formatInput">
+                <svg class="btn-icon" viewBox="0 0 24 24">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                格式化
+              </button>
+              <button class="btn-outline" id="compress-input-btn" title="压缩输入" @click="compressInput">
+                <svg class="btn-icon" viewBox="0 0 24 24">
+                  <polyline points="4 14 10 14 10 20"></polyline>
+                  <polyline points="20 10 14 10 14 4"></polyline>
+                  <line x1="14" y1="10" x2="21" y2="3"></line>
+                </svg>
+                压缩
+              </button>
+            </div>
+          </div>
           <textarea id="json-input" v-model="jsonInput" placeholder="在此粘贴JSON数据..."></textarea>
         </div>
         
@@ -410,6 +432,36 @@ export default {
     },
     toggleSampleMenu() {
       this.showSampleMenu = !this.showSampleMenu;
+    },
+    formatInput() {
+      try {
+        const input = this.jsonInput.trim();
+        if (!input) {
+          this.showError('请输入JSON数据');
+          return;
+        }
+        
+        const parsed = JSON.parse(input);
+        this.jsonInput = JSON.stringify(parsed, null, 2);
+        this.showSuccess('JSON格式化成功!');
+      } catch (e) {
+        this.showError('JSON格式错误：' + e.message);
+      }
+    },
+    compressInput() {
+      try {
+        const input = this.jsonInput.trim();
+        if (!input) {
+          this.showError('请输入JSON数据');
+          return;
+        }
+        
+        const parsed = JSON.parse(input);
+        this.jsonInput = JSON.stringify(parsed);
+        this.showSuccess('JSON压缩成功!');
+      } catch (e) {
+        this.showError('JSON格式错误：' + e.message);
+      }
     },
     loadSampleData(type) {
       const sampleData = this.generateSampleData(type);
@@ -845,9 +897,8 @@ header {
   padding: var(--spacing-md);
 }
 
-.input-section h3 {
-  margin: 0 0 var(--spacing-sm) 0;
-  color: var(--text-primary);
+.input-section .section-header {
+  flex-shrink: 0;
 }
 
 #json-input {

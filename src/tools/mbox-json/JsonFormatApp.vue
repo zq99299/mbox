@@ -3,6 +3,12 @@
     <header>
       <div class="header-title">mbox · JSON格式化工具</div>
       <div class="header-actions">
+        <button id="settings-toggle" class="btn-outline" title="显示设置" @click="toggleSettings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
         <button id="theme-toggle" class="btn-outline" title="切换主题" @click="toggleTheme">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon">
             <path v-if="theme === 'dark'" d="M12 3a6 6 0 0 0-6 6v12a6 6 0 0 0 6 6 6 6 0 0 0-6-6V9a6 6 0 0 0-6-6z"></path>
@@ -120,18 +126,6 @@
           <div class="section-header">
             <h3>格式化结果</h3>
             <div class="section-actions">
-              <button class="btn-outline" id="collapse-all-btn" title="一键折叠" @click="collapseAll">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-                一键折叠
-              </button>
-              <button class="btn-outline" id="expand-all-btn" title="一键展开" @click="expandAll">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                  <polyline points="18 15 12 9 6 15"></polyline>
-                </svg>
-                一键展开
-              </button>
               <button class="btn-outline" id="copy-output-btn" title="复制结果" @click="copyResult">
                 <svg class="btn-icon" viewBox="0 0 24 24">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -153,18 +147,33 @@
               <div class="spinner"></div>
               <div class="loading-text">正在渲染JSON树...</div>
             </div>
-            <div v-if="parsedData && !isLoading" class="tree-info">
-              <span class="info-text">初始展开深度：3层（点击节点展开更多）</span>
-            </div>
-            <json-tree-node 
-              v-if="parsedData && !isLoading" 
-              :data="parsedData" 
-              :key-name="null" 
-              :has-comma="false" 
-              :default-expanded="true"
-              :global-collapsed="allCollapsed"
-              :max-initial-depth="3"
-            ></json-tree-node>
+            <vue-json-pretty
+              v-if="parsedData && !isLoading"
+              :data="parsedData"
+              :indent="jsonSettings.indent"
+              :show-line="jsonSettings.showLine"
+              :show-line-number="jsonSettings.showLineNumber"
+              :show-icon="jsonSettings.showIcon"
+              :show-double-quotes="jsonSettings.showDoubleQuotes"
+              :show-length="jsonSettings.showLength"
+              :deep="jsonSettings.deep"
+              :collapsed-node-length="jsonSettings.collapsedNodeLength"
+              :collapsed-on-click-brackets="jsonSettings.collapsedOnClickBrackets"
+              :virtual="jsonSettings.virtual"
+              :height="jsonSettings.height"
+              :item-height="jsonSettings.itemHeight"
+              :dynamic-height="jsonSettings.dynamicHeight"
+              :theme="jsonSettings.theme"
+              :editable="jsonSettings.editable"
+              :editable-trigger="jsonSettings.editableTrigger"
+            >
+              <template #renderNodeValue="{ node, defaultValue }">
+                <span v-if="jsonSettings.clickableLinks && isUrl(node.content)" class="json-url-link" @click="openLink(node.content)" title="点击打开链接">
+                  {{ defaultValue }}
+                </span>
+                <span v-else>{{ defaultValue }}</span>
+              </template>
+            </vue-json-pretty>
           </div>
           <pre v-else-if="currentView === 'metadata'" id="json-metadata">{{ jsonMetadata }}</pre>
           <pre v-else-if="currentView === 'formatted'" id="json-formatted">{{ formattedJson }}</pre>
@@ -174,16 +183,243 @@
       <div class="error-section" id="error-message" v-if="errorMessage">{{ errorMessage }}</div>
       <div class="success-message" id="success-message" v-if="successMessage">{{ successMessage }}</div>
     </div>
+
+    <div class="settings-drawer" :class="{ 'open': showSettings }">
+      <div class="settings-header">
+        <h3>显示设置</h3>
+        <button class="close-btn" @click="toggleSettings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="settings-content">
+        <div class="settings-group">
+          <div class="settings-group-header" @click="toggleGroup('layout')">
+            <span class="group-title">布局和显示相关</span>
+            <svg class="group-toggle" :class="{ 'expanded': expandedGroups.layout }" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+          <div class="settings-group-content" v-show="expandedGroups.layout">
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>缩进大小</span>
+                <span class="setting-value">{{ jsonSettings.indent }}</span>
+              </label>
+              <input type="range" v-model.number="jsonSettings.indent" min="1" max="8" step="1" class="setting-range">
+            </div>
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>显示标识线</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.showLine">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>显示行号</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.showLineNumber">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>显示图标</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.showIcon">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>显示双引号</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.showDoubleQuotes">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>折叠时显示长度</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.showLength">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>可点击链接</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.clickableLinks">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-header" @click="toggleGroup('collapse')">
+            <span class="group-title">折叠和展开控制</span>
+            <svg class="group-toggle" :class="{ 'expanded': expandedGroups.collapse }" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+          <div class="settings-group-content" v-show="expandedGroups.collapse">
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>默认展开深度</span>
+                <span class="setting-value">{{ jsonSettings.deep === Infinity ? '∞' : jsonSettings.deep }}</span>
+              </label>
+              <input type="range" v-model.number="jsonSettings.deep" min="1" max="10" step="1" class="setting-range">
+              <label class="setting-checkbox">
+                <input type="checkbox" v-model="deepInfinity">
+                <span>无限</span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>自动折叠阈值</span>
+                <span class="setting-value">{{ jsonSettings.collapsedNodeLength === Infinity ? '∞' : jsonSettings.collapsedNodeLength }}</span>
+              </label>
+              <input type="range" v-model.number="jsonSettings.collapsedNodeLength" min="10" max="1000" step="10" class="setting-range">
+              <label class="setting-checkbox">
+                <input type="checkbox" v-model="collapsedNodeLengthInfinity">
+                <span>无限</span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>点击括号折叠</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.collapsedOnClickBrackets">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-header" @click="toggleGroup('virtual')">
+            <span class="group-title">虚拟滚动（大数据性能）</span>
+            <svg class="group-toggle" :class="{ 'expanded': expandedGroups.virtual }" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+          <div class="settings-group-content" v-show="expandedGroups.virtual">
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>启用虚拟滚动</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.virtual">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-item" v-if="jsonSettings.virtual">
+              <label class="setting-label">
+                <span>容器高度</span>
+                <span class="setting-value">{{ jsonSettings.height }}px</span>
+              </label>
+              <input type="range" v-model.number="jsonSettings.height" min="200" max="2000" step="50" class="setting-range">
+            </div>
+            <div class="setting-item" v-if="jsonSettings.virtual">
+              <label class="setting-label">
+                <span>节点高度</span>
+                <span class="setting-value">{{ jsonSettings.itemHeight }}px</span>
+              </label>
+              <input type="range" v-model.number="jsonSettings.itemHeight" min="10" max="50" step="1" class="setting-range">
+            </div>
+            <div class="setting-item" v-if="jsonSettings.virtual">
+              <label class="setting-label">
+                <span>动态高度</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.dynamicHeight">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-header" @click="toggleGroup('other')">
+            <span class="group-title">其他设置</span>
+            <svg class="group-toggle" :class="{ 'expanded': expandedGroups.other }" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+          <div class="settings-group-content" v-show="expandedGroups.other">
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>主题色</span>
+              </label>
+              <div class="setting-radio-group">
+                <label class="setting-radio">
+                  <input type="radio" v-model="jsonSettings.theme" value="light">
+                  <span>亮色</span>
+                </label>
+                <label class="setting-radio">
+                  <input type="radio" v-model="jsonSettings.theme" value="dark">
+                  <span>暗色</span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label class="setting-label">
+                <span>支持可编辑</span>
+              </label>
+              <label class="setting-toggle">
+                <input type="checkbox" v-model="jsonSettings.editable">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-item" v-if="jsonSettings.editable">
+              <label class="setting-label">
+                <span>触发编辑时机</span>
+              </label>
+              <div class="setting-radio-group">
+                <label class="setting-radio">
+                  <input type="radio" v-model="jsonSettings.editableTrigger" value="click">
+                  <span>单击</span>
+                </label>
+                <label class="setting-radio">
+                  <input type="radio" v-model="jsonSettings.editableTrigger" value="dblclick">
+                  <span>双击</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-footer">
+        <button class="btn-outline" @click="resetSettings">重置默认</button>
+        <button class="btn-secondary" @click="toggleSettings">完成</button>
+      </div>
+    </div>
+
+    <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings"></div>
   </div>
 </template>
 
 <script>
-import JsonTreeNode from './JsonTreeNode.vue';
+import VueJsonPretty from 'vue-json-pretty';
+import 'vue-json-pretty/lib/styles.css';
 
 export default {
   name: 'JsonFormatApp',
   components: {
-    JsonTreeNode
+    VueJsonPretty
   },
   data() {
     return {
@@ -200,8 +436,35 @@ export default {
       worker: null,
       parsedData: null,
       isResizing: false,
-      allCollapsed: false,
-      isLoading: false
+      isLoading: false,
+      showSettings: false,
+      expandedGroups: {
+        layout: true,
+        collapse: true,
+        virtual: true,
+        other: true
+      },
+      deepInfinity: false,
+      collapsedNodeLengthInfinity: false,
+      jsonSettings: {
+        indent: 2,
+        showLine: true,
+        showLineNumber: true,
+        showIcon: true,
+        showDoubleQuotes: true,
+        showLength: true,
+        deep: 3,
+        collapsedNodeLength: Infinity,
+        collapsedOnClickBrackets: true,
+        virtual: true,
+        height: 600,
+        itemHeight: 20,
+        dynamicHeight: true,
+        theme: 'light',
+        editable: false,
+        editableTrigger: 'click',
+        clickableLinks: true
+      }
     };
   },
   watch: {
@@ -212,11 +475,28 @@ export default {
         }
       },
       debounce: 500
+    },
+    'jsonSettings.theme'(newVal) {
+      this.theme = newVal;
+      this.updateThemeUI();
+    },
+    deepInfinity(newVal) {
+      this.jsonSettings.deep = newVal ? Infinity : 3;
+    },
+    collapsedNodeLengthInfinity(newVal) {
+      this.jsonSettings.collapsedNodeLength = newVal ? Infinity : 100;
+    },
+    jsonSettings: {
+      handler(newVal) {
+        this.saveSettings();
+      },
+      deep: true
     }
   },
   mounted() {
     this.loadTheme();
     this.loadLayout();
+    this.loadSettings();
     this.setupEventListeners();
     this.initWorker();
     this.loadUrlData();
@@ -239,6 +519,89 @@ export default {
         } catch (e) {
           this.showError('无法解析URL参数中的JSON数据');
         }
+      }
+    },
+    loadSettings() {
+      try {
+        const savedSettings = localStorage.getItem('jsonSettings');
+        if (savedSettings) {
+          const parsed = JSON.parse(savedSettings);
+          this.jsonSettings = { ...this.jsonSettings, ...parsed };
+          this.theme = this.jsonSettings.theme;
+          this.updateThemeUI();
+          
+          this.deepInfinity = this.jsonSettings.deep === Infinity;
+          this.collapsedNodeLengthInfinity = this.jsonSettings.collapsedNodeLength === Infinity;
+        }
+      } catch (error) {
+        console.warn('加载设置失败:', error);
+      }
+    },
+    saveSettings() {
+      try {
+        localStorage.setItem('jsonSettings', JSON.stringify(this.jsonSettings));
+      } catch (error) {
+        console.warn('保存设置失败:', error);
+      }
+    },
+    resetSettings() {
+      this.jsonSettings = {
+        indent: 2,
+        showLine: true,
+        showLineNumber: true,
+        showIcon: true,
+        showDoubleQuotes: true,
+        showLength: true,
+        deep: 3,
+        collapsedNodeLength: Infinity,
+        collapsedOnClickBrackets: true,
+        virtual: true,
+        height: 600,
+        itemHeight: 20,
+        dynamicHeight: true,
+        theme: 'light',
+        editable: false,
+        editableTrigger: 'click',
+        clickableLinks: true
+      };
+      this.deepInfinity = false;
+      this.collapsedNodeLengthInfinity = true;
+      this.theme = 'light';
+      this.updateThemeUI();
+      this.saveSettings();
+    },
+    toggleSettings() {
+      this.showSettings = !this.showSettings;
+    },
+    toggleGroup(groupName) {
+      this.expandedGroups[groupName] = !this.expandedGroups[groupName];
+    },
+    isUrl(value) {
+      if (typeof value !== 'string') {
+        console.log('isUrl: 不是字符串类型', value, typeof value);
+        return false;
+      }
+      
+      if (!value.startsWith('http://') && !value.startsWith('https://')) {
+        return false;
+      }
+      
+      console.log('isUrl: 检查 URL', value);
+      try {
+        const url = new URL(value);
+        const isValid = url.protocol === 'http:' || url.protocol === 'https:';
+        console.log('isUrl: 结果', isValid);
+        return isValid;
+      } catch (error) {
+        console.log('isUrl: 解析失败', error);
+        return false;
+      }
+    },
+    openLink(url) {
+      try {
+        window.open(url, '_blank');
+      } catch (error) {
+        console.error('打开链接失败:', error);
       }
     },
     loadTheme() {
@@ -753,13 +1116,6 @@ export default {
         depth: maxDepth
       };
     },
-    collapseAll() {
-      this.allCollapsed = true;
-      this.$forceUpdate();
-    },
-    expandAll() {
-      this.allCollapsed = false;
-    },
     startResize(e) {
       this.isResizing = true;
       document.addEventListener('mousemove', this.handleResize);
@@ -1164,5 +1520,300 @@ body.dark-theme #json-input {
 
 .sample-btn-wrapper {
   position: relative;
+}
+
+.settings-drawer {
+  position: fixed;
+  top: 0;
+  right: -400px;
+  width: 400px;
+  height: 100%;
+  background: var(--card-background);
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  transition: right 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-drawer.open {
+  right: 0;
+}
+
+.settings-header {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.settings-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--border-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.close-btn:hover {
+  background: var(--border-color);
+  color: var(--text-primary);
+}
+
+.settings-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-md);
+}
+
+.settings-group {
+  margin-bottom: var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+}
+
+.settings-group-header {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--background-color);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.settings-group-header:hover {
+  background: var(--border-color);
+}
+
+.group-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.group-toggle {
+  transition: transform 0.2s;
+  color: var(--text-secondary);
+}
+
+.group-toggle.expanded {
+  transform: rotate(180deg);
+}
+
+.settings-group-content {
+  padding: var(--spacing-md);
+  background: var(--card-background);
+}
+
+.setting-item {
+  margin-bottom: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.setting-item:last-child {
+  margin-bottom: 0;
+}
+
+.setting-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.setting-value {
+  font-weight: 600;
+  color: var(--primary-color);
+  background: var(--background-color);
+  padding: 2px 8px;
+  border-radius: var(--border-radius-sm);
+  font-size: 12px;
+}
+
+.setting-range {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-color);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.setting-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.setting-range::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.setting-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  cursor: pointer;
+  border: none;
+  transition: transform 0.2s;
+}
+
+.setting-range::-moz-range-thumb:hover {
+  transform: scale(1.2);
+}
+
+.setting-toggle {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.setting-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--border-color);
+  transition: 0.3s;
+  border-radius: 24px;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+}
+
+.setting-toggle input:checked + .toggle-slider {
+  background-color: var(--primary-color);
+}
+
+.setting-toggle input:checked + .toggle-slider:before {
+  transform: translateX(20px);
+}
+
+.setting-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.setting-checkbox input {
+  cursor: pointer;
+}
+
+.setting-radio-group {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.setting-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.setting-radio input {
+  cursor: pointer;
+}
+
+.settings-footer {
+  padding: var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+}
+
+.settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s;
+}
+
+.settings-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.json-url-link {
+  color: var(--primary-color);
+  text-decoration: underline;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.json-url-link:hover {
+  background-color: var(--primary-color);
+  color: white;
+  text-decoration: none;
+}
+
+.json-url-link:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 768px) {
+  .settings-drawer {
+    width: 100%;
+    right: -100%;
+  }
 }
 </style>

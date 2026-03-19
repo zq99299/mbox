@@ -210,3 +210,7 @@ mbox/
    - 脚本文件使用 `.ts` 扩展名
    - 配置文件使用 TypeScript 编写
    - 享受类型安全和更好的开发体验
+
+## 工具列表
+### JSON 格式化工具
+JSON 格式化使用开源 https://github.com/leezng/vue-json-pretty/blob/dev/README.zh_CN.md 实现

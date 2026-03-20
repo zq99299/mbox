@@ -1,13 +1,6 @@
-[powered-image]: https://img.shields.io/badge/Powered%20by-Extension.js-0971fe
-[powered-url]: https://extension.js.org
+# mbox 我的工具箱
 
-![Powered by Extension.js][powered-image]
-
-# Vue 新标签页示例
-
-你将看到：一个使用 Vue 渲染的自定义新标签页。
-
-工作原理：扩展会覆盖新标签页并加载一个小型 Vue 应用，你可以对其进行扩展。
+我的工具箱是一个 Vue 3 基于 Extension.js 的浏览器扩展，提供了一些常用的工具。
 
 ## 安装
 
@@ -116,6 +109,10 @@ mbox/
 │       └── mbox-json.html    # JSON 格式化工具页面
 ├── public/                    # 公共资源文件
 │   └── screenshot.png          # 项目截图
+├── docs/                      # 项目文档目录
+│   ├── README.md              # 通用组件汇总文档
+│   └── components/           # 组件文档目录
+│       └── ToastContainer.md  # Toast 组件文档
 ├── src/                       # 源代码目录
 │   ├── assets/                # 资源文件
 │   │   ├── css/             # 全局样式文件
@@ -244,35 +241,7 @@ mbox/
 ## 工具列表
 
 ### 通用组件
-
-#### Toast 通知组件
-- 位置：`src/components/ToastContainer.vue`
-- 功能：提供全局 Toast 通知系统
-- 特性：
-  - 支持成功/错误两种类型
-  - 自动 3 秒后消失
-  - 从右上角滑入动画
-  - 支持深色主题
-  - 点击可手动关闭
-- 使用方式：
-  ```vue
-  <template>
-    <toast-container ref="toastContainer" />
-  </template>
-  
-  <script>
-  import ToastContainer from '../../components/ToastContainer.vue';
-    
-  export default {
-    components: { ToastContainer },
-    methods: {
-      showNotification() {
-        this.$refs.toastContainer?.showToast('操作成功', 'success');
-      }
-    }
-  };
-  </script>
-  ```
+详细的组件文档请查看：[通用组件文档](./docs/README.md)
 
 ### JSON 格式化工具
 JSON 格式化使用开源 https://github.com/leezng/vue-json-pretty/blob/dev/README.zh_CN.md 实现

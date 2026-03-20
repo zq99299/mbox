@@ -27,14 +27,16 @@
         v-for="tool in tools" 
         :key="tool.id"
         class="tool-card"
-        @click="openTool(tool)"
+        :class="{ 'coming-soon': tool.comingSoon }"
+        @click="!tool.comingSoon && openTool(tool)"
       >
         <div class="tool-icon">{{ tool.icon }}</div>
         <div class="tool-info">
           <div class="tool-name">{{ tool.name }}</div>
           <div class="tool-desc">{{ tool.description }}</div>
         </div>
-        <div class="arrow">→</div>
+        <div class="arrow" v-if="!tool.comingSoon">→</div>
+        <div class="coming-soon-badge" v-if="tool.comingSoon">敬请期待</div>
       </div>
     </div>
 
@@ -63,7 +65,8 @@ export default {
           name: 'JSON 对比',
           icon: '⇄',
           path: 'pages/tools/mbox-json-compare.html',
-          description: '并排对比差异，高亮变化'
+          description: '并排对比差异，高亮变化',
+          comingSoon: true
         }
       ]
     };
@@ -195,6 +198,47 @@ export default {
 
 .tool-card:hover::before {
   transform: scaleX(1);
+}
+
+.tool-card.coming-soon {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.tool-card.coming-soon:hover {
+  transform: none;
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.tool-card.coming-soon:hover::before {
+  transform: scaleX(0);
+}
+
+.tool-card.coming-soon:hover .tool-icon {
+  transform: none;
+}
+
+.coming-soon-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warning);
+  background: var(--warning-light);
+  padding: 8px 6px;
+  border-radius: 6px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 2px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 .tool-card:active {

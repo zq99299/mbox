@@ -4,7 +4,7 @@
   right: -400px;
   width: 400px;
   height: 100%;
-  background: var(--card-background);
+  background: var(--bg-card);
   box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
   z-index: 1000;
   transition: right 0.3s ease;
@@ -17,8 +17,8 @@
 }
 
 .settings-header {
-  padding: var(--spacing-md);
-  border-bottom: 1px solid var(--border-color);
+  padding: 16px;
+  border-bottom: 1px solid var(--border-light);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -31,40 +31,24 @@
   color: var(--text-primary);
 }
 
-.close-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: var(--border-radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-  transition: all 0.2s;
-}
 
-.close-btn:hover {
-  background: var(--border-color);
-  color: var(--text-primary);
-}
 
 .settings-content {
   flex: 1;
   overflow-y: auto;
-  padding: var(--spacing-md);
+  padding: 16px;
 }
 
 .settings-group {
-  margin-bottom: var(--spacing-md);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-md);
+  margin-bottom: 16px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
   overflow: hidden;
 }
 
 .settings-group-header {
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--background-color);
+  padding: 8px 16px;
+  background: var(--bg-page);
   cursor: pointer;
   display: flex;
   justify-content: space-between;
@@ -74,7 +58,7 @@
 }
 
 .settings-group-header:hover {
-  background: var(--border-color);
+  background: var(--border-light);
 }
 
 .group-title {
@@ -93,15 +77,15 @@
 }
 
 .settings-group-content {
-  padding: var(--spacing-md);
-  background: var(--card-background);
+  padding: 16px;
+  background: var(--bg-card);
 }
 
 .setting-item {
-  margin-bottom: var(--spacing-md);
+  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 8px;
 }
 
 .setting-item:last-child {
@@ -118,10 +102,10 @@
 
 .setting-value {
   font-weight: 600;
-  color: var(--primary-color);
-  background: var(--background-color);
+  color: var(--accent);
+  background: var(--bg-page);
   padding: 2px 8px;
-  border-radius: var(--border-radius-sm);
+  border-radius: 4px;
   font-size: 12px;
 }
 
@@ -129,7 +113,7 @@
   width: 100%;
   height: 6px;
   border-radius: 3px;
-  background: var(--border-color);
+  background: var(--border-light);
   outline: none;
   -webkit-appearance: none;
   appearance: none;
@@ -141,7 +125,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--primary-color);
+  background: var(--accent);
   cursor: pointer;
   transition: transform 0.2s;
 }
@@ -154,7 +138,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--primary-color);
+  background: var(--accent);
   cursor: pointer;
   border: none;
   transition: transform 0.2s;
@@ -185,7 +169,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--border-color);
+  background-color: var(--border-light);
   transition: 0.3s;
   border-radius: 24px;
 }
@@ -203,7 +187,7 @@
 }
 
 .setting-toggle input:checked + .toggle-slider {
-  background-color: var(--primary-color);
+  background-color: var(--accent);
 }
 
 .setting-toggle input:checked + .toggle-slider:before {
@@ -213,7 +197,7 @@
 .setting-checkbox {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 8px;
   font-size: 13px;
   color: var(--text-secondary);
   cursor: pointer;
@@ -225,13 +209,13 @@
 
 .setting-radio-group {
   display: flex;
-  gap: var(--spacing-md);
+  gap: 16px;
 }
 
 .setting-radio {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 8px;
   font-size: 13px;
   color: var(--text-secondary);
   cursor: pointer;
@@ -242,10 +226,10 @@
 }
 
 .settings-footer {
-  padding: var(--spacing-md);
-  border-top: 1px solid var(--border-color);
+  padding: 16px;
+  border-top: 1px solid var(--border-light);
   display: flex;
-  gap: var(--spacing-sm);
+  gap: 8px;
   justify-content: flex-end;
 }
 

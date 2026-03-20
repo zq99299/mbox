@@ -1,188 +1,121 @@
 <template>
   <div class="json-format-container">
-    <header>
-      <div class="header-title">mbox · JSON格式化工具</div>
-      <div class="header-actions">
-        <button id="settings-toggle" class="btn-outline" title="显示设置" @click="toggleSettings">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-        <button id="theme-toggle" class="btn-outline" title="切换主题" @click="toggleTheme">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon">
-            <path v-if="theme === 'dark'" d="M12 3a6 6 0 0 0-6 6v12a6 6 0 0 0 6 6 6 6 0 0 0-6-6V9a6 6 0 0 0-6-6z"></path>
-            <line v-if="theme === 'dark'" x1="12" y1="1" x2="12" y2="3"></line>
-            <line v-if="theme === 'dark'" x1="12" y1="21" x2="12" y2="23"></line>
-            <line v-if="theme === 'dark'" x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line v-if="theme === 'dark'" x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line v-if="theme === 'dark'" x1="1" y1="12" x2="3" y2="12"></line>
-            <line v-if="theme === 'dark'" x1="21" y1="12" x2="23" y2="12"></line>
-            <line v-if="theme === 'dark'" x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line v-if="theme === 'dark'" x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-            <path v-else d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
+    <div class="header">
+      <div class="title-section">
+        <span class="logo-icon">⚡</span>
+        <div class="title-text">
+          <div class="title-main">JSON Formatter</div>
+          <div class="title-sub">格式化 · 压缩 · 树形视图</div>
+        </div>
       </div>
-    </header>
-  
-    <div class="container">
-      <div class="controls">
-        <button class="btn-muted" id="clear-btn" @click="clearJson">
-          <svg class="btn-icon" viewBox="0 0 24 24">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            <line x1="10" y1="11" x2="10" y2="17"></line>
-            <line x1="14" y1="11" x2="14" y2="17"></line>
-          </svg>
-          清空
-        </button>
-        <button class="btn-secondary" id="copy-btn" @click="copyResult">
-          <svg class="btn-icon" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          复制结果
-        </button>
-        <button class="btn-outline" id="load-btn" @click="loadFile">
-          <svg class="btn-icon" viewBox="0 0 24 24">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          加载文件
-        </button>
-        <button class="btn-outline" id="layout-btn" title="切换布局" @click="toggleLayout">
-          <svg class="btn-icon" viewBox="0 0 24 24">
-            <template v-if="layout === 'horizontal'">
-              <rect x="3" y="3" width="18" height="7"></rect>
-              <rect x="3" y="14" width="18" height="7"></rect>
-            </template>
-            <template v-else>
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
-            </template>
-          </svg>
-          切换布局
-        </button>
-
-        <div class="sample-btn-wrapper">
-          <button class="btn-outline" id="sample-btn" title="示例数据" @click="toggleSampleMenu">
-            <svg class="btn-icon" viewBox="0 0 24 24">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-              <polyline points="10 9 9 9 8 9"></polyline>
-            </svg>
-            示例数据
+      <div class="actions">
+        <div class="btn-group">
+          <div class="sample-btn-wrapper">
+            <button class="btn" @click="toggleSampleMenu">
+              📄 示例数据
+            </button>
+            <div class="sample-menu" v-show="showSampleMenu" ref="sampleMenu">
+              <div class="sample-menu-header">选择示例数据</div>
+              <div class="sample-menu-item" @click="loadSampleData('simple')">简单 JSON</div>
+              <div class="sample-menu-item" @click="loadSampleData('nested')">嵌套 JSON</div>
+              <div class="sample-menu-item" @click="loadSampleData('large')">大于 1M 的 JSON</div>
+              <div class="sample-menu-item" @click="loadSampleData('extra-large')">大于 10M 的 JSON</div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn" @click="toggleTheme">
+            <span v-if="theme === 'dark'">☀️ 亮色</span>
+            <span v-else>🌙 深色</span>
           </button>
-          
-          <!-- 示例数据下拉菜单 -->
-          <div id="sample-menu" class="sample-menu" v-show="showSampleMenu" ref="sampleMenu">
-            <div class="sample-menu-header">选择示例数据</div>
-            <div class="sample-menu-item" @click="loadSampleData('simple')">简单 JSON</div>
-            <div class="sample-menu-item" @click="loadSampleData('nested')">嵌套 JSON</div>
-            <div class="sample-menu-item" @click="loadSampleData('large')">大于 1M 的 JSON</div>
-            <div class="sample-menu-item" @click="loadSampleData('extra-large')">大于 10M 的 JSON</div>
-          </div>
-        </div>
-        <input type="file" id="file-input" accept=".json" style="display: none;" ref="fileInput" @change="handleFileUpload">
-      </div>
-      
-      <div class="layout-container" id="layout-container" :class="layout">
-        <div class="input-section">
-          <div class="section-header">
-            <h3>输入JSON</h3>
-            <div class="section-actions">
-              <button class="btn-outline" id="format-input-btn" title="格式化输入" @click="formatInput">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="16" y1="13" x2="8" y2="13"></line>
-                  <line x1="16" y1="17" x2="8" y2="17"></line>
-                  <polyline points="10 9 9 9 8 9"></polyline>
-                </svg>
-                格式化
-              </button>
-              <button class="btn-outline" id="compress-input-btn" title="压缩输入" @click="compressInput">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                  <polyline points="4 14 10 14 10 20"></polyline>
-                  <polyline points="20 10 14 10 14 4"></polyline>
-                  <line x1="14" y1="10" x2="21" y2="3"></line>
-                </svg>
-                压缩
-              </button>
-            </div>
-          </div>
-          <textarea id="json-input" v-model="jsonInput" placeholder="在此粘贴JSON数据..."></textarea>
-        </div>
-        
-        <div class="resize-handle" id="resize-handle" v-show="layout === 'horizontal'" @mousedown="startResize"></div>
-        
-        <div class="output-section">
-          <div class="section-header">
-            <h3>格式化结果</h3>
-            <div class="section-actions">
-              <button class="btn-outline" id="copy-output-btn" title="复制结果" @click="copyResult">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
-                复制
-              </button>
-              <button class="btn-outline" id="view-toggle-btn" title="切换视图" @click="toggleView">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                </svg>
-                {{ getViewName() }}
-              </button>
-            </div>
-          </div>
-          <div v-if="currentView === 'tree'" ref="jsonOutput" class="json-tree">
-            <div v-if="isLoading" class="loading-indicator">
-              <div class="spinner"></div>
-              <div class="loading-text">正在渲染JSON树...</div>
-            </div>
-            <vue-json-pretty
-              v-if="parsedData && !isLoading"
-              :data="parsedData"
-              :indent="jsonSettings.indent"
-              :show-line="jsonSettings.showLine"
-              :show-line-number="jsonSettings.showLineNumber"
-              :show-icon="jsonSettings.showIcon"
-              :show-double-quotes="jsonSettings.showDoubleQuotes"
-              :show-length="jsonSettings.showLength"
-              :deep="jsonSettings.deep"
-              :collapsed-node-length="jsonSettings.collapsedNodeLength"
-              :collapsed-on-click-brackets="jsonSettings.collapsedOnClickBrackets"
-              :virtual="jsonSettings.virtual"
-              :height="jsonSettings.height"
-              :item-height="jsonSettings.itemHeight"
-              :dynamic-height="jsonSettings.dynamicHeight"
-              :theme="jsonSettings.theme"
-              :editable="jsonSettings.editable"
-              :editable-trigger="jsonSettings.editableTrigger"
-            >
-              <template #renderNodeValue="{ node, defaultValue }">
-                <span v-if="jsonSettings.clickableLinks && isUrl(node.content)" class="json-url-link" @click="openLink(node.content)" title="点击打开链接">
-                  {{ defaultValue }}
-                </span>
-                <span v-else>{{ defaultValue }}</span>
-              </template>
-            </vue-json-pretty>
-          </div>
-          <pre v-else-if="currentView === 'metadata'" id="json-metadata">{{ jsonMetadata }}</pre>
-          <pre v-else-if="currentView === 'formatted'" id="json-formatted">{{ formattedJson }}</pre>
+          <button class="btn" @click="toggleSettings" title="设置">
+            ⚙️
+          </button>
         </div>
       </div>
-      
-      <div class="error-section" id="error-message" v-if="errorMessage">{{ errorMessage }}</div>
-      <div class="success-message" id="success-message" v-if="successMessage">{{ successMessage }}</div>
     </div>
+
+    <div class="split-view" id="splitView">
+      <div class="panel" id="leftPanel">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <span>📝</span> 输入 JSON
+          </div>
+          <div class="panel-actions">
+            <button class="icon-btn" @click="formatInput" title="格式化">✨ 格式化</button>
+            <button class="icon-btn" @click="compressInput" title="压缩">📦 压缩</button>
+            <button class="icon-btn" @click="pasteFromClipboard" title="粘贴">📋 粘贴</button>
+            <button class="icon-btn" @click="clearJson" title="清空输入">🗑️ 清空</button>
+          </div>
+        </div>
+        <textarea id="json-input" v-model="jsonInput" placeholder='例如：{"name": "example", "version": "1.0"}'></textarea>
+      </div>
+      <div class="resizer" id="resizer" @mousedown="startResize"></div>
+      <div class="panel" id="rightPanel">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <span>🌲</span> 树形视图
+            <span style="font-size: 11px; color: var(--text-secondary);">(点击键名复制路径)</span>
+          </div>
+          <div class="panel-actions">
+            <button class="icon-btn" @click="copyResult" title="复制树形为JSON">📋 复制JSON</button>
+          </div>
+        </div>
+        <div class="json-output" id="jsonOutput">
+          <div v-if="isLoading" class="loading-indicator">
+            <div class="spinner"></div>
+            <div class="loading-text">正在渲染JSON树...</div>
+          </div>
+          <vue-json-pretty
+            v-if="parsedData && !isLoading"
+            :data="parsedData"
+            :indent="jsonSettings.indent"
+            :show-line="jsonSettings.showLine"
+            :show-line-number="jsonSettings.showLineNumber"
+            :show-icon="jsonSettings.showIcon"
+            :show-double-quotes="jsonSettings.showDoubleQuotes"
+            :show-length="jsonSettings.showLength"
+            :deep="jsonSettings.deep"
+            :collapsed-node-length="jsonSettings.collapsedNodeLength"
+            :collapsed-on-click-brackets="jsonSettings.collapsedOnClickBrackets"
+            :virtual="jsonSettings.virtual"
+            :height="jsonSettings.height"
+            :item-height="jsonSettings.itemHeight"
+            :dynamic-height="jsonSettings.dynamicHeight"
+            :theme="jsonSettings.theme"
+            :editable="jsonSettings.editable"
+            :editable-trigger="jsonSettings.editableTrigger"
+          >
+            <template #renderNodeValue="{ node, defaultValue }">
+              <span v-if="jsonSettings.clickableLinks && isUrl(node.content)" class="json-url-link" @click="openLink(node.content)" title="点击打开链接">
+                {{ defaultValue }}
+              </span>
+              <span v-else>{{ defaultValue }}</span>
+            </template>
+          </vue-json-pretty>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-left">
+        <div class="status-item">
+          <span class="status-icon">🔍</span>
+          <span id="statusMsg">{{ statusMessage }}</span>
+        </div>
+        <div class="status-item">
+          <span class="status-icon">📊</span>
+          <span id="infoMsg">{{ infoMessage }}</span>
+        </div>
+      </div>
+      <div class="status-item" id="statsMsg">
+        <span class="status-icon">📦</span>
+        <span>{{ statsMessage }}</span>
+      </div>
+    </div>
+
+    <div class="error-section" v-if="errorMessage">{{ errorMessage }}</div>
+    <div class="success-message" v-if="successMessage">{{ successMessage }}</div>
 
     <settings-panel 
       :is-open="showSettings" 
@@ -211,17 +144,21 @@ export default {
       jsonOutput: '',
       jsonMetadata: '',
       formattedJson: '',
-      theme: 'light',
-      layout: 'horizontal',
       currentView: 'tree',
       errorMessage: '',
       successMessage: '',
       showSampleMenu: false,
       worker: null,
       parsedData: null,
-      isResizing: false,
+      theme: 'light',
       isLoading: false,
       showSettings: false,
+      isResizing: false,
+      statusMessage: '就绪',
+      infoMessage: '',
+      statsMessage: '',
+      deepInfinity: false,
+      collapsedNodeLengthInfinity: false,
       jsonSettings: {
         indent: 2,
         showLine: true,
@@ -271,7 +208,6 @@ export default {
   },
   mounted() {
     this.loadTheme();
-    this.loadLayout();
     this.loadSettings();
     this.setupEventListeners();
     this.initWorker();
@@ -373,9 +309,9 @@ export default {
     },
     updateThemeUI() {
       if (this.theme === 'dark') {
-        document.body.classList.add('dark-theme');
+        document.body.classList.add('dark');
       } else {
-        document.body.classList.remove('dark-theme');
+        document.body.classList.remove('dark');
       }
     },
     toggleTheme() {
@@ -396,38 +332,10 @@ export default {
         this.updateThemeUI();
       }
     },
-    loadLayout() {
-      try {
-        if (chrome && chrome.storage && chrome.storage.sync) {
-          chrome.storage.sync.get('layout', (result) => {
-            this.layout = result.layout || 'horizontal';
-          });
-        } else {
-          this.layout = localStorage.getItem('layout') || 'horizontal';
-        }
-      } catch (error) {
-        this.layout = 'horizontal';
-      }
-    },
-    toggleLayout() {
-      const newLayout = this.layout === 'horizontal' ? 'vertical' : 'horizontal';
-      try {
-        if (chrome && chrome.storage && chrome.storage.sync) {
-          chrome.storage.sync.set({ 'layout': newLayout }, () => {
-            this.layout = newLayout;
-          });
-        } else {
-          localStorage.setItem('layout', newLayout);
-          this.layout = newLayout;
-        }
-      } catch (error) {
-        this.layout = newLayout;
-      }
-    },
     setupEventListeners() {
       document.addEventListener('click', (e) => {
         if (!this.$refs.sampleMenu?.contains(e.target) && 
-            !e.target.closest('#sample-btn')) {
+            !e.target.closest('.sample-btn-wrapper')) {
           this.showSampleMenu = false;
         }
       });
@@ -484,10 +392,26 @@ export default {
         const parsed = JSON.parse(formatted);
         console.log('JSON解析完成');
         
-        // this.parsedData = Object.freeze(parsed);
         this.parsedData = parsed;
         this.formattedJson = formatted;
         this.updateMetadata(formatted);
+        
+        const size = formatted.length;
+        const lines = formatted.split('\n').length;
+        this.infoMessage = `${size} B  ·  ${lines} 行`;
+        
+        let objCount = 0, arrCount = 0;
+        const countNodes = (obj) => {
+          if (typeof obj === 'object' && obj !== null) {
+            if (Array.isArray(obj)) arrCount++;
+            else objCount++;
+            for (let key in obj) countNodes(obj[key]);
+          }
+        };
+        countNodes(parsed);
+        this.statsMessage = `📊 对象: ${objCount}  ·  数组: ${arrCount}`;
+        
+        this.statusMessage = '✅ 有效 JSON';
         this.showSuccess('JSON格式化成功!');
         
         this.$nextTick(() => {
@@ -498,6 +422,9 @@ export default {
       } catch (e) {
         console.error('解析Worker返回的结果失败:', e);
         this.showError('解析失败：' + e.message);
+        this.statusMessage = '❌ 无效 JSON';
+        this.infoMessage = '';
+        this.statsMessage = '';
         this.isLoading = false;
       }
     },
@@ -875,16 +802,16 @@ export default {
     handleResize(e) {
       if (!this.isResizing) return;
       
-      const container = document.getElementById('layout-container');
-      const inputSection = container.querySelector('.input-section');
-      const outputSection = container.querySelector('.output-section');
+      const container = document.getElementById('splitView');
+      const leftPanel = document.getElementById('leftPanel');
+      const rightPanel = document.getElementById('rightPanel');
       
       const containerRect = container.getBoundingClientRect();
       const newWidth = e.clientX - containerRect.left;
       
       if (newWidth > 200 && newWidth < containerRect.width - 200) {
-        inputSection.style.flex = `0 0 ${newWidth}px`;
-        outputSection.style.flex = '1 1 auto';
+        leftPanel.style.flex = `0 0 ${newWidth}px`;
+        rightPanel.style.flex = '1 1 auto';
       }
     },
     stopResize() {
@@ -911,6 +838,23 @@ export default {
     },
     hideSuccess() {
       this.successMessage = '';
+    },
+    expandAll() {
+      this.jsonSettings.deep = Infinity;
+      this.deepInfinity = true;
+    },
+    collapseAll() {
+      this.jsonSettings.deep = 3;
+      this.deepInfinity = false;
+    },
+    async pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        this.jsonInput = text;
+        this.showSuccess('粘贴成功!');
+      } catch (error) {
+        this.showError('粘贴失败，请手动粘贴');
+      }
     }
   }
 };

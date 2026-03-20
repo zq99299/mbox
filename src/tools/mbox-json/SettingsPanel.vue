@@ -2,7 +2,7 @@
   <div class="settings-drawer" :class="{ 'open': isOpen }">
     <div class="settings-header">
       <h3>显示设置</h3>
-      <button class="close-btn" @click="$emit('close')">
+      <button class="btn icon-btn close-btn" @click="$emit('close')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -218,8 +218,8 @@
       </div>
     </div>
     <div class="settings-footer">
-      <button class="btn-outline" @click="resetSettings">重置默认</button>
-      <button class="btn-secondary" @click="$emit('close')">完成</button>
+      <button class="btn" @click="resetSettings">重置默认</button>
+      <button class="btn btn-primary" @click="$emit('close')">完成</button>
     </div>
   </div>
 </template>

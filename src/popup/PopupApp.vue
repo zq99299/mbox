@@ -1,6 +1,6 @@
 <template>
   <div class="popup-container">
-    <button class="theme-toggle" @click="toggleTheme">
+    <button class="btn icon-btn theme-toggle" @click="toggleTheme">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle v-if="theme === 'dark'" cx="12" cy="12" r="5"></circle>
         <line v-if="theme === 'dark'" x1="12" y1="1" x2="12" y2="3"></line>
@@ -115,24 +115,11 @@ export default {
   position: absolute;
   top: 12px;
   right: 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  padding: 6px 10px;
-  font-size: 12px;
-  cursor: pointer;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s;
   z-index: 10;
   box-shadow: var(--shadow-sm);
 }
 
 .theme-toggle:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
   box-shadow: var(--shadow-md);
 }
 

@@ -212,6 +212,52 @@ body {
   color: white;
 }
 
+.btn-group {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 2px;
+}
+
+.btn-group .btn {
+  border: none;
+  background: transparent;
+  transition: background 0.2s;
+}
+
+.btn-group .btn:hover {
+  background: var(--border-light);
+  color: var(--accent);
+  transform: none;
+}
+
+.btn-group .btn-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-group .btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover {
+  background: var(--border-light);
+  color: var(--accent);
+}
+
 /* 输入框 */
 .input,
 textarea {

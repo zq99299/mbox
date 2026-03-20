@@ -1,179 +1,321 @@
-/* mbox 全局样式 */
+/* ============================================
+   全局主题变量 - JSON 工具公用配色
+   使用方法：在 HTML 根元素上应用 .light 或 .dark 类，
+           或直接使用 :root 作为浅色，body.dark 作为深色
+============================================ */
+
+/* 浅色主题（默认） */
 :root {
-  /* 色彩方案 - 浅色主题 */
-  --primary-color: #3182ce;
-  --primary-dark: #2c5282;
-  --secondary-color: #38a169;
-  --secondary-dark: #2f855a;
-  --accent-color: #f6ad55;
-  --accent-dark: #dd6b20;
-  --background-color: #f7fafc;
-  --card-background: #ffffff;
-  --text-primary: #1a202c;
-  --text-secondary: #4a5568;
-  --text-muted: #718096;
-  --border-color: #e2e8f0;
-  --error-color: #e53e3e;
-  --success-color: #38a169;
-  
-  /* 间距 */
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
-  --spacing-xl: 32px;
-  
-  /* 圆角 */
-  --border-radius-sm: 4px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 12px;
-  
+  /* 背景色系 */
+  --bg-page: #f4f5f7;
+  /* 页面背景 */
+  --bg-card: #ffffff;
+  /* 卡片/面板背景 */
+  --bg-code: #fafbfc;
+  /* 代码块/输入框背景 */
+  --bg-hover: #f1f5f9;
+  /* 悬浮背景（轻微） */
+  --bg-active: #eef2ff;
+  /* 激活/选中背景 */
+
+  /* 文字色系 */
+  --text-primary: #1f2d3d;
+  /* 主要文字 */
+  --text-secondary: #5a6c7e;
+  /* 辅助文字 */
+  --text-placeholder: #8e9eae;
+  /* 占位符文字 */
+  --text-disabled: #b0bfcf;
+  /* 禁用文字 */
+
+  /* 边框/分割线 */
+  --border-light: #e4e7ed;
+  /* 常规边框 */
+  --border-dark: #d0d7de;
+  /* 深色边框（悬浮/激活） */
+
+  /* 强调色/主色调 */
+  --accent: #3b82f6;
+  /* 主色（蓝） */
+  --accent-light: #eff6ff;
+  /* 主色浅背景 */
+  --accent-hover: #2563eb;
+  /* 主色悬浮 */
+  --accent-active: #1d4ed8;
+  /* 主色激活 */
+
+  /* 状态色 */
+  --success: #10b981;
+  /* 成功（绿） */
+  --success-light: #d1fae5;
+  /* 成功浅背景 */
+  --danger: #ef4444;
+  /* 危险/错误（红） */
+  --danger-light: #fee2e2;
+  /* 危险浅背景 */
+  --warning: #f59e0b;
+  /* 警告（橙） */
+  --warning-light: #fef3c7;
+  /* 警告浅背景 */
+  --info: #3b82f6;
+  /* 信息（蓝） */
+  --info-light: #e0f2fe;
+  /* 信息浅背景 */
+
   /* 阴影 */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-  
-  /* 动画 */
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.2s ease;
-  --transition-slow: 0.3s ease;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 }
 
 /* 深色主题 */
-body.dark-theme {
-  --background-color: #1a202c;
-  --card-background: #2d3748;
-  --text-primary: #f7fafc;
-  --text-secondary: #e2e8f0;
-  --text-muted: #a0aec0;
-  --border-color: #4a5568;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+body.dark {
+  /* 背景色系 */
+  --bg-page: #111827;
+  /* 页面背景 */
+  --bg-card: #1f2937;
+  /* 卡片/面板背景 */
+  --bg-code: #18212f;
+  /* 代码块/输入框背景 */
+  --bg-hover: #2d3a4b;
+  /* 悬浮背景 */
+  --bg-active: #1e3a8a;
+  /* 激活/选中背景 */
+
+  /* 文字色系 */
+  --text-primary: #e5e7eb;
+  /* 主要文字 */
+  --text-secondary: #9ca3af;
+  /* 辅助文字 */
+  --text-placeholder: #6b7280;
+  /* 占位符文字 */
+  --text-disabled: #4b5563;
+  /* 禁用文字 */
+
+  /* 边框/分割线 */
+  --border-light: #2d3a4b;
+  /* 常规边框 */
+  --border-dark: #4b5563;
+  /* 深色边框 */
+
+  /* 强调色/主色调 */
+  --accent: #60a5fa;
+  /* 主色（亮蓝） */
+  --accent-light: #1e293b;
+  /* 主色浅背景 */
+  --accent-hover: #3b82f6;
+  /* 主色悬浮 */
+  --accent-active: #2563eb;
+  /* 主色激活 */
+
+  /* 状态色 */
+  --success: #6ee7b7;
+  /* 成功（浅绿） */
+  --success-light: #1e3a2f;
+  /* 成功浅背景 */
+  --danger: #f87171;
+  /* 危险（浅红） */
+  --danger-light: #3a1e1e;
+  /* 危险浅背景 */
+  --warning: #fcd34d;
+  /* 警告（浅橙） */
+  --warning-light: #3a2a1a;
+  /* 警告浅背景 */
+  --info: #60a5fa;
+  /* 信息（亮蓝） */
+  --info-light: #1e2a3a;
+  /* 信息浅背景 */
+
+  /* 阴影（深色下降低透明度） */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  /* 圆角保持一致 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 }
 
-/* 全局重置 */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
+/* ============================================
+   基础元素样式（示例，可按需调整）
+============================================ */
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  font-size: 14px;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
   line-height: 1.5;
-  color: var(--text-primary);
-  background-color: var(--background-color);
+  transition: background 0.2s, color 0.2s;
 }
 
-/* 标题样式 */
-h1, h2, h3 {
-  font-weight: 600;
-  line-height: 1.2;
-  margin-bottom: var(--spacing-md);
-  color: var(--text-primary);
-}
-
-h1 { font-size: 24px; }
-h2 { font-size: 20px; }
-h3 { font-size: 16px; }
-
-/* 按钮样式 */
-button {
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: none;
-  border-radius: var(--border-radius-sm);
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  box-shadow: var(--shadow-sm);
-}
-
-button:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
-button:active { transform: translateY(0); box-shadow: var(--shadow-sm); }
-
-/* 按钮变体 */
-.btn-primary { background-color: var(--primary-color); color: white; }
-.btn-primary:hover { background-color: var(--primary-dark); }
-
-.btn-secondary { background-color: var(--secondary-color); color: white; }
-.btn-secondary:hover { background-color: var(--secondary-dark); }
-
-.btn-outline { background-color: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); }
-.btn-outline:hover { background-color: rgba(49, 130, 206, 0.1); }
-
-.btn-muted { background-color: var(--border-color); color: var(--text-secondary); }
-.btn-muted:hover { background-color: #cbd5e0; }
-
-/* 输入框样式 */
-input, textarea, select {
-  font-family: inherit;
-  font-size: 14px;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  transition: border-color var(--transition-normal);
-}
-
-input:focus, textarea:focus, select:focus {
-  outline: none;
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
-}
-
-/* 卡片样式 */
+/* 卡片组件 */
 .card {
-  background-color: var(--card-background);
-  border-radius: var(--border-radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
+  transition: box-shadow 0.2s, border-color 0.2s;
 }
 
-/* 工具列表项样式 */
-.tool-item {
-  padding: var(--spacing-sm) var(--spacing-md);
-  margin-bottom: var(--spacing-xs);
-  border-radius: var(--border-radius-sm);
+.card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-dark);
+}
+
+/* 按钮基础样式 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all var(--transition-normal);
+  transition: all 0.2s;
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.btn:hover {
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-success {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: white;
+}
+
+/* 输入框 */
+.input,
+textarea {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  color: var(--text-primary);
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-light);
+}
+
+/* 标题 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h1 {
+  font-size: 26px;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+h3 {
+  font-size: 18px;
+}
+
+/* 链接 */
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* 分割线 */
+hr {
+  border: none;
+  border-top: 1px solid var(--border-light);
+  margin: 16px 0;
+}
+
+/* 状态标签 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 40px;
+  background: var(--bg-hover);
   color: var(--text-secondary);
 }
 
-.tool-item:hover {
-  background-color: rgba(49, 130, 206, 0.1);
-  color: var(--primary-color);
-  transform: translateX(4px);
+.badge-success {
+  background: var(--success-light);
+  color: var(--success);
 }
 
-/* 错误信息样式 */
-.error-message {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--border-radius-sm);
-  background-color: rgba(229, 62, 62, 0.1);
-  color: var(--error-color);
-  border-left: 4px solid var(--error-color);
-  margin-bottom: var(--spacing-md);
+.badge-danger {
+  background: var(--danger-light);
+  color: var(--danger);
 }
 
-/* 成功信息样式 */
-.success-message {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--border-radius-sm);
-  background-color: rgba(56, 161, 105, 0.1);
-  color: var(--success-color);
-  border-left: 4px solid var(--success-color);
-  margin-bottom: var(--spacing-md);
+.badge-warning {
+  background: var(--warning-light);
+  color: var(--warning);
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  body { font-size: 13px; }
-  h1 { font-size: 20px; }
-  h2 { font-size: 18px; }
-  h3 { font-size: 15px; }
-  button { padding: var(--spacing-xs) var(--spacing-sm); font-size: 13px; }
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--border-light);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--text-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
 }

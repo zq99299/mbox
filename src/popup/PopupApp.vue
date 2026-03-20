@@ -1,23 +1,7 @@
 <template>
   <div class="popup-container">
-    <!-- 顶部品牌标题 -->
-    <div class="brand-title">mbox</div>
-    
-    <!-- 工具列表 -->
-    <div class="tool-list">
-      <div 
-        v-for="tool in tools" 
-        :key="tool.id"
-        class="tool-item"
-        @click="openTool(tool)"
-      >
-        {{ tool.name }}
-      </div>
-    </div>
-    
-    <!-- 主题切换 -->
-    <div class="tool-item" @click="toggleTheme">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon">
+    <button class="theme-toggle" @click="toggleTheme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle v-if="theme === 'dark'" cx="12" cy="12" r="5"></circle>
         <line v-if="theme === 'dark'" x1="12" y1="1" x2="12" y2="3"></line>
         <line v-if="theme === 'dark'" x1="12" y1="21" x2="12" y2="23"></line>
@@ -29,11 +13,34 @@
         <line v-if="theme === 'dark'" x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
         <path v-else d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
       </svg>
-      <span>{{ theme === 'dark' ? '浅色模式' : '深色模式' }}</span>
+      <span>{{ theme === 'dark' ? '亮色' : '深色' }}</span>
+    </button>
+
+    <div class="header">
+      <div class="logo">🧰</div>
+      <div class="title">mbox</div>
+      <div class="subtitle">开发者必备工具集</div>
     </div>
-    
-    <!-- 设置项 -->
-    <div class="tool-item" @click="openSettings">设置</div>
+
+    <div class="tools-grid">
+      <div 
+        v-for="tool in tools" 
+        :key="tool.id"
+        class="tool-card"
+        @click="openTool(tool)"
+      >
+        <div class="tool-icon">{{ tool.icon }}</div>
+        <div class="tool-info">
+          <div class="tool-name">{{ tool.name }}</div>
+          <div class="tool-desc">{{ tool.description }}</div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      ⚡ 点击工具卡片在新标签页中打开
+    </div>
   </div>
 </template>
 
@@ -47,14 +54,16 @@ export default {
         {
           id: 'mbox-json',
           name: 'JSON 格式化',
+          icon: '{ }',
           path: 'pages/tools/mbox-json.html',
-          description: '高性能 JSON 格式化工具，支持语法高亮和错误检测'
+          description: '格式化、压缩、树形视图、深色模式'
         },
         {
           id: 'mbox-json-compare',
           name: 'JSON 对比',
+          icon: '⇄',
           path: 'pages/tools/mbox-json-compare.html',
-          description: '智能对比 JSON 数据，高亮显示差异'
+          description: '并排对比差异，高亮变化'
         }
       ]
     };
@@ -64,34 +73,28 @@ export default {
   },
   methods: {
     loadTheme() {
-      chrome.storage.sync.get('theme', (result) => {
-        this.theme = result.theme || 'light';
-        this.updateThemeUI();
-      });
+      const savedTheme = localStorage.getItem('popupTheme');
+      this.theme = savedTheme || 'light';
+      this.updateThemeUI();
     },
     updateThemeUI() {
       if (this.theme === 'dark') {
-        document.body.classList.add('dark-theme');
+        document.body.classList.add('dark');
       } else {
-        document.body.classList.remove('dark-theme');
+        document.body.classList.remove('dark');
       }
     },
     toggleTheme() {
       const newTheme = this.theme === 'light' ? 'dark' : 'light';
-      chrome.storage.sync.set({ 'theme': newTheme }, () => {
-        this.theme = newTheme;
-        this.updateThemeUI();
-        // 通知所有页面更新主题
-        chrome.runtime.sendMessage({ action: 'updateTheme', theme: newTheme });
-      });
+      this.theme = newTheme;
+      this.updateThemeUI();
+      localStorage.setItem('popupTheme', newTheme);
+      chrome.storage.sync.set({ 'theme': newTheme });
     },
     openTool(tool) {
       chrome.tabs.create({
         url: chrome.runtime.getURL(tool.path)
       });
-    },
-    openSettings() {
-      chrome.runtime.openOptionsPage();
     }
   }
 };
@@ -99,53 +102,166 @@ export default {
 
 <style scoped>
 .popup-container {
-  width: 240px;
-  padding: var(--spacing-md);
-  background-color: var(--card-background);
-  border-radius: var(--border-radius-md);
-  box-shadow: var(--shadow-lg);
+  width: 300px;
+  min-height: 400px;
+  background: var(--bg-page);
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
 }
 
-.brand-title {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: var(--spacing-lg);
-  color: var(--primary-color);
-  text-align: center;
-  padding-bottom: var(--spacing-sm);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.tool-list {
-  margin-bottom: var(--spacing-md);
-}
-
-.tool-item {
-  padding: var(--spacing-sm) var(--spacing-md);
-  margin-bottom: var(--spacing-xs);
-  border-radius: var(--border-radius-sm);
+.theme-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 12px;
   cursor: pointer;
-  transition: all var(--transition-normal);
   color: var(--text-secondary);
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.tool-item:hover {
-  background-color: rgba(49, 130, 206, 0.1);
-  color: var(--primary-color);
-  transform: translateX(4px);
+  gap: 6px;
+  transition: all 0.2s;
+  z-index: 10;
   box-shadow: var(--shadow-sm);
 }
 
-.tool-item::before {
-  content: "→";
-  opacity: 0;
-  transition: opacity var(--transition-fast);
+.theme-toggle:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
 }
 
-.tool-item:hover::before {
+.header {
+  text-align: center;
+  padding: 32px 20px 24px;
+  background: linear-gradient(135deg, var(--accent-light) 0%, rgba(139, 92, 246, 0.1) 100%);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.logo {
+  font-size: 40px;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 2px 4px rgba(59, 130, 246, 0.2));
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.tools-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.tool-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), #8b5cf6);
+  transform: scaleX(0);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tool-card:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lg);
+}
+
+.tool-card:hover::before {
+  transform: scaleX(1);
+}
+
+.tool-card:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.tool-icon {
+  font-size: 42px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+  transition: transform 0.3s;
+}
+
+.tool-card:hover .tool-icon {
+  transform: scale(1.1);
+}
+
+.tool-info {
+  flex: 1;
+}
+
+.tool-name {
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.tool-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.arrow {
+  font-size: 22px;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tool-card:hover .arrow {
   opacity: 1;
+  transform: translateX(0);
+}
+
+.footer {
+  padding: 16px 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-light);
+  font-weight: 500;
 }
 </style>

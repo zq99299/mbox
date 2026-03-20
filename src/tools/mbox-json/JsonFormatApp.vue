@@ -132,6 +132,11 @@ import 'vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
 import ToastContainer from '../../components/ToastContainer.vue';
 
+/**
+ * JSON 格式化应用组件
+ * 提供 JSON 格式化、压缩、树形视图等功能
+ * @component
+ */
 export default {
   name: 'JsonFormatApp',
   components: {
@@ -141,47 +146,198 @@ export default {
   },
   data() {
     return {
+      /**
+       * JSON 输入内容
+       * @type {string}
+       */
       jsonInput: '',
+      /**
+       * JSON 输出内容
+       * @type {string}
+       */
       jsonOutput: '',
+      /**
+       * JSON 元数据
+       * @type {string}
+       */
       jsonMetadata: '',
+      /**
+       * 格式化后的 JSON
+       * @type {string}
+       */
       formattedJson: '',
+      /**
+       * 当前视图类型
+       * @type {string}
+       */
       currentView: 'tree',
+      /**
+       * 错误信息
+       * @type {string}
+       */
       errorMessage: '',
+      /**
+       * 成功信息
+       * @type {string}
+       */
       successMessage: '',
+      /**
+       * 是否显示示例数据菜单
+       * @type {boolean}
+       */
       showSampleMenu: false,
+      /**
+       * Web Worker 实例
+       * @type {Worker|null}
+       */
       worker: null,
+      /**
+       * 解析后的 JSON 数据
+       * @type {Object|null}
+       */
       parsedData: null,
+      /**
+       * 当前主题
+       * @type {string}
+       */
       theme: 'light',
+      /**
+       * 是否正在加载
+       * @type {boolean}
+       */
       isLoading: false,
+      /**
+       * 是否显示设置面板
+       * @type {boolean}
+       */
       showSettings: false,
+      /**
+       * 是否正在调整大小
+       * @type {boolean}
+       */
       isResizing: false,
+      /**
+       * 状态信息
+       * @type {string}
+       */
       statusMessage: '就绪',
+      /**
+       * 信息消息
+       * @type {string}
+       */
       infoMessage: '',
+      /**
+       * 统计消息
+       * @type {string}
+       */
       statsMessage: '',
+      /**
+       * 是否无限深度
+       * @type {boolean}
+       */
       deepInfinity: false,
+      /**
+       * 是否无限折叠节点长度
+       * @type {boolean}
+       */
       collapsedNodeLengthInfinity: false,
+      /**
+       * JSON 设置选项
+       * @type {Object}
+       */
       jsonSettings: {
+        /**
+         * 缩进大小
+         * @type {number}
+         */
         indent: 2,
+        /**
+         * 是否显示标识线
+         * @type {boolean}
+         */
         showLine: true,
+        /**
+         * 是否显示行号
+         * @type {boolean}
+         */
         showLineNumber: true,
+        /**
+         * 是否显示图标
+         * @type {boolean}
+         */
         showIcon: true,
+        /**
+         * 是否显示双引号
+         * @type {boolean}
+         */
         showDoubleQuotes: true,
+        /**
+         * 是否显示长度
+         * @type {boolean}
+         */
         showLength: true,
+        /**
+         * 展开深度
+         * @type {number|Infinity}
+         */
         deep: Infinity,
+        /**
+         * 折叠节点长度
+         * @type {number|Infinity}
+         */
         collapsedNodeLength: Infinity,
+        /**
+         * 是否点击括号折叠
+         * @type {boolean}
+         */
         collapsedOnClickBrackets: true,
+        /**
+         * 是否启用虚拟滚动
+         * @type {boolean}
+         */
         virtual: true,
+        /**
+         * 容器高度
+         * @type {number}
+         */
         height: 600,
+        /**
+         * 节点高度
+         * @type {number}
+         */
         itemHeight: 20,
+        /**
+         * 是否动态高度
+         * @type {boolean}
+         */
         dynamicHeight: true,
+        /**
+         * 主题
+         * @type {string}
+         */
         theme: 'light',
+        /**
+         * 是否支持可编辑
+         * @type {boolean}
+         */
         editable: false,
+        /**
+         * 触发编辑时机
+         * @type {string}
+         */
         editableTrigger: 'click',
+        /**
+         * 是否可点击链接
+         * @type {boolean}
+         */
         clickableLinks: true
       }
     };
   },
   watch: {
+    /**
+     * 监听 JSON 输入变化，自动格式化
+     */
     jsonInput: {
       handler(newVal) {
         if (newVal && newVal.trim()) {
@@ -190,16 +346,28 @@ export default {
       },
       debounce: 500
     },
+    /**
+     * 监听主题变化，更新 UI
+     */
     'jsonSettings.theme'(newVal) {
       this.theme = newVal;
       this.updateThemeUI();
     },
+    /**
+     * 监听无限深度变化
+     */
     deepInfinity(newVal) {
       this.jsonSettings.deep = newVal ? Infinity : 3;
     },
+    /**
+     * 监听无限折叠节点长度变化
+     */
     collapsedNodeLengthInfinity(newVal) {
       this.jsonSettings.collapsedNodeLength = newVal ? Infinity : 100;
     },
+    /**
+     * 监听设置变化，保存到本地存储
+     */
     jsonSettings: {
       handler(newVal) {
         this.saveSettings();
@@ -207,6 +375,9 @@ export default {
       deep: true
     }
   },
+  /**
+   * 组件挂载时执行
+   */
   mounted() {
     this.loadTheme();
     this.loadSettings();
@@ -216,6 +387,9 @@ export default {
     this.calculateVirtualHeight();
     window.addEventListener('resize', this.calculateVirtualHeight);
   },
+  /**
+   * 组件卸载前执行
+   */
   beforeUnmount() {
     if (this.worker) {
       this.worker.terminate();
@@ -225,6 +399,9 @@ export default {
     window.removeEventListener('resize', this.calculateVirtualHeight);
   },
   methods: {
+    /**
+     * 从 URL 参数加载 JSON 数据
+     */
     loadUrlData() {
       const urlParams = new URLSearchParams(window.location.search);
       const dataParam = urlParams.get('data');
@@ -237,6 +414,9 @@ export default {
         }
       }
     },
+    /**
+     * 加载设置
+     */
     loadSettings() {
       try {
         const savedSettings = localStorage.getItem('jsonSettings');
@@ -253,6 +433,9 @@ export default {
         console.warn('加载设置失败:', error);
       }
     },
+    /**
+     * 保存设置到本地存储
+     */
     saveSettings() {
       try {
         localStorage.setItem('jsonSettings', JSON.stringify(this.jsonSettings));
@@ -260,13 +443,25 @@ export default {
         console.warn('保存设置失败:', error);
       }
     },
+    /**
+     * 切换设置面板显示状态
+     */
     toggleSettings() {
       this.showSettings = !this.showSettings;
     },
+    /**
+     * 处理主题变化
+     * @param {string} newTheme - 新主题
+     */
     handleThemeChange(newTheme) {
       this.theme = newTheme;
       this.updateThemeUI();
     },
+    /**
+     * 检查是否为 URL
+     * @param {*} value - 要检查的值
+     * @returns {boolean} 是否为有效 URL
+     */
     isUrl(value) {
       if (typeof value !== 'string') {
         console.log('isUrl: 不是字符串类型', value, typeof value);
@@ -288,6 +483,10 @@ export default {
         return false;
       }
     },
+    /**
+     * 打开链接
+     * @param {string} url - 链接地址
+     */
     openLink(url) {
       try {
         window.open(url, '_blank');
@@ -295,6 +494,9 @@ export default {
         console.error('打开链接失败:', error);
       }
     },
+    /**
+     * 加载主题
+     */
     loadTheme() {
       try {
         if (chrome && chrome.storage && chrome.storage.sync) {
@@ -311,6 +513,9 @@ export default {
         this.updateThemeUI();
       }
     },
+    /**
+     * 更新主题 UI
+     */
     updateThemeUI() {
       if (this.theme === 'dark') {
         document.body.classList.add('dark');
@@ -318,6 +523,9 @@ export default {
         document.body.classList.remove('dark');
       }
     },
+    /**
+     * 切换主题
+     */
     toggleTheme() {
       const newTheme = this.theme === 'light' ? 'dark' : 'light';
       try {
@@ -336,6 +544,9 @@ export default {
         this.updateThemeUI();
       }
     },
+    /**
+     * 设置事件监听器
+     */
     setupEventListeners() {
       document.addEventListener('click', (e) => {
         if (!this.$refs.sampleMenu?.contains(e.target) && 
@@ -344,6 +555,9 @@ export default {
         }
       });
     },
+    /**
+     * 初始化 Web Worker
+     */
     initWorker() {
       try {
         const workerCode = `
@@ -386,6 +600,10 @@ export default {
         console.warn('Web Worker不可用，将使用主线程处理JSON');
       }
     },
+    /**
+     * 显示 JSON 结果
+     * @param {string} formatted - 格式化后的 JSON
+     */
     displayJsonResult(formatted) {
       console.time('渲染JSON树');
       console.log('开始渲染，数据长度:', formatted.length);
@@ -432,6 +650,9 @@ export default {
         this.isLoading = false;
       }
     },
+    /**
+     * 格式化 JSON
+     */
     formatJson() {
       const input = this.jsonInput.trim();
       if (!input) {
@@ -455,6 +676,9 @@ export default {
         }
       }
     },
+    /**
+     * 清空 JSON 数据
+     */
     clearJson() {
       this.jsonInput = '';
       this.jsonOutput = '';
@@ -463,6 +687,9 @@ export default {
       this.hideError();
       this.hideSuccess();
     },
+    /**
+     * 复制结果到剪贴板
+     */
     async copyResult() {
       const output = this.jsonOutput || JSON.stringify(this.parsedData, null, 2);
       if (!output) {
@@ -477,9 +704,16 @@ export default {
         this.showError('复制失败，请手动复制');
       }
     },
+    /**
+     * 加载文件
+     */
     loadFile() {
       this.$refs.fileInput.click();
     },
+    /**
+     * 处理文件上传
+     * @param {Event} event - 上传事件
+     */
     handleFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -499,9 +733,15 @@ export default {
       };
       reader.readAsText(file);
     },
+    /**
+     * 切换示例数据菜单
+     */
     toggleSampleMenu() {
       this.showSampleMenu = !this.showSampleMenu;
     },
+    /**
+     * 格式化输入
+     */
     formatInput() {
       try {
         const input = this.jsonInput.trim();
@@ -517,6 +757,9 @@ export default {
         this.showError('JSON格式错误：' + e.message);
       }
     },
+    /**
+     * 压缩输入
+     */
     compressInput() {
       try {
         const input = this.jsonInput.trim();
@@ -532,6 +775,10 @@ export default {
         this.showError('JSON格式错误：' + e.message);
       }
     },
+    /**
+     * 自动格式化
+     * @param {string} input - 输入内容
+     */
     autoFormat(input) {
       try {
         const trimmed = input.trim();
@@ -545,6 +792,10 @@ export default {
         console.log('自动格式化失败，输入可能不完整:', e.message);
       }
     },
+    /**
+     * 加载示例数据
+     * @param {string} type - 示例数据类型
+     */
     loadSampleData(type) {
       console.time('生成示例数据');
       const sampleData = this.generateSampleData(type);
@@ -554,6 +805,11 @@ export default {
       this.showSampleMenu = false;
       this.showSuccess('示例数据已加载!');
     },
+    /**
+     * 生成示例数据
+     * @param {string} type - 示例数据类型
+     * @returns {string} 示例 JSON 数据
+     */
     generateSampleData(type) {
       switch (type) {
         case 'simple':
@@ -745,11 +1001,18 @@ export default {
           return '';
       }
     },
+    /**
+     * 切换视图
+     */
     toggleView() {
       const views = ['tree', 'metadata', 'formatted'];
       const currentIndex = views.indexOf(this.currentView);
       this.currentView = views[(currentIndex + 1) % views.length];
     },
+    /**
+     * 获取视图名称
+     * @returns {string} 视图名称
+     */
     getViewName() {
       const viewNames = {
         'tree': 'JSON 树',
@@ -758,6 +1021,10 @@ export default {
       };
       return viewNames[this.currentView] || '切换视图';
     },
+    /**
+     * 更新元数据
+     * @param {string} formatted - 格式化后的 JSON
+     */
     updateMetadata(formatted) {
       try {
         const obj = JSON.parse(formatted);
@@ -773,6 +1040,12 @@ export default {
         this.jsonMetadata = '无法生成元数据：' + e.message;
       }
     },
+    /**
+     * 分析 JSON
+     * @param {Object} obj - JSON 对象
+     * @param {number} depth - 当前深度
+     * @returns {Object} 分析结果
+     */
     analyzeJson(obj, depth = 0) {
       let keys = 0;
       let arrays = 0;
@@ -798,11 +1071,19 @@ export default {
         depth: maxDepth
       };
     },
+    /**
+     * 开始调整大小
+     * @param {Event} e - 鼠标事件
+     */
     startResize(e) {
       this.isResizing = true;
       document.addEventListener('mousemove', this.handleResize);
       document.addEventListener('mouseup', this.stopResize);
     },
+    /**
+     * 处理调整大小
+     * @param {Event} e - 鼠标事件
+     */
     handleResize(e) {
       if (!this.isResizing) return;
       
@@ -820,11 +1101,17 @@ export default {
       
       this.calculateVirtualHeight();
     },
+    /**
+     * 停止调整大小
+     */
     stopResize() {
       this.isResizing = false;
       document.removeEventListener('mousemove', this.handleResize);
       document.removeEventListener('mouseup', this.stopResize);
     },
+    /**
+     * 计算虚拟滚动高度
+     */
     calculateVirtualHeight() {
       const jsonOutput = document.getElementById('jsonOutput');
       if (jsonOutput) {
@@ -835,6 +1122,10 @@ export default {
         this.jsonSettings.height = calculatedHeight;
       }
     },
+    /**
+     * 显示错误信息
+     * @param {string} message - 错误信息
+     */
     showError(message) {
       this.$refs.toastContainer?.showToast(message, 'error');
       this.errorMessage = message;
@@ -843,9 +1134,16 @@ export default {
         this.errorMessage = '';
       }, 3000);
     },
+    /**
+     * 隐藏错误信息
+     */
     hideError() {
       this.errorMessage = '';
     },
+    /**
+     * 显示成功信息
+     * @param {string} message - 成功信息
+     */
     showSuccess(message) {
       this.$refs.toastContainer?.showToast(message, 'success');
       this.successMessage = message;
@@ -854,17 +1152,29 @@ export default {
         this.successMessage = '';
       }, 3000);
     },
+    /**
+     * 隐藏成功信息
+     */
     hideSuccess() {
       this.successMessage = '';
     },
+    /**
+     * 展开所有节点
+     */
     expandAll() {
       this.jsonSettings.deep = Infinity;
       this.deepInfinity = true;
     },
+    /**
+     * 折叠所有节点
+     */
     collapseAll() {
       this.jsonSettings.deep = 1;
       this.deepInfinity = false;
     },
+    /**
+     * 从剪贴板粘贴
+     */
     async pasteFromClipboard() {
       try {
         const text = await navigator.clipboard.readText();

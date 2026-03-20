@@ -225,32 +225,75 @@
 </template>
 
 <script>
+/**
+ * 设置面板组件
+ * 用于配置 JSON 显示和行为选项
+ * @component
+ */
 export default {
   name: 'SettingsPanel',
+  /**
+   * 组件属性
+   */
   props: {
+    /**
+     * 是否打开设置面板
+     * @type {boolean}
+     * @default false
+     */
     isOpen: {
       type: Boolean,
       default: false
     },
+    /**
+     * 模型值，用于双向绑定设置
+     * @type {Object}
+     * @required
+     */
     modelValue: {
       type: Object,
       required: true
     }
   },
+  /**
+   * 组件事件
+   */
   emits: ['update:modelValue', 'close', 'theme-change'],
+  /**
+   * 组件数据
+   */
   data() {
     return {
+      /**
+       * 展开的设置组
+       * @type {Object}
+       */
       expandedGroups: {
         layout: true,
         collapse: true,
         virtual: true,
         other: true
       },
+      /**
+       * 是否无限深度
+       * @type {boolean}
+       */
       deepInfinity: false,
+      /**
+       * 是否无限折叠节点长度
+       * @type {boolean}
+       */
       collapsedNodeLengthInfinity: false
     };
   },
+  /**
+   * 计算属性
+   */
   computed: {
+    /**
+     * 设置对象，用于双向绑定
+     * @type {Object}
+     */
     settings: {
       get() {
         return this.modelValue;
@@ -260,16 +303,31 @@ export default {
       }
     }
   },
+  /**
+   * 监听器
+   */
   watch: {
+    /**
+     * 监听主题变化，触发主题变更事件
+     */
     'settings.theme'(newVal) {
       this.$emit('theme-change', newVal);
     },
+    /**
+     * 监听无限深度变化
+     */
     deepInfinity(newVal) {
       this.settings.deep = newVal ? Infinity : 3;
     },
+    /**
+     * 监听无限折叠节点长度变化
+     */
     collapsedNodeLengthInfinity(newVal) {
       this.settings.collapsedNodeLength = newVal ? Infinity : 100;
     },
+    /**
+     * 监听设置变化，保存到本地存储
+     */
     settings: {
       handler(newVal) {
         this.saveSettings();
@@ -277,10 +335,20 @@ export default {
       deep: true
     }
   },
+  /**
+   * 组件方法
+   */
   methods: {
+    /**
+     * 切换设置组展开/折叠状态
+     * @param {string} groupName - 组名称
+     */
     toggleGroup(groupName) {
       this.expandedGroups[groupName] = !this.expandedGroups[groupName];
     },
+    /**
+     * 保存设置到本地存储
+     */
     saveSettings() {
       try {
         localStorage.setItem('jsonSettings', JSON.stringify(this.settings));
@@ -288,6 +356,9 @@ export default {
         console.warn('保存设置失败:', error);
       }
     },
+    /**
+     * 重置设置为默认值
+     */
     resetSettings() {
       this.$emit('update:modelValue', {
         indent: 2,

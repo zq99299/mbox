@@ -167,7 +167,7 @@ export default {
         showIcon: true,
         showDoubleQuotes: true,
         showLength: true,
-        deep: 3,
+        deep: Infinity,
         collapsedNodeLength: Infinity,
         collapsedOnClickBrackets: true,
         virtual: true,
@@ -213,6 +213,8 @@ export default {
     this.setupEventListeners();
     this.initWorker();
     this.loadUrlData();
+    this.calculateVirtualHeight();
+    window.addEventListener('resize', this.calculateVirtualHeight);
   },
   beforeUnmount() {
     if (this.worker) {
@@ -220,6 +222,7 @@ export default {
     }
     document.removeEventListener('mousemove', this.handleResize);
     document.removeEventListener('mouseup', this.stopResize);
+    window.removeEventListener('resize', this.calculateVirtualHeight);
   },
   methods: {
     loadUrlData() {
@@ -814,11 +817,23 @@ export default {
         leftPanel.style.flex = `0 0 ${newWidth}px`;
         rightPanel.style.flex = '1 1 auto';
       }
+      
+      this.calculateVirtualHeight();
     },
     stopResize() {
       this.isResizing = false;
       document.removeEventListener('mousemove', this.handleResize);
       document.removeEventListener('mouseup', this.stopResize);
+    },
+    calculateVirtualHeight() {
+      const jsonOutput = document.getElementById('jsonOutput');
+      if (jsonOutput) {
+        const panelHeader = jsonOutput.previousElementSibling;
+        const headerHeight = panelHeader ? panelHeader.offsetHeight : 0;
+        const availableHeight = jsonOutput.offsetHeight;
+        const calculatedHeight = Math.max(availableHeight - headerHeight, 200);
+        this.jsonSettings.height = calculatedHeight;
+      }
     },
     showError(message) {
       this.$refs.toastContainer?.showToast(message, 'error');
@@ -847,7 +862,7 @@ export default {
       this.deepInfinity = true;
     },
     collapseAll() {
-      this.jsonSettings.deep = 3;
+      this.jsonSettings.deep = 1;
       this.deepInfinity = false;
     },
     async pasteFromClipboard() {

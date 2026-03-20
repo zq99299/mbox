@@ -123,6 +123,8 @@ mbox/
 │   │   │   └── mbox-global.css
 │   │   └── images/          # 图片资源
 │   │       └── icon.png
+│   ├── components/            # 通用组件目录
+│   │   └── ToastContainer.vue   # Toast 通知组件
 │   ├── newtab/               # 新标签页相关
 │   │   ├── NewTabApp.vue   # 新标签页 Vue 组件
 │   │   ├── index.html       # 新标签页 HTML 入口
@@ -200,17 +202,77 @@ mbox/
    - 全局样式放在 `src/assets/css/` 目录
    - 工具特定样式放在工具目录下的 `styles.css`
    - 使用 CSS 变量定义主题和颜色
+   - **优先使用全局 CSS**，避免重复定义
+   - 组件内部样式使用 `<style scoped>`，不污染全局样式
 
-3. **页面结构**
+3. **全局 CSS 开发规范**
+   - 全局 CSS 文件：`src/assets/css/mbox-global.css`
+   - 定义了完整的浅色和深色主题变量（`:root` 和 `body.dark`）
+   - 包含基础组件样式：按钮、输入框、卡片、滚动条等
+   - **所有工具页面必须引入全局 CSS**：`import '../../assets/css/mbox-global.css'`
+   - 使用 CSS 变量而非硬编码颜色值
+   - 变量命名规范：
+     - 背景色：`--bg-*`（如 `--bg-page`、`--bg-card`）
+     - 文字色：`--text-*`（如 `--text-primary`、`--text-secondary`）
+     - 边框色：`--border-*`（如 `--border-light`、`--border-dark`）
+     - 强调色：`--accent`、`--accent-hover`、`--accent-light`
+     - 状态色：`--success`、`--danger`、`--warning`、`--info`
+
+4. **组件样式使用规范**
+   - **优先使用全局 CSS 类**：如 `.btn`、`.btn-primary`、`.icon-btn` 等
+   - 组件特有样式才在组件内部定义
+   - 使用 `<style scoped>` 确保样式隔离
+   - 使用全局 CSS 变量，自动适配主题切换
+   - 避免重复定义已存在的全局样式
+
+5. **通用组件开发**
+   - 通用组件放在 `src/components/` 目录
+   - 组件包含自己的 `<style scoped>` 样式
+   - 通过 ref 调用组件方法：`this.$refs.componentRef?.methodName()`
+   - 示例：`ToastContainer` 组件（全局 Toast 通知）
+
+6. **页面结构**
    - `popup/` - 扩展弹出页面
    - `newtab/` - 新标签页
    - `pages/` - 独立工具页面（通过 URL 访问）
 
-4. **TypeScript 使用**
+7. **TypeScript 使用**
    - 脚本文件使用 `.ts` 扩展名
    - 配置文件使用 TypeScript 编写
    - 享受类型安全和更好的开发体验
 
 ## 工具列表
+
+### 通用组件
+
+#### Toast 通知组件
+- 位置：`src/components/ToastContainer.vue`
+- 功能：提供全局 Toast 通知系统
+- 特性：
+  - 支持成功/错误两种类型
+  - 自动 3 秒后消失
+  - 从右上角滑入动画
+  - 支持深色主题
+  - 点击可手动关闭
+- 使用方式：
+  ```vue
+  <template>
+    <toast-container ref="toastContainer" />
+  </template>
+  
+  <script>
+  import ToastContainer from '../../components/ToastContainer.vue';
+    
+  export default {
+    components: { ToastContainer },
+    methods: {
+      showNotification() {
+        this.$refs.toastContainer?.showToast('操作成功', 'success');
+      }
+    }
+  };
+  </script>
+  ```
+
 ### JSON 格式化工具
 JSON 格式化使用开源 https://github.com/leezng/vue-json-pretty/blob/dev/README.zh_CN.md 实现

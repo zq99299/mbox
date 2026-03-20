@@ -323,38 +323,6 @@ body.dark .tree-value.boolean {
   font-size: 14px;
 }
 
-.error-section {
-  background: #fee;
-  border: 1px solid #fcc;
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin: 0 24px 24px;
-  color: #c33;
-  font-size: 14px;
-}
-
-body.dark .error-section {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.3);
-  color: #fca5a5;
-}
-
-.success-message {
-  background: #efe;
-  border: 1px solid #cfc;
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin: 0 24px 24px;
-  color: #3c3;
-  font-size: 14px;
-}
-
-body.dark .success-message {
-  background: rgba(16, 185, 129, 0.1);
-  border-color: rgba(16, 185, 129, 0.3);
-  color: #6ee7b7;
-}
-
 .json-url-link {
   color: var(--accent);
   text-decoration: underline;

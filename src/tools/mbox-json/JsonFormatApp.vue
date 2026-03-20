@@ -114,9 +114,6 @@
       </div>
     </div>
 
-    <div class="error-section" v-if="errorMessage">{{ errorMessage }}</div>
-    <div class="success-message" v-if="successMessage">{{ successMessage }}</div>
-
     <settings-panel 
       :is-open="showSettings" 
       v-model="jsonSettings"
@@ -124,6 +121,8 @@
       @theme-change="handleThemeChange"
     />
     <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings"></div>
+
+    <toast-container ref="toastContainer" />
   </div>
 </template>
 
@@ -131,12 +130,14 @@
 import VueJsonPretty from 'vue-json-pretty';
 import 'vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
+import ToastContainer from '../../components/ToastContainer.vue';
 
 export default {
   name: 'JsonFormatApp',
   components: {
     VueJsonPretty,
-    SettingsPanel
+    SettingsPanel,
+    ToastContainer
   },
   data() {
     return {
@@ -820,6 +821,7 @@ export default {
       document.removeEventListener('mouseup', this.stopResize);
     },
     showError(message) {
+      this.$refs.toastContainer?.showToast(message, 'error');
       this.errorMessage = message;
       this.successMessage = '';
       setTimeout(() => {
@@ -830,6 +832,7 @@ export default {
       this.errorMessage = '';
     },
     showSuccess(message) {
+      this.$refs.toastContainer?.showToast(message, 'success');
       this.successMessage = message;
       this.errorMessage = '';
       setTimeout(() => {

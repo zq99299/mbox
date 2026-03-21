@@ -12,10 +12,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 24px 24px 0;
+  padding: 12px 24px 0;
 }
 
 /* 标题区域 */
@@ -307,7 +307,7 @@ body.dark .tree-value.boolean {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 24px 0px;
+  margin: 0 24px 6px;
 }
 
 /* 状态栏左侧 */

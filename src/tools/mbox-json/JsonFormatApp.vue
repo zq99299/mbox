@@ -33,6 +33,23 @@
       </div>
     </div>
 
+    <div class="status-bar">
+      <div class="status-left">
+        <div class="status-item">
+          <span class="status-icon">🔍</span>
+          <span id="statusMsg">{{ statusMessage }}</span>
+        </div>
+        <div class="status-item">
+          <span class="status-icon">📊</span>
+          <span id="infoMsg">{{ infoMessage }}</span>
+        </div>
+      </div>
+      <div class="status-item" id="statsMsg">
+        <span class="status-icon">📦</span>
+        <span>{{ statsMessage }}</span>
+      </div>
+    </div>
+
     <div class="split-view" id="splitView">
       <div class="panel" id="leftPanel">
         <div class="panel-header">
@@ -130,23 +147,6 @@
             </template>
           </vue-json-pretty>
         </div>
-      </div>
-    </div>
-
-    <div class="status-bar">
-      <div class="status-left">
-        <div class="status-item">
-          <span class="status-icon">🔍</span>
-          <span id="statusMsg">{{ statusMessage }}</span>
-        </div>
-        <div class="status-item">
-          <span class="status-icon">📊</span>
-          <span id="infoMsg">{{ infoMessage }}</span>
-        </div>
-      </div>
-      <div class="status-item" id="statsMsg">
-        <span class="status-icon">📦</span>
-        <span>{{ statsMessage }}</span>
       </div>
     </div>
 

@@ -42,11 +42,13 @@
             <span>📝</span> 输入 JSON
           </div>
           <div class="panel-actions">
+            <button class="icon-btn" @click="loadFile" title="从文件加载">📁 加载文件</button>
             <button class="icon-btn" @click="formatInput" title="格式化">✨ 格式化</button>
             <button class="icon-btn" @click="compressInput" title="压缩">📦 压缩</button>
             <button class="icon-btn" @click="pasteFromClipboard" title="粘贴">📋 粘贴</button>
             <button class="icon-btn" @click="clearJson" title="清空输入">🗑️ 清空</button>
           </div>
+          <input type="file" ref="fileInput" accept=".json" @change="handleFileUpload" style="display: none;" />
         </div>
         <textarea id="json-input" v-model="jsonInput" placeholder='例如：{"name": "example", "version": "1.0"}'></textarea>
       </div>
@@ -170,36 +172,7 @@ export default {
        * @type {string}
        */
       jsonInput: '',
-      /**
-       * JSON 输出内容
-       * @type {string}
-       */
-      jsonOutput: '',
-      /**
-       * JSON 元数据
-       * @type {string}
-       */
-      jsonMetadata: '',
-      /**
-       * 格式化后的 JSON
-       * @type {string}
-       */
-      formattedJson: '',
-      /**
-       * 当前视图类型
-       * @type {string}
-       */
-      currentView: 'tree',
-      /**
-       * 错误信息
-       * @type {string}
-       */
-      errorMessage: '',
-      /**
-       * 成功信息
-       * @type {string}
-       */
-      successMessage: '',
+
       /**
        * 是否显示示例数据菜单
        * @type {boolean}
@@ -648,8 +621,6 @@ export default {
         console.log('JSON解析完成');
         
         this.parsedData = parsed;
-        this.formattedJson = formatted;
-        this.updateMetadata(formatted);
         
         const size = formatted.length;
         const lines = formatted.split('\n').length;
@@ -683,48 +654,19 @@ export default {
         this.isLoading = false;
       }
     },
-    /**
-     * 格式化 JSON
-     */
-    formatJson() {
-      const input = this.jsonInput.trim();
-      if (!input) {
-        this.showError('请输入JSON数据');
-        return;
-      }
 
-      if (input.length > 1024 * 1024 && this.worker) {
-        this.worker.postMessage({ action: 'format', data: input });
-      } else {
-        try {
-          const startTime = performance.now();
-          const parsed = JSON.parse(input);
-          const formatted = JSON.stringify(parsed, null, 2);
-          const endTime = performance.now();
-          
-          this.displayJsonResult(formatted);
-          console.log('JSON格式化完成，用时：' + (endTime - startTime).toFixed(2) + 'ms');
-        } catch (e) {
-          this.showError('JSON格式错误：' + e.message);
-        }
-      }
-    },
     /**
      * 清空 JSON 数据
      */
     clearJson() {
       this.jsonInput = '';
-      this.jsonOutput = '';
-      this.jsonMetadata = '';
       this.parsedData = null;
-      this.hideError();
-      this.hideSuccess();
     },
     /**
      * 复制结果到剪贴板
      */
     async copyResult() {
-      const output = this.jsonOutput || JSON.stringify(this.parsedData, null, 2);
+      const output = JSON.stringify(this.parsedData, null, 2);
       if (!output) {
         this.showError('没有可复制的内容');
         return;
@@ -1035,76 +977,6 @@ export default {
       }
     },
     /**
-     * 切换视图
-     */
-    toggleView() {
-      const views = ['tree', 'metadata', 'formatted'];
-      const currentIndex = views.indexOf(this.currentView);
-      this.currentView = views[(currentIndex + 1) % views.length];
-    },
-    /**
-     * 获取视图名称
-     * @returns {string} 视图名称
-     */
-    getViewName() {
-      const viewNames = {
-        'tree': 'JSON 树',
-        'metadata': '统计信息',
-        'formatted': '格式化字符串'
-      };
-      return viewNames[this.currentView] || '切换视图';
-    },
-    /**
-     * 更新元数据
-     * @param {string} formatted - 格式化后的 JSON
-     */
-    updateMetadata(formatted) {
-      try {
-        const obj = JSON.parse(formatted);
-        const stats = this.analyzeJson(obj);
-        this.jsonMetadata = 'JSON统计信息:\n' +
-               '- 类型：' + typeof obj + '\n' +
-               '- 键数量：' + stats.keys + '\n' +
-               '- 数组长度：' + stats.arrays + '\n' +
-               '- 嵌套深度：' + stats.depth + '\n' +
-               '- 总字符数：' + formatted.length + '\n' +
-               '- 格式化后行数：' + formatted.split('\n').length + '\n';
-      } catch (e) {
-        this.jsonMetadata = '无法生成元数据：' + e.message;
-      }
-    },
-    /**
-     * 分析 JSON
-     * @param {Object} obj - JSON 对象
-     * @param {number} depth - 当前深度
-     * @returns {Object} 分析结果
-     */
-    analyzeJson(obj, depth = 0) {
-      let keys = 0;
-      let arrays = 0;
-      let maxDepth = depth;
-      
-      const traverse = (item, currentDepth) => {
-        if (Array.isArray(item)) {
-          arrays += item.length;
-          item.forEach(subItem => traverse(subItem, currentDepth + 1));
-        } else if (item && typeof item === 'object') {
-          const objKeys = Object.keys(item);
-          keys += objKeys.length;
-          maxDepth = Math.max(maxDepth, currentDepth);
-          objKeys.forEach(key => traverse(item[key], currentDepth + 1));
-        }
-      };
-      
-      traverse(obj, depth);
-      
-      return {
-        keys,
-        arrays,
-        depth: maxDepth
-      };
-    },
-    /**
      * 开始调整大小
      * @param {Event} e - 鼠标事件
      */
@@ -1161,17 +1033,6 @@ export default {
      */
     showError(message) {
       this.$refs.toastContainer?.showToast(message, 'error');
-      this.errorMessage = message;
-      this.successMessage = '';
-      setTimeout(() => {
-        this.errorMessage = '';
-      }, 3000);
-    },
-    /**
-     * 隐藏错误信息
-     */
-    hideError() {
-      this.errorMessage = '';
     },
     /**
      * 显示成功信息
@@ -1179,32 +1040,8 @@ export default {
      */
     showSuccess(message) {
       this.$refs.toastContainer?.showToast(message, 'success');
-      this.successMessage = message;
-      this.errorMessage = '';
-      setTimeout(() => {
-        this.successMessage = '';
-      }, 3000);
     },
-    /**
-     * 隐藏成功信息
-     */
-    hideSuccess() {
-      this.successMessage = '';
-    },
-    /**
-     * 展开所有节点
-     */
-    expandAll() {
-      this.jsonSettings.deep = Infinity;
-      this.deepInfinity = true;
-    },
-    /**
-     * 折叠所有节点
-     */
-    collapseAll() {
-      this.jsonSettings.deep = 1;
-      this.deepInfinity = false;
-    },
+
     /**
      * 从剪贴板粘贴
      */

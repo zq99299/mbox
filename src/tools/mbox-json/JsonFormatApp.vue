@@ -35,18 +35,31 @@
 
     <div class="status-bar">
       <div class="status-left">
-        <div class="status-item">
-          <span class="status-icon">🔍</span>
-          <span id="statusMsg">{{ statusMessage }}</span>
+        <div class="status-item status-item-main">
+          <span class="status-badge" :class="{ 'status-valid': isValidJson, 'status-invalid': !isValidJson && jsonInput.trim() }">
+            {{ isValidJson ? '✅ 有效' : (jsonInput.trim() ? '❌ 无效' : '就绪') }}
+          </span>
+          <span v-if="formattedFileSize" class="status-text">{{ formattedFileSize }}</span>
         </div>
         <div class="status-item">
-          <span class="status-icon">📊</span>
-          <span id="infoMsg">{{ infoMessage }}</span>
+          <span class="status-text">{{ lineCount }} 行</span>
+        </div>
+        <div class="status-item">
+          <span class="status-text">对象: {{ objectCount }}</span>
+        </div>
+        <div class="status-item">
+          <span class="status-text">数组: {{ arrayCount }}</span>
         </div>
       </div>
-      <div class="status-item" id="statsMsg">
-        <span class="status-icon">📦</span>
-        <span>{{ statsMessage }}</span>
+      <div class="status-right">
+        <div class="status-item" v-if="selectedPathDisplay" title="选中节点路径">
+          <span class="status-icon">🔗</span>
+          <span class="status-text status-path">{{ selectedPathDisplay }}</span>
+        </div>
+        <div class="status-item" v-if="lastUpdateTime" title="最后更新时间">
+          <span class="status-icon">🕐</span>
+          <span class="status-text">{{ lastUpdateTime }}</span>
+        </div>
       </div>
     </div>
 
@@ -231,20 +244,40 @@ export default {
        */
       isResizing: false,
       /**
-       * 状态信息
+       * 最后更新时间
        * @type {string}
        */
-      statusMessage: '就绪',
+      lastUpdateTime: '',
       /**
-       * 信息消息
+       * 选中节点路径显示
        * @type {string}
        */
-      infoMessage: '',
+      selectedPathDisplay: '',
       /**
-       * 统计消息
+       * 文件大小（格式化后）
        * @type {string}
        */
-      statsMessage: '',
+      formattedFileSize: '',
+      /**
+       * JSON 是否有效
+       * @type {boolean}
+       */
+      isValidJson: false,
+      /**
+       * 行数
+       * @type {number}
+       */
+      lineCount: 0,
+      /**
+       * 对象数量
+       * @type {number}
+       */
+      objectCount: 0,
+      /**
+       * 数组数量
+       * @type {number}
+       */
+      arrayCount: 0,
       /**
        * 是否无限深度
        * @type {boolean}
@@ -691,10 +724,12 @@ export default {
         console.log('JSON解析完成');
         
         this.parsedData = parsed;
+        this.isValidJson = true;
         
         const size = formatted.length;
         const lines = formatted.split('\n').length;
-        this.infoMessage = `${size} B  ·  ${lines} 行`;
+        this.lineCount = lines;
+        this.formattedFileSize = this.formatFileSize(size);
         
         let objCount = 0, arrCount = 0;
         const countNodes = (obj) => {
@@ -705,9 +740,10 @@ export default {
           }
         };
         countNodes(parsed);
-        this.statsMessage = `📊 对象: ${objCount}  ·  数组: ${arrCount}`;
+        this.objectCount = objCount;
+        this.arrayCount = arrCount;
         
-        this.statusMessage = '✅ 有效 JSON';
+        this.updateLastUpdateTime();
         this.showSuccess('JSON格式化成功!');
         
         this.$nextTick(() => {
@@ -718,9 +754,11 @@ export default {
       } catch (e) {
         console.error('解析Worker返回的结果失败:', e);
         this.showError('解析失败：' + e.message);
-        this.statusMessage = '❌ 无效 JSON';
-        this.infoMessage = '';
-        this.statsMessage = '';
+        this.isValidJson = false;
+        this.lineCount = 0;
+        this.objectCount = 0;
+        this.arrayCount = 0;
+        this.formattedFileSize = '';
         this.isLoading = false;
       }
     },
@@ -803,6 +841,7 @@ export default {
         
         const parsed = JSON.parse(input);
         this.jsonInput = JSON.stringify(parsed, null, 2);
+        this.updateLastUpdateTime();
         this.showSuccess('JSON格式化成功!');
       } catch (e) {
         this.showError('JSON格式错误：' + e.message);
@@ -821,6 +860,7 @@ export default {
         
         const parsed = JSON.parse(input);
         this.jsonInput = JSON.stringify(parsed);
+        this.updateLastUpdateTime();
         this.showSuccess('JSON压缩成功!');
       } catch (e) {
         this.showError('JSON格式错误：' + e.message);
@@ -1134,6 +1174,49 @@ export default {
     handleNodeClick(node) {
       this.selectedNode = node.path;
       this.selectedNodeData = node;
+      this.updateSelectedPathDisplay(node.path);
+    },
+    /**
+     * 更新选中节点路径显示
+     * @param {string} path - 节点路径
+     */
+    updateSelectedPathDisplay(path) {
+      if (!path || path === 'root') {
+        this.selectedPathDisplay = '';
+        return;
+      }
+      
+      const pathParts = path.split('.').filter(part => part !== 'root');
+      if (pathParts.length === 0) {
+        this.selectedPathDisplay = '';
+        return;
+      }
+      
+      this.selectedPathDisplay = pathParts.join('.');
+    },
+    /**
+     * 格式化文件大小
+     * @param {number} bytes - 字节数
+     * @returns {string} 格式化后的大小
+     */
+    formatFileSize(bytes) {
+      if (bytes === 0) return '0 B';
+      
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      
+      return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+    },
+    /**
+     * 更新最后更新时间
+     */
+    updateLastUpdateTime() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      this.lastUpdateTime = `${hours}:${minutes}:${seconds}`;
     },
     /**
      * 复制节点 key

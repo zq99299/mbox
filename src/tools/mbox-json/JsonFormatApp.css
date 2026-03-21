@@ -309,7 +309,7 @@ body.dark .tree-value.boolean {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 12px;
-  padding: 10px 18px;
+  padding: 8px 16px;
   font-size: 12px;
   color: var(--text-secondary);
   display: flex;
@@ -323,20 +323,77 @@ body.dark .tree-value.boolean {
 /* 状态栏左侧 */
 .status-left {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   align-items: center;
+  flex-wrap: wrap;
+}
+
+/* 状态栏右侧 */
+.status-right {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 /* 状态项 */
 .status-item {
   display: flex;
-  align-items: center;
   gap: 6px;
+  align-items: center;
+}
+
+/* 主要状态项 */
+.status-item-main {
+  gap: 8px;
+}
+
+/* 状态徽章 */
+.status-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 11px;
+  background: var(--bg-code);
+  border: 1px solid var(--border-light);
+}
+
+/* 有效状态 */
+.status-badge.status-valid {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #10b981;
+}
+
+/* 无效状态 */
+.status-badge.status-invalid {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+}
+
+/* 状态文本 */
+.status-text {
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 路径显示 */
+.status-path {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 状态图标 */
 .status-icon {
   font-size: 12px;
+  opacity: 0.8;
 }
 
 /* 错误消息 */

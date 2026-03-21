@@ -446,6 +446,13 @@ body.dark .tree-value.boolean {
   color: var(--accent);
 }
 
+/* 示例菜单项激活状态 */
+.sample-menu-item.active {
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 600;
+}
+
 /* 修复按钮组被下一行背景覆盖的问题 */
 .node-actions-container {
   position: relative;

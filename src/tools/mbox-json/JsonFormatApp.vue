@@ -56,9 +56,22 @@
         <div class="panel-header">
           <div class="panel-header-left">
             <span>🌲</span> 树形视图
-            <span style="font-size: 11px; color: var(--text-secondary);">(点击键名复制路径)</span>
           </div>
           <div class="panel-actions">
+            <div class="sample-btn-wrapper">
+              <button class="icon-btn" @click="toggleSortMenu" title="排序">
+                🔄 排序
+                <span v-if="currentSortOrder !== 'default'" style="font-size: 10px; margin-left: 4px;">
+                  {{ currentSortOrder === 'asc' ? '🔼' : '🔽' }}
+                </span>
+              </button>
+              <div class="sample-menu" v-show="showSortMenu" ref="sortMenu">
+                <div class="sample-menu-header">选择排序方式</div>
+                <div class="sample-menu-item" @click="sortJson('default')" :class="{ 'active': currentSortOrder === 'default' }">默认</div>
+                <div class="sample-menu-item" @click="sortJson('asc')" :class="{ 'active': currentSortOrder === 'asc' }">升序</div>
+                <div class="sample-menu-item" @click="sortJson('desc')" :class="{ 'active': currentSortOrder === 'desc' }">降序</div>
+              </div>
+            </div>
             <button class="icon-btn" @click="copyResult" title="复制树形为JSON">📋 复制JSON</button>
           </div>
         </div>
@@ -180,6 +193,16 @@ export default {
        * @type {boolean}
        */
       showSampleMenu: false,
+      /**
+       * 是否显示排序菜单
+       * @type {boolean}
+       */
+      showSortMenu: false,
+      /**
+       * 当前排序方式
+       * @type {string}
+       */
+      currentSortOrder: 'default',
       /**
        * Web Worker 实例
        * @type {Worker|null}
@@ -557,9 +580,11 @@ export default {
      */
     setupEventListeners() {
       document.addEventListener('click', (e) => {
+        // 关闭示例数据菜单
         if (!this.$refs.sampleMenu?.contains(e.target) && 
             !e.target.closest('.sample-btn-wrapper')) {
           this.showSampleMenu = false;
+          this.showSortMenu = false;
         }
       });
     },
@@ -715,6 +740,12 @@ export default {
      */
     toggleSampleMenu() {
       this.showSampleMenu = !this.showSampleMenu;
+    },
+    /**
+     * 切换排序菜单
+     */
+    toggleSortMenu() {
+      this.showSortMenu = !this.showSortMenu;
     },
     /**
      * 格式化输入
@@ -981,6 +1012,60 @@ export default {
         this.showSuccess('粘贴成功!');
       } catch (error) {
         this.showError('粘贴失败，请手动粘贴');
+      }
+    },
+    /**
+     * 对 JSON 进行排序
+     * @param {string} order - 排序方式：default（默认）、asc（升序）、desc（降序）
+     */
+    sortJson(order) {
+      try {
+        const input = this.jsonInput.trim();
+        if (!input) {
+          this.showError('没有可排序的内容');
+          return;
+        }
+        
+        const parsed = JSON.parse(input);
+        
+        // 递归排序函数
+        const sortObject = (obj) => {
+          if (Array.isArray(obj)) {
+            return obj.map(item => sortObject(item));
+          } else if (obj && typeof obj === 'object') {
+            let sortedObj;
+            if (order === 'asc') {
+              // 升序排序
+              sortedObj = {};
+              Object.keys(obj).sort().forEach(key => {
+                sortedObj[key] = sortObject(obj[key]);
+              });
+            } else if (order === 'desc') {
+              // 降序排序
+              sortedObj = {};
+              Object.keys(obj).sort().reverse().forEach(key => {
+                sortedObj[key] = sortObject(obj[key]);
+              });
+            } else {
+              // 默认顺序
+              sortedObj = {};
+              Object.keys(obj).forEach(key => {
+                sortedObj[key] = sortObject(obj[key]);
+              });
+            }
+            return sortedObj;
+          }
+          return obj;
+        };
+        
+        const sorted = sortObject(parsed);
+        this.jsonInput = JSON.stringify(sorted, null, 2);
+        this.currentSortOrder = order;
+        this.showSuccess(`排序成功! (${order === 'asc' ? '升序' : order === 'desc' ? '降序' : '默认'})`);
+        this.showSortMenu = false;
+      } catch (error) {
+        this.showError('排序失败：' + error.message);
+        this.showSortMenu = false;
       }
     },
     /**

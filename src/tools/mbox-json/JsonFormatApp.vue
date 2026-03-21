@@ -100,10 +100,10 @@
               <div v-if="selectedNode === node.path" class="node-actions-container">
                 <div class="btn-group" style="margin-left: 12px;">
                   <button v-if="node.key" class="icon-btn" @click.stop="copyNodeKey(node)" title="复制字段名">
-                    📋 复制 key
+                    📋 复制字段
                   </button>
                   <button class="icon-btn" @click.stop="copyNodeValue(node)" title="复制值">
-                    📋 复制 value
+                    📋 复制值
                   </button>
                   <button v-if="node.key" class="icon-btn" @click.stop="deleteNode(node)" title="删除节点">
                     🗑️ 删除节点
@@ -410,6 +410,8 @@ export default {
   mounted() {
     this.loadTheme();
     this.loadSettings();
+    // 打印当前配置，用于调试设置丢失问题
+    console.log('当前 jsonSettings 配置:', this.jsonSettings);
     this.setupEventListeners();
     this.initWorker();
     this.loadUrlData();
@@ -530,7 +532,8 @@ export default {
       try {
         if (chrome && chrome.storage && chrome.storage.sync) {
           chrome.storage.sync.get('theme', (result) => {
-            this.theme = result.theme || 'light';
+            // 确保 result 不是 undefined
+            this.theme = (result && result.theme) || 'light';
             this.updateThemeUI();
           });
         } else {
@@ -538,6 +541,7 @@ export default {
           this.updateThemeUI();
         }
       } catch (error) {
+        console.error('加载主题失败:', error);
         this.theme = 'light';
         this.updateThemeUI();
       }

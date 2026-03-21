@@ -18,8 +18,6 @@
               <div class="sample-menu-header">选择示例数据</div>
               <div class="sample-menu-item" @click="loadSampleData('simple')">简单 JSON</div>
               <div class="sample-menu-item" @click="loadSampleData('nested')">嵌套 JSON</div>
-              <div class="sample-menu-item" @click="loadSampleData('large')">大于 1M 的 JSON</div>
-              <div class="sample-menu-item" @click="loadSampleData('extra-large')">大于 10M 的 JSON</div>
             </div>
           </div>
         </div>
@@ -106,6 +104,9 @@
                   </button>
                   <button class="icon-btn" @click.stop="copyNodeValue(node)" title="复制值">
                     📋 复制值
+                  </button>
+                  <button class="icon-btn" @click.stop="copyNodePath(node)" title="复制路径">
+                    📋 复制路径
                   </button>
                   <button v-if="node.key" class="icon-btn" @click.stop="deleteNode(node)" title="删除节点">
                     🗑️ 删除节点
@@ -897,80 +898,7 @@ export default {
             }
           }, null, 2);
         
-        case 'large':
-          const largeData = { items: [] };
-          for (let i = 0; i < 10000; i++) {
-            largeData.items.push({
-              id: i,
-              name: `Item ${i}`,
-              description: `This is a description for item ${i}. It contains some sample text to increase the size of JSON data.`,
-              price: Math.random() * 1000,
-              discountPrice: Math.random() * 500,
-              quantity: Math.floor(Math.random() * 100),
-              category: `Category ${i % 10}`,
-              tags: [`tag${i % 5}`, `tag${(i + 1) % 5}`, `tag${(i + 2) % 5}`],
-              sku: `SKU${i.toString().padStart(8, '0')}`,
-              brand: `Brand ${i % 8}`,
-              url: `https://example.com/item/${i}`,
-              imageUrl: `https://example.com/images/item${i}.jpg`,
-              isInStock: Math.random() > 0.3,
-              isFeatured: Math.random() > 0.7,
-              rating: (Math.random() * 5).toFixed(1),
-              reviewCount: Math.floor(Math.random() * 1000),
-              seller: {
-                id: i % 100,
-                name: `Seller ${i % 100}`,
-                email: `seller${i % 100}@example.com`,
-                rating: (Math.random() * 5).toFixed(1)
-              },
-              createdAt: new Date(Date.now() - i * 86400000).toISOString(),
-              updatedAt: new Date(Date.now() - i * 43200000).toISOString()
-            });
-          }
-          return JSON.stringify(largeData, null, 2);
-        
-        case 'extra-large':
-          const extraLargeData = { items: [] };
-          for (let i = 0; i < 70000; i++) {
-            extraLargeData.items.push({
-              id: i,
-              name: `Item ${i}`,
-              description: `This is a description for item ${i}. It contains some sample text to increase the size of JSON data. This is additional text to make each item larger.`,
-              price: Math.random() * 1000,
-              discountPrice: Math.random() * 500,
-              quantity: Math.floor(Math.random() * 100),
-              category: `Category ${i % 10}`,
-              tags: [`tag${i % 5}`, `tag${(i + 1) % 5}`, `tag${(i + 2) % 5}`, `tag${(i + 3) % 5}`],
-              sku: `SKU${i.toString().padStart(8, '0')}`,
-              brand: `Brand ${i % 8}`,
-              url: `https://example.com/item/${i}`,
-              imageUrl: `https://example.com/images/item${i}.jpg`,
-              isInStock: Math.random() > 0.3,
-              isFeatured: Math.random() > 0.7,
-              rating: (Math.random() * 5).toFixed(1),
-              reviewCount: Math.floor(Math.random() * 1000),
-              seller: {
-                id: i % 100,
-                name: `Seller ${i % 100}`,
-                email: `seller${i % 100}@example.com`,
-                rating: (Math.random() * 5).toFixed(1),
-                website: `https://example.com/seller/${i % 100}`
-              },
-              shipping: {
-                freeShipping: Math.random() > 0.5,
-                estimatedDays: Math.floor(Math.random() * 7) + 1,
-                cost: Math.random() * 20
-              },
-              createdAt: new Date(Date.now() - i * 86400000).toISOString(),
-              updatedAt: new Date(Date.now() - i * 43200000).toISOString(),
-              metadata: {
-                source: `Source ${i % 3}`,
-                priority: i % 5,
-                status: ['active', 'inactive', 'pending'][i % 3]
-              }
-            });
-          }
-          return JSON.stringify(extraLargeData, null, 2);
+
         
         default:
           return '';
@@ -1136,6 +1064,22 @@ export default {
         
         await navigator.clipboard.writeText(valueToCopy);
         this.showSuccess('复制值成功!');
+      } catch (error) {
+        this.showError('复制失败，请手动复制');
+      }
+    },
+    /**
+     * 复制节点路径
+     * @param {Object} node - 节点数据
+     */
+    async copyNodePath(node) {
+      try {
+        if (node.path) {
+          await navigator.clipboard.writeText(node.path);
+          this.showSuccess('复制路径成功!');
+        } else {
+          this.showError('无法复制路径');
+        }
       } catch (error) {
         this.showError('复制失败，请手动复制');
       }

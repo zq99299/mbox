@@ -41,6 +41,7 @@
 <script>
 export default {
   name: 'ResponsiveButtonGroup',
+  // 组件属性定义
   props: {
     buttons: {
       type: Array,
@@ -56,27 +57,33 @@ export default {
       default: null
     }
   },
+  // 组件数据状态
   data() {
     return {
-      buttonRefs: [],
-      buttonWidths: [],
-      visibleCount: 0,
-      showMoreMenu: false,
-      resizeObserver: null,
-      parentResizeObserver: null,
-      moreButtonWidth: 50,
-      isInitialized: false
+      buttonRefs: [],        // 按钮元素引用数组
+      buttonWidths: [],      // 按钮宽度数组
+      visibleCount: 0,       // 可见按钮数量
+      showMoreMenu: false,   // 是否显示更多菜单
+      resizeObserver: null,  // 自身容器尺寸观察器
+      parentResizeObserver: null,  // 父容器尺寸观察器
+      moreButtonWidth: 50,   // 更多按钮宽度
+      isInitialized: false   // 是否已初始化
     };
   },
+  // 计算属性
   computed: {
+    // 是否有溢出的按钮需要显示在更多菜单中
     hasOverflowButtons() {
       return this.isInitialized && this.visibleCount < this.buttons.length;
     },
+    // 溢出的按钮列表
     overflowButtons() {
       return this.buttons.slice(this.visibleCount);
     }
   },
+  // 监听器
   watch: {
+    // 监听按钮数组变化，重新计算布局
     buttons: {
       handler(newVal) {
         if (newVal && newVal.length > 0) {
@@ -89,6 +96,7 @@ export default {
       deep: true,
       immediate: true
     },
+    // 监听是否有溢出按钮，测量更多按钮宽度
     hasOverflowButtons(newVal) {
       if (newVal) {
         this.$nextTick(() => {
@@ -97,6 +105,7 @@ export default {
       }
     }
   },
+  // 组件挂载后初始化
   mounted() {
     this.$nextTick(() => {
       this.measureButtonWidths();
@@ -107,6 +116,7 @@ export default {
       this.isInitialized = true;
     });
   },
+  // 组件卸载前清理
   beforeUnmount() {
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
@@ -116,16 +126,18 @@ export default {
     }
     this.removeClickOutside();
   },
+  // 组件方法
   methods: {
+    // 设置按钮元素引用
     setButtonRef(el, index) {
       if (el) {
         this.buttonRefs[index] = el;
       }
     },
+    // 设置自身容器尺寸观察器
     setupResizeObserver() {
       if (typeof ResizeObserver !== 'undefined') {
         this.resizeObserver = new ResizeObserver((entries) => {
-          console.log('ResizeObserver triggered', entries[0].contentRect.width);
           this.$nextTick(() => {
             this.calculateVisibleButtons();
           });
@@ -133,11 +145,10 @@ export default {
         this.resizeObserver.observe(this.$refs.buttonGroupRef);
       }
     },
+    // 设置父容器尺寸观察器
     setupParentResizeObserver() {
       if (typeof ResizeObserver !== 'undefined' && this.parentContainerRef) {
-        console.log('Setting up parent resize observer');
         this.parentResizeObserver = new ResizeObserver((entries) => {
-          console.log('Parent resize triggered', entries[0].contentRect.width);
           this.$nextTick(() => {
             this.calculateVisibleButtons();
           });
@@ -145,28 +156,28 @@ export default {
         this.parentResizeObserver.observe(this.parentContainerRef);
       }
     },
+    // 设置点击外部关闭菜单
     setupClickOutside() {
       document.addEventListener('click', this.handleClickOutside);
     },
+    // 移除点击外部监听
     removeClickOutside() {
       document.removeEventListener('click', this.handleClickOutside);
     },
+    // 处理点击外部事件
     handleClickOutside(event) {
-      console.log('handleClickOutside called, showMoreMenu:', this.showMoreMenu);
       if (this.showMoreMenu && !this.$refs.moreDropdownRef?.contains(event.target)) {
-        console.log('Closing menu');
         this.showMoreMenu = false;
       }
     },
+    // 测量所有按钮的宽度
     measureButtonWidths() {
-      console.log('measureButtonWidths called');
       this.buttonWidths = [];
       
       for (let i = 0; i < this.buttons.length; i++) {
         const btnEl = this.buttonRefs[i];
         if (btnEl) {
           const width = btnEl.offsetWidth;
-          console.log(`Button ${i} width:`, width);
           this.buttonWidths.push(width);
         }
       }
@@ -175,25 +186,21 @@ export default {
         this.measureMoreButtonWidth();
       }
     },
+    // 测量更多按钮的宽度
     measureMoreButtonWidth() {
       if (this.$refs.moreButtonRef) {
         const width = this.$refs.moreButtonRef.offsetWidth;
         if (width > 10) {
           this.moreButtonWidth = width;
-          console.log('More button width measured:', this.moreButtonWidth);
         } else {
-          console.log('More button width too small, using default 50');
           this.moreButtonWidth = 50;
         }
       }
     },
+    // 计算可见按钮数量
     calculateVisibleButtons() {
-      console.log('calculateVisibleButtons called');
-      console.log('buttonWidths:', this.buttonWidths);
-      
       if (this.buttonWidths.length === 0) {
         this.visibleCount = this.buttons.length;
-        console.log('No button widths, setting visibleCount to:', this.visibleCount);
         return;
       }
 
@@ -201,8 +208,6 @@ export default {
       if (!container) return;
 
       const containerWidth = container.offsetWidth;
-      console.log('Container width:', containerWidth);
-      
       const gap = 4;
       let totalWidth = 0;
       let visibleCount = this.buttons.length;
@@ -218,34 +223,28 @@ export default {
         const needsMoreButton = remainingButtons > 0;
         const moreButtonWidth = needsMoreButton ? this.moreButtonWidth + gap : 0;
         
-        console.log(`Button ${i}: totalWidth=${totalWidth}, btnWidth=${btnWidth}, remaining=${remainingButtons}, needsMore=${needsMoreButton}, moreButtonWidth=${moreButtonWidth}, sum=${totalWidth + btnWidth + moreButtonWidth}, container=${containerWidth}`);
-        
         if (totalWidth + btnWidth + moreButtonWidth > containerWidth) {
           visibleCount = i;
-          console.log('Cannot fit button, breaking at:', visibleCount);
           break;
         }
 
         totalWidth += btnWidth;
       }
 
-      console.log('Final visibleCount:', visibleCount, 'current visibleCount:', this.visibleCount);
-      
       if (visibleCount !== this.visibleCount) {
         this.visibleCount = visibleCount;
-        console.log('Updated visibleCount to:', this.visibleCount);
       }
     },
+    // 判断按钮是否隐藏
     isButtonHidden(index) {
       return this.isInitialized && index >= this.visibleCount;
     },
+    // 切换更多菜单显示状态
     toggleMoreMenu() {
-      console.log('toggleMoreMenu called, current showMoreMenu:', this.showMoreMenu);
       this.showMoreMenu = !this.showMoreMenu;
-      console.log('toggleMoreMenu new showMoreMenu:', this.showMoreMenu);
     },
+    // 处理按钮点击事件
     handleButtonClick(btn) {
-      console.log('handleButtonClick called for:', btn.id || btn.label);
       if (btn.action && typeof btn.action === 'function') {
         btn.action();
       }

@@ -750,6 +750,7 @@ export default {
           console.timeEnd('渲染JSON树');
           console.log('DOM更新完成');
           this.isLoading = false;
+          this.calculateVirtualHeight();
         });
       } catch (e) {
         console.error('解析Worker返回的结果失败:', e);
@@ -1061,12 +1062,14 @@ export default {
      * 计算虚拟滚动高度
      */
     calculateVirtualHeight() {
+      const rightPanel = document.getElementById('rightPanel');
       const jsonOutput = document.getElementById('jsonOutput');
-      if (jsonOutput) {
+      
+      if (rightPanel && jsonOutput) {
         const panelHeader = jsonOutput.previousElementSibling;
         const headerHeight = panelHeader ? panelHeader.offsetHeight : 0;
-        const availableHeight = jsonOutput.offsetHeight;
-        const calculatedHeight = Math.max(availableHeight - headerHeight, 200);
+        const panelHeight = rightPanel.offsetHeight;
+        const calculatedHeight = Math.max(panelHeight - headerHeight, 200);
         this.jsonSettings.height = calculatedHeight;
       }
     },

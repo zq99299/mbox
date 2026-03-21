@@ -445,3 +445,15 @@ body.dark .tree-value.boolean {
   background: var(--bg-hover);
   color: var(--accent);
 }
+
+/* 修复按钮组被下一行背景覆盖的问题 */
+.node-actions-container {
+  position: relative;
+  z-index: 10;
+}
+
+/* 按钮组样式调整 */
+.btn-group {
+  position: relative;
+  z-index: 10;
+}

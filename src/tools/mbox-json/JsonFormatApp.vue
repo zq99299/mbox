@@ -85,12 +85,28 @@
             :theme="jsonSettings.theme"
             :editable="jsonSettings.editable"
             :editable-trigger="jsonSettings.editableTrigger"
+            :selected-value="selectedNode"
+            :selectable-type="'single'"
+            :show-select-controller="false"
+            @node-click="handleNodeClick"
           >
             <template #renderNodeValue="{ node, defaultValue }">
               <span v-if="jsonSettings.clickableLinks && isUrl(node.content)" class="json-url-link" @click="openLink(node.content)" title="点击打开链接">
                 {{ defaultValue }}
               </span>
               <span v-else>{{ defaultValue }}</span>
+            </template>
+            <template #renderNodeActions="{ node }">
+              <div v-if="selectedNode === node.path" class="node-actions-container">
+                <div class="btn-group" style="margin-left: 12px;">
+                  <button v-if="node.key" class="icon-btn" @click.stop="copyNodeKey(node)" title="复制字段名">
+                    📋 复制 key
+                  </button>
+                  <button class="icon-btn" @click.stop="copyNodeValue(node)" title="复制值">
+                    📋 复制 value
+                  </button>
+                </div>
+              </div>
             </template>
           </vue-json-pretty>
         </div>
@@ -331,7 +347,17 @@ export default {
          * @type {boolean}
          */
         clickableLinks: true
-      }
+      },
+      /**
+       * 选中的节点路径
+       * @type {string}
+       */
+      selectedNode: null,
+      /**
+       * 选中的节点数据
+       * @type {Object}
+       */
+      selectedNodeData: null
     };
   },
   watch: {
@@ -1182,6 +1208,92 @@ export default {
         this.showSuccess('粘贴成功!');
       } catch (error) {
         this.showError('粘贴失败，请手动粘贴');
+      }
+    },
+    /**
+     * 处理节点点击
+     * @param {Object} node - 节点数据
+     */
+    handleNodeClick(node) {
+      this.selectedNode = node.path;
+      this.selectedNodeData = node;
+    },
+    /**
+     * 复制节点 key
+     * @param {Object} node - 节点数据
+     */
+    async copyNodeKey(node) {
+      try {
+        await navigator.clipboard.writeText(node.key);
+        this.showSuccess('复制字段名成功!');
+      } catch (error) {
+        this.showError('复制失败，请手动复制');
+      }
+    },
+    /**
+     * 根据路径获取完整的节点内容
+     * @param {string} path - 节点路径
+     * @returns {any} 完整的节点内容
+     */
+    getNodeContentByPath(path) {
+      if (!path || !this.parsedData) return null;
+      
+      // 分割路径，去除 root
+      let pathParts = path.split('.').filter(part => part !== 'root');
+      let content = this.parsedData;
+      
+      // 遍历路径获取内容
+      for (const part of pathParts) {
+        if (content === null || typeof content !== 'object') {
+          return null;
+        }
+        
+        // 处理数组索引，如 employees[0]
+        if (part.includes('[')) {
+          const match = part.match(/^(\w+)\[(\d+)\]$/);
+          if (match) {
+            const arrayName = match[1];
+            const index = parseInt(match[2]);
+            content = content[arrayName][index];
+          } else {
+            return null;
+          }
+        } else {
+          content = content[part];
+        }
+      }
+      
+      return content;
+    },
+    /**
+     * 复制节点 value
+     * @param {Object} node - 节点数据
+     */
+    async copyNodeValue(node) {
+      try {
+        console.log('node:', node);
+        let valueToCopy;
+        
+        // 对于数组开始或对象开始类型的节点，根据路径获取完整内容
+        if (node.type === 'arrayStart' || node.type === 'objectStart') {
+          const fullContent = this.getNodeContentByPath(node.path);
+          if (fullContent !== null) {
+            valueToCopy = JSON.stringify(fullContent, null, 2);
+          } else {
+            valueToCopy = String(node.content);
+          }
+        } else if (typeof node.content === 'object' && node.content !== null) {
+          // 对于对象和数组，复制整个对象/数组
+          valueToCopy = JSON.stringify(node.content, null, 2);
+        } else {
+          // 对于单个值，直接复制值
+          valueToCopy = String(node.content);
+        }
+        
+        await navigator.clipboard.writeText(valueToCopy);
+        this.showSuccess('复制值成功!');
+      } catch (error) {
+        this.showError('复制失败，请手动复制');
       }
     }
   }

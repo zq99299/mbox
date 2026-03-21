@@ -105,6 +105,9 @@
                   <button class="icon-btn" @click.stop="copyNodeValue(node)" title="复制值">
                     📋 复制 value
                   </button>
+                  <button v-if="node.key" class="icon-btn" @click.stop="deleteNode(node)" title="删除节点">
+                    🗑️ 删除节点
+                  </button>
                 </div>
               </div>
             </template>
@@ -1294,6 +1297,60 @@ export default {
         this.showSuccess('复制值成功!');
       } catch (error) {
         this.showError('复制失败，请手动复制');
+      }
+    },
+    /**
+     * 删除节点
+     * @param {Object} node - 节点数据
+     */
+    deleteNode(node) {
+      try {
+        if (!node.key || !node.path) {
+          this.showError('无法删除根节点');
+          return;
+        }
+        
+        // 解析路径，找到父节点
+        const pathParts = node.path.split('.').filter(part => part !== 'root');
+        const keyToDelete = pathParts.pop();
+        
+        // 获取父节点
+        let parentPath = 'root';
+        if (pathParts.length > 0) {
+          parentPath = 'root.' + pathParts.join('.');
+        }
+        const parentNode = this.getNodeContentByPath(parentPath);
+        
+        if (!parentNode) {
+          this.showError('无法找到父节点');
+          return;
+        }
+        
+        // 处理数组索引
+        let key;
+        let index;
+        const arrayMatch = keyToDelete.match(/^(\w+)\[(\d+)\]$/);
+        
+        if (arrayMatch) {
+          // 数组元素
+          key = arrayMatch[1];
+          index = parseInt(arrayMatch[2]);
+          if (Array.isArray(parentNode[key])) {
+            parentNode[key].splice(index, 1);
+          } else {
+            this.showError('删除失败：不是数组');
+            return;
+          }
+        } else {
+          // 对象属性
+          delete parentNode[keyToDelete];
+        }
+        
+        // 更新 jsonInput 和 parsedData
+        this.jsonInput = JSON.stringify(this.parsedData, null, 2);
+        this.showSuccess('删除节点成功!');
+      } catch (error) {
+        this.showError('删除失败：' + error.message);
       }
     }
   }

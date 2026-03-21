@@ -451,9 +451,25 @@ body.dark .tree-value.boolean {
   position: relative;
   z-index: 10;
 }
+/* 去掉 actions 内容下的背景颜色 */
+.vjs-tree-node .vjs-tree-node-actions {
+  background-color: transparent;
+}
 
 /* 按钮组样式调整 */
 .btn-group {
   position: relative;
   z-index: 10;
 }
+
+/* 深色模式下的选中行样式 */
+body.dark .is-highlight {
+  background-color: rgba(59, 130, 246, 0.15) !important;
+}
+
+/* 深色模式下的鼠标悬浮高亮样式 */
+body.dark .vjs-tree-node:hover {
+  background-color: var(--bg-hover) !important;
+}
+
+

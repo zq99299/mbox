@@ -124,6 +124,15 @@
   gap: 8px;
 }
 
+/* 面板头部右侧 */
+.panel-header-right {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-end;
+}
+
 /* 面板操作按钮 */
 .panel-actions {
   display: flex;

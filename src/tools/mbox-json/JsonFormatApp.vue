@@ -56,13 +56,8 @@
           <div class="panel-header-left">
             <span>📝</span> 输入 JSON
           </div>
-          <div class="panel-actions">
-            <button class="icon-btn" @click="formatInput" title="格式化">✨ 格式化</button>
-            <button class="icon-btn" @click="compressInput" title="压缩">📦 压缩</button>
-            <button class="icon-btn" @click="copyInput" title="复制输入">📋 复制</button>
-            <button class="icon-btn" @click="pasteFromClipboard" title="粘贴">📋 粘贴</button>
-            <button class="icon-btn" @click="clearJson" title="清空输入">🗑️ 清空</button>
-            <button class="icon-btn" @click="loadFile" title="从文件加载">📁 加载文件</button>
+          <div class="panel-header-right" ref="inputPanelHeaderRightRef">
+            <responsive-button-group :buttons="inputPanelButtons" :min-visible-buttons="2" :parent-container-ref="$refs.inputPanelHeaderRightRef" />
           </div>
           <input type="file" ref="fileInput" accept=".json" @change="handleFileUpload" style="display: none;" />
         </div>
@@ -167,6 +162,7 @@ import VueJsonPretty from 'vue-json-pretty';
 import 'vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
 import ToastContainer from '../../components/ToastContainer.vue';
+import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup.vue';
 
 /**
  * JSON 格式化应用组件
@@ -178,7 +174,8 @@ export default {
   components: {
     VueJsonPretty,
     SettingsPanel,
-    ToastContainer
+    ToastContainer,
+    ResponsiveButtonGroup
   },
   data() {
     return {
@@ -358,7 +355,53 @@ export default {
        * 选中的节点数据
        * @type {Object}
        */
-      selectedNodeData: null
+      selectedNodeData: null,
+      inputPanelHeaderRef: null,
+      inputPanelHeaderRightRef: null,
+      inputPanelButtons: [
+        {
+          id: 'format',
+          icon: '✨',
+          label: '格式化',
+          title: '格式化',
+          action: this.formatInput
+        },
+        {
+          id: 'compress',
+          icon: '📦',
+          label: '压缩',
+          title: '压缩',
+          action: this.compressInput
+        },
+        {
+          id: 'copy',
+          icon: '📋',
+          label: '复制',
+          title: '复制输入',
+          action: this.copyInput
+        },
+        {
+          id: 'paste',
+          icon: '📋',
+          label: '粘贴',
+          title: '粘贴',
+          action: this.pasteFromClipboard
+        },
+        {
+          id: 'clear',
+          icon: '🗑️',
+          label: '清空',
+          title: '清空输入',
+          action: this.clearJson
+        },
+        {
+          id: 'load',
+          icon: '📁',
+          label: '加载文件',
+          title: '从文件加载',
+          action: this.loadFile
+        }
+      ]
     };
   },
   watch: {

@@ -57,12 +57,12 @@
             <span>📝</span> 输入 JSON
           </div>
           <div class="panel-actions">
-            <button class="icon-btn" @click="loadFile" title="从文件加载">📁 加载文件</button>
             <button class="icon-btn" @click="formatInput" title="格式化">✨ 格式化</button>
             <button class="icon-btn" @click="compressInput" title="压缩">📦 压缩</button>
             <button class="icon-btn" @click="copyInput" title="复制输入">📋 复制</button>
             <button class="icon-btn" @click="pasteFromClipboard" title="粘贴">📋 粘贴</button>
             <button class="icon-btn" @click="clearJson" title="清空输入">🗑️ 清空</button>
+            <button class="icon-btn" @click="loadFile" title="从文件加载">📁 加载文件</button>
           </div>
           <input type="file" ref="fileInput" accept=".json" @change="handleFileUpload" style="display: none;" />
         </div>

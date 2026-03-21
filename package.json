@@ -24,6 +24,7 @@
     "dev": "extension dev --browser chrome",
     "start": "extension start --browser chrome",
     "build": "extension build --browser chrome",
+    "build:zip": "extension build --browser chrome --zip",
     "preview": "extension preview --browser chrome",
     "build:chrome": "extension build --browser chrome",
     "build:firefox": "extension build --browser firefox",

@@ -43,6 +43,7 @@
             <button class="icon-btn" @click="loadFile" title="从文件加载">📁 加载文件</button>
             <button class="icon-btn" @click="formatInput" title="格式化">✨ 格式化</button>
             <button class="icon-btn" @click="compressInput" title="压缩">📦 压缩</button>
+            <button class="icon-btn" @click="copyInput" title="复制输入">📋 复制</button>
             <button class="icon-btn" @click="pasteFromClipboard" title="粘贴">📋 粘贴</button>
             <button class="icon-btn" @click="clearJson" title="清空输入">🗑️ 清空</button>
           </div>
@@ -980,6 +981,22 @@ export default {
         this.showSuccess('粘贴成功!');
       } catch (error) {
         this.showError('粘贴失败，请手动粘贴');
+      }
+    },
+    /**
+     * 复制输入框内容
+     */
+    async copyInput() {
+      try {
+        const input = this.jsonInput.trim();
+        if (!input) {
+          this.showError('没有可复制的内容');
+          return;
+        }
+        await navigator.clipboard.writeText(input);
+        this.showSuccess('复制成功!');
+      } catch (error) {
+        this.showError('复制失败，请手动复制');
       }
     },
     /**

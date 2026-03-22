@@ -133,11 +133,15 @@ mbox/
 │   │   └── scripts.ts       # 弹出页面脚本
 │   ├── tools/                # 工具页面
 │   │   └── mbox-json/      # JSON 格式化工具
-│   │       ├── JsonFormatApp.vue    # 主应用组件
-│   │       ├── JsonTree.vue         # JSON 树组件
-│   │       ├── JsonTreeNode.vue      # JSON 树节点组件
-│   │       ├── scripts.ts          # 工具入口脚本
-│   │       └── styles.css          # 工具样式
+│       ├── JsonFormatApp.vue    # 主应用组件
+│       ├── JsonTree.vue         # JSON 树组件
+│       ├── JsonTreeNode.vue      # JSON 树节点组件
+│       ├── scripts.ts          # 工具入口脚本
+│       └── styles.css          # 工具样式
+│   └── mbox-code-diff/    # 代码对比工具
+│       ├── CodeDiffApp.vue     # 主应用组件
+│       ├── scripts.ts          # 工具入口脚本
+│       └── styles.css          # 工具样式
 │   ├── background.js          # 后台脚本
 │   └── manifest.json          # 扩展清单文件
 ├── 原始代码/                # 原始代码备份
@@ -245,3 +249,10 @@ mbox/
 
 ### JSON 格式化工具
 JSON 格式化使用开源 https://github.com/leezng/vue-json-pretty/blob/dev/README.zh_CN.md 实现
+
+### 代码对比工具
+代码对比工具使用开源 https://github.com/ddzz/v-code-diff 实现，支持：
+- 多语言代码对比（JSON、JavaScript、TypeScript、Python、Java、YAML、XML、纯文本）
+- 并排对比和逐行对比两种模式
+- 语法高亮显示
+- 差异统计和可视化

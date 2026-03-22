@@ -64,9 +64,9 @@ export default {
           id: 'mbox-json-compare',
           name: 'JSON 对比',
           icon: '⇄',
-          path: 'pages/tools/mbox-json-compare.html',
+          path: 'pages/tools/mbox-code.html',
           description: '并排对比差异，高亮变化',
-          comingSoon: true
+          comingSoon: false
         }
       ]
     };

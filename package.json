@@ -1,22 +1,20 @@
 {
   "private": true,
-  "name": "vuedemo",
-  "description": "New tab page example rendered with Vue. Loads a small Vue app you can extend.",
+  "name": "mbox",
+  "description": "我的工具箱",
   "version": "0.0.1",
   "license": "MIT",
   "type": "module",
   "author": {
-    "name": "Your Name",
-    "email": "your@email.com",
-    "url": "https://yourwebsite.com"
+    "name": "mrcode",
+    "email": "99299684@qq.com",
+    "url": "https://mrcode.cn"
   },
   "dependencies": {
     "@monaco-editor/loader": "^1.7.0",
     "@vue/compiler-sfc": "^3.5.30",
     "css-loader": "^7.1.4",
     "file-loader": "^6.2.0",
-    "monaco-editor": "^0.55.1",
-    "monaco-editor-webpack-plugin": "^7.1.1",
     "style-loader": "^4.0.0",
     "v-code-diff": "^1.13.1",
     "vue": "^3.5.30",

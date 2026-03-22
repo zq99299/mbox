@@ -54,29 +54,6 @@
     gap: 8px;
 }
 
-.tab-btn {
-    padding: 6px 12px;
-    background: transparent;
-    border: none;
-    color: var(--text-secondary);
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s;
-    border-bottom: 2px solid transparent;
-}
-
-.tab-btn:hover {
-    color: var(--text-primary);
-    background: var(--bg-hover);
-}
-
-.tab-btn.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-    background: var(--accent-light);
-}
-
 .content-area {
     flex: 1;
     display: flex;
@@ -105,27 +82,6 @@
     display: flex;
     align-items: center;
     gap: 6px;
-}
-
-.status-item-main {
-    font-weight: 500;
-}
-
-.status-badge {
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 500;
-}
-
-.status-valid {
-    background: var(--success-light);
-    color: var(--success);
-}
-
-.status-invalid {
-    background: var(--warning-light);
-    color: var(--warning);
 }
 
 .status-text {
@@ -189,37 +145,14 @@ textarea {
     border: none;
     padding: 12px;
     background: var(--bg-code);
-    color: var(--text-primary);
     font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
     font-size: 13px;
     line-height: 1.5;
     resize: none;
-    outline: none;
 }
 
 textarea::placeholder {
     color: var(--text-placeholder);
-}
-
-.resizer {
-    width: 4px;
-    background: var(--border-light);
-    cursor: col-resize;
-    flex-shrink: 0;
-    transition: background 0.2s;
-}
-
-.resizer:hover {
-    background: var(--accent);
-}
-
-.diff-section {
-    display: flex;
-    flex-direction: column;
-    height: 40%;
-    min-height: 200px;
-    border-top: 1px solid var(--border-light);
-    flex-shrink: 0;
 }
 
 .diff-section-full {
@@ -228,30 +161,6 @@ textarea::placeholder {
     flex: 1;
     min-height: 0;
     overflow: hidden;
-}
-
-.diff-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 12px;
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border-light);
-    flex-shrink: 0;
-}
-
-.diff-header-left {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-primary);
-}
-
-.diff-header-right {
-    display: flex;
-    gap: 8px;
 }
 
 .diff-output {
@@ -275,20 +184,6 @@ textarea::placeholder {
     display: flex;
     align-items: center;
     gap: 8px;
-}
-
-.stat-actions {
-    margin-left: auto;
-}
-
-.stat-actions .btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.stat-actions .btn:disabled:hover {
-    background: transparent;
-    color: var(--text-secondary);
 }
 
 .stat-icon {

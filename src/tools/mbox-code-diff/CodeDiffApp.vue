@@ -87,7 +87,6 @@
           </div>
           <textarea id="old-code-input" v-model="oldCode" placeholder="输入旧代码..."></textarea>
         </div>
-        <div class="resizer" id="resizer" @mousedown="startResize"></div>
         <div class="panel" id="rightPanel">
           <div class="panel-header">
             <div class="panel-header-left">
@@ -169,12 +168,8 @@ export default {
       diffStyle: 'word',
       showSampleMenu: false,
       showLanguageMenu: false,
-      diffStat: null,
-      hasDiff: false,
       lastUpdateTime: '',
       diffMaxHeight: '600px',
-      currentDiffIndex: 0,
-      totalDiffs: 0,
       leftPanelHeaderRightRef: null,
       rightPanelHeaderRightRef: null,
       leftPanelButtons: [
@@ -418,11 +413,6 @@ export default {
     },
     handleDiff(result) {
       const stat = result.stat;
-      this.diffStat = stat;
-      const hasChanges = stat.additionsNum > 0 || stat.deletionsNum > 0;
-      this.hasDiff = hasChanges;
-      this.currentDiffIndex = 0;
-      this.totalDiffs = stat.additionsNum + stat.deletionsNum;
     },
     loadSampleData(type) {
       const sampleData = this.generateSampleData(type);
@@ -605,37 +595,6 @@ console.log(greet(user, 'Hi'));`
       const minutes = String(now.getMinutes()).padStart(2, '0');
       const seconds = String(now.getSeconds()).padStart(2, '0');
       this.lastUpdateTime = `${hours}:${minutes}:${seconds}`;
-    },
-    previousDiff() {
-      const diffBlocks = document.querySelectorAll('.d2h-file-diff-d2h-wrapper');
-      if (diffBlocks.length === 0) return;
-      
-      const currentBlock = diffBlocks[this.currentDiffIndex];
-      const changeLines = currentBlock.querySelectorAll('.d2h-file-diff-d2h-change-line');
-      
-      if (changeLines.length === 0) return;
-      
-      const currentLine = changeLines[this.currentDiffIndex % changeLines.length];
-      if (currentLine) {
-        currentLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        this.currentDiffIndex = Math.max(0, this.currentDiffIndex - 1);
-      }
-    },
-    nextDiff() {
-      const diffBlocks = document.querySelectorAll('.d2h-file-diff-d2h-wrapper');
-      if (diffBlocks.length === 0) return;
-      
-      const currentBlock = diffBlocks[Math.floor(this.currentDiffIndex / 100)];
-      const changeLines = currentBlock.querySelectorAll('.d2h-file-diff-d2h-change-line');
-      
-      if (changeLines.length === 0) return;
-      
-      const nextIndex = (this.currentDiffIndex + 1) % changeLines.length;
-      const nextLine = changeLines[nextIndex];
-      if (nextLine) {
-        nextLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        this.currentDiffIndex = nextIndex;
-      }
     },
     updateDiffMaxHeight() {
       this.$nextTick(() => {

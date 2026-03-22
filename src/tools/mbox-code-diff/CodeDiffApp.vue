@@ -9,20 +9,7 @@
         </div>
       </div>
       <div class="actions">
-  
-        <div class="btn-group">
-          <div class="sample-btn-wrapper">
-            <button class="btn" @click="toggleSampleMenu">
-              📄 示例数据
-            </button>
-            <div class="sample-menu" v-show="showSampleMenu" ref="sampleMenu">
-              <div class="sample-menu-header">选择示例数据</div>
-              <div class="sample-menu-item" @click="loadSampleData('simple-json')">简单 JSON 对比</div>
-              <div class="sample-menu-item" @click="loadSampleData('complex-json')">复杂 JSON 对比</div>
-              <div class="sample-menu-item" @click="loadSampleData('javascript')">JavaScript 代码对比</div>
-            </div>
-          </div>
-        </div>
+    
         <div class="btn-group">
           <button class="btn" @click="activeTab = activeTab === 'input' ? 'diff' : 'input'" title="切换视图">
             {{ activeTab === 'input' ? '🔍 对比' : '📝 输入' }}
@@ -46,6 +33,19 @@
           <button class="btn" @click="toggleOutputFormat" title="切换显示模式">
             {{ outputFormat === 'side-by-side' ? '📊 并排' : '📝 逐行' }}
           </button>
+        </div>
+         <div class="btn-group">
+          <div class="sample-btn-wrapper">
+            <button class="btn" @click="toggleSampleMenu">
+              📄 示例数据
+            </button>
+            <div class="sample-menu" v-show="showSampleMenu" ref="sampleMenu">
+              <div class="sample-menu-header">选择示例数据</div>
+              <div class="sample-menu-item" @click="loadSampleData('simple-json')">简单 JSON 对比</div>
+              <div class="sample-menu-item" @click="loadSampleData('complex-json')">复杂 JSON 对比</div>
+              <div class="sample-menu-item" @click="loadSampleData('javascript')">JavaScript 代码对比</div>
+            </div>
+          </div>
         </div>
         <div class="btn-group">
           <button class="btn" @click="toggleTheme">

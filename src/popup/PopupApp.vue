@@ -61,10 +61,10 @@ export default {
           description: '格式化、压缩、树形视图、深色模式'
         },
         {
-          id: 'mbox-json-compare',
+          id: 'mbox-code-diff',
           name: 'JSON 对比',
           icon: '⇄',
-          path: 'pages/tools/mbox-code.html',
+          path: 'pages/tools/mbox-code-diff.html',
           description: '并排对比差异，高亮变化',
           comingSoon: false
         }

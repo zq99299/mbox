@@ -351,4 +351,8 @@ textarea {
       inset 0 1px 0 var(--color-border-muted),
       inset 0 -1px 0 var(--color-border-muted);
   }
+  // 差异行切换按钮
+  .file-header .file-info .diff-commandbar .command-item-button {
+    padding: 0 5px;
+  }
 }

@@ -21,16 +21,16 @@
           <div class="setting-item">
             <label class="setting-label">
               <span>缩进大小</span>
-              <span class="setting-value">{{ settings.indent }}</span>
+              <span class="setting-value">{{ uiSettings.indent }}</span>
             </label>
-            <input type="range" v-model.number="settings.indent" min="1" max="8" step="1" class="setting-range">
+            <input type="range" v-model.number="uiSettings.indent" min="1" max="8" step="1" class="setting-range">
           </div>
           <div class="setting-item">
             <label class="setting-label">
               <span>显示标识线</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.showLine">
+              <input type="checkbox" v-model="uiSettings.showLine">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -39,7 +39,7 @@
               <span>显示行号</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.showLineNumber">
+              <input type="checkbox" v-model="uiSettings.showLineNumber">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -48,7 +48,7 @@
               <span>显示图标</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.showIcon">
+              <input type="checkbox" v-model="uiSettings.showIcon">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -57,7 +57,7 @@
               <span>显示双引号</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.showDoubleQuotes">
+              <input type="checkbox" v-model="uiSettings.showDoubleQuotes">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -66,7 +66,7 @@
               <span>折叠时显示长度</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.showLength">
+              <input type="checkbox" v-model="uiSettings.showLength">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -75,7 +75,7 @@
               <span>可点击链接</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.clickableLinks">
+              <input type="checkbox" v-model="uiSettings.clickableLinks">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -93,22 +93,22 @@
           <div class="setting-item">
             <label class="setting-label">
               <span>默认展开深度</span>
-              <span class="setting-value">{{ settings.deep === Infinity ? '∞' : settings.deep }}</span>
+              <span class="setting-value">{{ uiSettings.deep === Infinity ? '∞' : uiSettings.deep }}</span>
             </label>
-            <input type="range" v-model.number="settings.deep" min="1" max="10" step="1" class="setting-range">
+            <input type="range" v-model.number="uiSettings.deep" min="1" max="10" step="1" class="setting-range">
             <label class="setting-checkbox">
-              <input type="checkbox" v-model="deepInfinity">
+              <input type="checkbox" v-model="uiSettings.deepInfinity">
               <span>无限</span>
             </label>
           </div>
           <div class="setting-item">
             <label class="setting-label">
               <span>自动折叠阈值</span>
-              <span class="setting-value">{{ settings.collapsedNodeLength === Infinity ? '∞' : settings.collapsedNodeLength }}</span>
+              <span class="setting-value">{{ uiSettings.collapsedNodeLength === Infinity ? '∞' : uiSettings.collapsedNodeLength }}</span>
             </label>
-            <input type="range" v-model.number="settings.collapsedNodeLength" min="10" max="1000" step="10" class="setting-range">
+            <input type="range" v-model.number="uiSettings.collapsedNodeLength" min="10" max="1000" step="10" class="setting-range">
             <label class="setting-checkbox">
-              <input type="checkbox" v-model="collapsedNodeLengthInfinity">
+              <input type="checkbox" v-model="uiSettings.collapsedNodeLengthInfinity">
               <span>无限</span>
             </label>
           </div>
@@ -117,7 +117,7 @@
               <span>点击括号折叠</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.collapsedOnClickBrackets">
+              <input type="checkbox" v-model="uiSettings.collapsedOnClickBrackets">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -137,30 +137,30 @@
               <span>启用虚拟滚动</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.virtual">
+              <input type="checkbox" v-model="uiSettings.virtual">
               <span class="toggle-slider"></span>
             </label>
           </div>
-          <div class="setting-item" v-if="settings.virtual">
+          <div class="setting-item" v-if="uiSettings.virtual">
             <label class="setting-label">
               <span>容器高度</span>
-              <span class="setting-value">{{ settings.height }}px</span>
+              <span class="setting-value">{{ uiSettings.height }}px</span>
             </label>
-            <input type="range" v-model.number="settings.height" min="200" max="2000" step="50" class="setting-range">
+            <input type="range" v-model.number="uiSettings.height" min="200" max="2000" step="50" class="setting-range">
           </div>
-          <div class="setting-item" v-if="settings.virtual">
+          <div class="setting-item" v-if="uiSettings.virtual">
             <label class="setting-label">
               <span>节点高度</span>
-              <span class="setting-value">{{ settings.itemHeight }}px</span>
+              <span class="setting-value">{{ uiSettings.itemHeight }}px</span>
             </label>
-            <input type="range" v-model.number="settings.itemHeight" min="10" max="50" step="1" class="setting-range">
+            <input type="range" v-model.number="uiSettings.itemHeight" min="10" max="50" step="1" class="setting-range">
           </div>
-          <div class="setting-item" v-if="settings.virtual">
+          <div class="setting-item" v-if="uiSettings.virtual">
             <label class="setting-label">
               <span>动态高度</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.dynamicHeight">
+              <input type="checkbox" v-model="uiSettings.dynamicHeight">
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -181,11 +181,11 @@
             </label>
             <div class="setting-radio-group">
               <label class="setting-radio">
-                <input type="radio" v-model="settings.theme" value="light">
+                <input type="radio" v-model="uiSettings.theme" value="light">
                 <span>亮色</span>
               </label>
               <label class="setting-radio">
-                <input type="radio" v-model="settings.theme" value="dark">
+                <input type="radio" v-model="uiSettings.theme" value="dark">
                 <span>暗色</span>
               </label>
             </div>
@@ -195,21 +195,21 @@
               <span>支持可编辑</span>
             </label>
             <label class="setting-toggle">
-              <input type="checkbox" v-model="settings.editable">
+              <input type="checkbox" v-model="uiSettings.editable">
               <span class="toggle-slider"></span>
             </label>
           </div>
-          <div class="setting-item" v-if="settings.editable">
+          <div class="setting-item" v-if="uiSettings.editable">
             <label class="setting-label">
               <span>触发编辑时机</span>
             </label>
             <div class="setting-radio-group">
               <label class="setting-radio">
-                <input type="radio" v-model="settings.editableTrigger" value="click">
+                <input type="radio" v-model="uiSettings.editableTrigger" value="click">
                 <span>单击</span>
               </label>
               <label class="setting-radio">
-                <input type="radio" v-model="settings.editableTrigger" value="dblclick">
+                <input type="radio" v-model="uiSettings.editableTrigger" value="dblclick">
                 <span>双击</span>
               </label>
             </div>
@@ -225,6 +225,8 @@
 </template>
 
 <script>
+import { uiSettingsToModelValue, modelValueToUiSettings, getDefaultUiSettings } from './utils/settingsConverter.js';
+
 /**
  * 设置面板组件
  * 用于配置 JSON 显示和行为选项
@@ -264,85 +266,44 @@ export default {
    */
   data() {
     return {
-      /**
-       * 展开的设置组
-       * @type {Object}
-       */
       expandedGroups: {
         layout: true,
         collapse: true,
         virtual: true,
         other: true
       },
-      /**
-       * 是否无限深度
-       * @type {boolean}
-       */
-      deepInfinity: false,
-      /**
-       * 是否无限折叠节点长度
-       * @type {boolean}
-       */
-      collapsedNodeLengthInfinity: false
+      uiSettings: getDefaultUiSettings(),
+      isUpdatingFromModelValue: false
     };
-  },
-  /**
-   * 计算属性
-   */
-  computed: {
-    /**
-     * 设置对象，用于双向绑定
-     * @type {Object}
-     */
-    settings: {
-      get() {
-        return this.modelValue;
-      },
-      set(value) {
-        this.$emit('update:modelValue', value);
-      }
-    }
   },
   /**
    * 监听器
    */
   watch: {
-    /**
-     * 监听主题变化，触发主题变更事件
-     */
-    'settings.theme'(newVal) {
-      this.$emit('theme-change', newVal);
-    },
-    /**
-     * 监听无限深度变化
-     */
-    deepInfinity(newVal) {
-      this.settings.deep = newVal ? Infinity : 3;
-    },
-    /**
-     * 监听无限折叠节点长度变化
-     */
-    collapsedNodeLengthInfinity(newVal) {
-      this.settings.collapsedNodeLength = newVal ? Infinity : 100;
-    },
-    /**
-     * 监听设置变化，保存到本地存储
-     */
-    settings: {
+    modelValue: {
       handler(newVal) {
+        this.isUpdatingFromModelValue = true;
+        this.uiSettings = modelValueToUiSettings(newVal);
+        this.$nextTick(() => {
+          this.isUpdatingFromModelValue = false;
+        });
+      },
+      deep: true
+    },
+    uiSettings: {
+      handler(newVal) {
+        if (this.isUpdatingFromModelValue) return;
+        const modelValue = uiSettingsToModelValue(newVal);
+        this.$emit('update:modelValue', modelValue);
         this.saveSettings();
       },
       deep: true
+    },
+    'uiSettings.theme'(newVal) {
+      this.$emit('theme-change', newVal);
     }
   },
-  /**
-   * 组件方法
-   */
   methods: {
-    /**
-     * 切换设置组展开/折叠状态
-     * @param {string} groupName - 组名称
-     */
     toggleGroup(groupName) {
       this.expandedGroups[groupName] = !this.expandedGroups[groupName];
     },
@@ -351,36 +312,13 @@ export default {
      */
     saveSettings() {
       try {
-        localStorage.setItem('jsonSettings', JSON.stringify(this.settings));
+        localStorage.setItem('jsonSettings', JSON.stringify(this.uiSettings));
       } catch (error) {
         console.warn('保存设置失败:', error);
       }
     },
-    /**
-     * 重置设置为默认值
-     */
     resetSettings() {
-      this.$emit('update:modelValue', {
-        indent: 2,
-        showLine: true,
-        showLineNumber: true,
-        showIcon: true,
-        showDoubleQuotes: true,
-        showLength: true,
-        deep: 3,
-        collapsedNodeLength: Infinity,
-        collapsedOnClickBrackets: true,
-        virtual: true,
-        height: 600,
-        itemHeight: 20,
-        dynamicHeight: true,
-        theme: 'light',
-        editable: false,
-        editableTrigger: 'click',
-        clickableLinks: true
-      });
-      this.deepInfinity = false;
-      this.collapsedNodeLengthInfinity = true;
+      this.uiSettings = getDefaultUiSettings();
     }
   }
 };

@@ -176,6 +176,7 @@ import 'vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
 import ToastContainer from '../../components/ToastContainer.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup.vue';
+import { uiSettingsToModelValue, getDefaultModelValue } from './utils/settingsConverter.js';
 
 /**
  * JSON 格式化应用组件
@@ -279,106 +280,10 @@ export default {
        */
       arrayCount: 0,
       /**
-       * 是否无限深度
-       * @type {boolean}
-       */
-      deepInfinity: false,
-      /**
-       * 是否无限折叠节点长度
-       * @type {boolean}
-       */
-      collapsedNodeLengthInfinity: false,
-      /**
        * JSON 设置选项
        * @type {Object}
        */
-      jsonSettings: {
-        /**
-         * 缩进大小
-         * @type {number}
-         */
-        indent: 2,
-        /**
-         * 是否显示标识线
-         * @type {boolean}
-         */
-        showLine: true,
-        /**
-         * 是否显示行号
-         * @type {boolean}
-         */
-        showLineNumber: true,
-        /**
-         * 是否显示图标
-         * @type {boolean}
-         */
-        showIcon: true,
-        /**
-         * 是否显示双引号
-         * @type {boolean}
-         */
-        showDoubleQuotes: true,
-        /**
-         * 是否显示长度
-         * @type {boolean}
-         */
-        showLength: true,
-        /**
-         * 展开深度
-         * @type {number|Infinity}
-         */
-        deep: Infinity,
-        /**
-         * 折叠节点长度
-         * @type {number|Infinity}
-         */
-        collapsedNodeLength: Infinity,
-        /**
-         * 是否点击括号折叠
-         * @type {boolean}
-         */
-        collapsedOnClickBrackets: true,
-        /**
-         * 是否启用虚拟滚动
-         * @type {boolean}
-         */
-        virtual: true,
-        /**
-         * 容器高度
-         * @type {number}
-         */
-        height: 600,
-        /**
-         * 节点高度
-         * @type {number}
-         */
-        itemHeight: 20,
-        /**
-         * 是否动态高度
-         * @type {boolean}
-         */
-        dynamicHeight: true,
-        /**
-         * 主题
-         * @type {string}
-         */
-        theme: 'light',
-        /**
-         * 是否支持可编辑
-         * @type {boolean}
-         */
-        editable: false,
-        /**
-         * 触发编辑时机
-         * @type {string}
-         */
-        editableTrigger: 'click',
-        /**
-         * 是否可点击链接
-         * @type {boolean}
-         */
-        clickableLinks: true
-      },
+      jsonSettings: getDefaultModelValue(),
       /**
        * 选中的节点路径
        * @type {string}
@@ -455,27 +360,6 @@ export default {
     'jsonSettings.theme'(newVal) {
       this.theme = newVal;
       this.updateThemeUI();
-    },
-    /**
-     * 监听无限深度变化
-     */
-    deepInfinity(newVal) {
-      this.jsonSettings.deep = newVal ? Infinity : 3;
-    },
-    /**
-     * 监听无限折叠节点长度变化
-     */
-    collapsedNodeLengthInfinity(newVal) {
-      this.jsonSettings.collapsedNodeLength = newVal ? Infinity : 100;
-    },
-    /**
-     * 监听设置变化，保存到本地存储
-     */
-    jsonSettings: {
-      handler(newVal) {
-        this.saveSettings();
-      },
-      deep: true
     }
   },
   /**
@@ -521,31 +405,19 @@ export default {
     },
     /**
      * 加载设置
+     * 从 localStorage 加载保存的设置，并转换为 modelValue 格式
      */
     loadSettings() {
       try {
         const savedSettings = localStorage.getItem('jsonSettings');
         if (savedSettings) {
-          const parsed = JSON.parse(savedSettings);
-          this.jsonSettings = { ...this.jsonSettings, ...parsed };
+          const uiSettings = JSON.parse(savedSettings);
+          this.jsonSettings = uiSettingsToModelValue(uiSettings);
           this.theme = this.jsonSettings.theme;
           this.updateThemeUI();
-          
-          this.deepInfinity = this.jsonSettings.deep === Infinity;
-          this.collapsedNodeLengthInfinity = this.jsonSettings.collapsedNodeLength === Infinity;
         }
       } catch (error) {
         console.warn('加载设置失败:', error);
-      }
-    },
-    /**
-     * 保存设置到本地存储
-     */
-    saveSettings() {
-      try {
-        localStorage.setItem('jsonSettings', JSON.stringify(this.jsonSettings));
-      } catch (error) {
-        console.warn('保存设置失败:', error);
       }
     },
     /**

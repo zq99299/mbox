@@ -22,7 +22,8 @@ const DEFAULT_UI_SETTINGS = {
   dynamicHeight: true, // 是否动态计算节点高度
   theme: 'light', // 主题：light 或 dark
   editable: false, // 是否支持编辑节点
-  editableTrigger: 'click' // 编辑触发方式：click 或 dblclick
+  editableTrigger: 'click', // 编辑触发方式：click 或 dblclick
+  autoUnescape: true // 是否自动去掉转义字符
 };
 
 /**
@@ -47,7 +48,8 @@ const DEFAULT_MODEL_VALUE = {
   dynamicHeight: true, // 是否动态计算节点高度
   theme: 'light', // 主题：light 或 dark
   editable: false, // 是否支持编辑节点
-  editableTrigger: 'click' // 编辑触发方式：click 或 dblclick
+  editableTrigger: 'click', // 编辑触发方式：click 或 dblclick
+  autoUnescape: true // 是否自动去掉转义字符
 };
 
 /**
@@ -73,7 +75,8 @@ export function uiSettingsToModelValue(uiSettings) {
     dynamicHeight: uiSettings.dynamicHeight ?? DEFAULT_UI_SETTINGS.dynamicHeight,
     theme: uiSettings.theme ?? DEFAULT_UI_SETTINGS.theme,
     editable: uiSettings.editable ?? DEFAULT_UI_SETTINGS.editable,
-    editableTrigger: uiSettings.editableTrigger ?? DEFAULT_UI_SETTINGS.editableTrigger
+    editableTrigger: uiSettings.editableTrigger ?? DEFAULT_UI_SETTINGS.editableTrigger,
+    autoUnescape: uiSettings.autoUnescape ?? DEFAULT_UI_SETTINGS.autoUnescape
   };
 }
 
@@ -102,7 +105,8 @@ export function modelValueToUiSettings(modelValue) {
     dynamicHeight: modelValue.dynamicHeight ?? DEFAULT_MODEL_VALUE.dynamicHeight,
     theme: modelValue.theme ?? DEFAULT_MODEL_VALUE.theme,
     editable: modelValue.editable ?? DEFAULT_MODEL_VALUE.editable,
-    editableTrigger: modelValue.editableTrigger ?? DEFAULT_MODEL_VALUE.editableTrigger
+    editableTrigger: modelValue.editableTrigger ?? DEFAULT_MODEL_VALUE.editableTrigger,
+    autoUnescape: modelValue.autoUnescape ?? DEFAULT_MODEL_VALUE.autoUnescape
   };
 }
 

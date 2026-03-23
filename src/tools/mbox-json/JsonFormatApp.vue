@@ -294,6 +294,11 @@ export default {
        * @type {Object}
        */
       selectedNodeData: null,
+      /**
+       * 是否跳过自动去转义（用于手动操作）
+       * @type {boolean}
+       */
+      skipAutoUnescape: false,
       inputPanelHeaderRef: null,
       inputPanelHeaderRightRef: null,
       inputPanelButtons: [
@@ -310,6 +315,20 @@ export default {
           label: '压缩',
           title: '压缩',
           action: this.compressInput
+        },
+        {
+          id: 'unescape',
+          icon: '🔓',
+          label: '去转义',
+          title: '去掉转义字符',
+          action: this.unescapeJson
+        },
+        {
+          id: 'escape',
+          icon: '🔒',
+          label: '转义',
+          title: '添加转义字符',
+          action: this.escapeJson
         },
         {
           id: 'copy',
@@ -739,19 +758,94 @@ export default {
         this.showError('JSON格式错误：' + e.message);
       }
     },
+    unescapeJson() {
+      try {
+        const input = this.jsonInput.trim();
+        if (!input) {
+          this.showError('请输入JSON数据');
+          return;
+        }
+        
+        let parsed;
+        try {
+          parsed = JSON.parse(input);
+        } catch (e) {
+          const unescaped = input
+            .replace(/\\"/g, '"')
+            .replace(/\\\\/g, '\\')
+            .replace(/\\\//g, '/')
+            .replace(/\\b/g, '\b')
+            .replace(/\\f/g, '\f')
+            .replace(/\\n/g, '\n')
+            .replace(/\\r/g, '\r')
+            .replace(/\\t/g, '\t');
+          parsed = JSON.parse(unescaped);
+        }
+        
+        this.jsonInput = JSON.stringify(parsed, null, 2);
+        this.updateLastUpdateTime();
+        this.showSuccess('去转义成功!');
+      } catch (e) {
+        this.showError('去转义失败：' + e.message);
+      }
+    },
+    escapeJson() {
+      try {
+        const input = this.jsonInput.trim();
+        if (!input) {
+          this.showError('请输入JSON数据');
+          return;
+        }
+        
+        const parsed = JSON.parse(input);
+        const jsonString = JSON.stringify(parsed);
+        const escaped = jsonString.replace(/"/g, '\\"');
+        this.skipAutoUnescape = true;
+        this.jsonInput = escaped;
+        this.updateLastUpdateTime();
+        this.showSuccess('转义成功!');
+      } catch (e) {
+        this.showError('转义失败：' + e.message);
+      }
+    },
     /**
      * 自动格式化
      * @param {string} input - 输入内容
      */
     autoFormat(input) {
       try {
-        const trimmed = input.trim();
+        let trimmed = input.trim();
         if (!trimmed) return;
         
-        const parsed = JSON.parse(trimmed);
-        const formatted = JSON.stringify(parsed, null, 2);
-        
-        this.displayJsonResult(formatted);
+        if (this.jsonSettings.autoUnescape && !this.skipAutoUnescape) {
+          let parsed;
+          let needsUnescape = false;
+          try {
+            parsed = JSON.parse(trimmed);
+          } catch (e) {
+            needsUnescape = true;
+            const unescaped = trimmed
+              .replace(/\\"/g, '"')
+              .replace(/\\\\/g, '\\')
+              .replace(/\\\//g, '/')
+              .replace(/\\b/g, '\b')
+              .replace(/\\f/g, '\f')
+              .replace(/\\n/g, '\n')
+              .replace(/\\r/g, '\r')
+              .replace(/\\t/g, '\t');
+            parsed = JSON.parse(unescaped);
+          }
+          const formatted = JSON.stringify(parsed, null, 2);
+          if (needsUnescape && formatted !== trimmed) {
+            this.jsonInput = formatted;
+          }
+          this.displayJsonResult(formatted);
+        } else {
+          this.skipAutoUnescape = false;
+          const parsed = JSON.parse(trimmed);
+          const formatted = JSON.stringify(parsed, null, 2);
+          this.displayJsonResult(formatted);
+        }
       } catch (e) {
         console.log('自动格式化失败，输入可能不完整:', e.message);
       }

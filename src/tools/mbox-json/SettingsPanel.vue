@@ -192,6 +192,15 @@
           </div>
           <div class="setting-item">
             <label class="setting-label">
+              <span>自动去掉转义</span>
+            </label>
+            <label class="setting-toggle">
+              <input type="checkbox" v-model="uiSettings.autoUnescape">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label class="setting-label">
               <span>支持可编辑</span>
             </label>
             <label class="setting-toggle">

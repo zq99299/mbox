@@ -340,13 +340,30 @@ export default {
 ## 样式说明
 
 组件使用全局 CSS 变量，自动适配主题：
-
 - `--bg-card` - 通知卡片背景色
 - `--border-light` - 边框颜色
 - `--text-primary` - 文字颜色
 - `--accent` - 强调色（用于悬停状态）
 - `--radius-md` - 圆角大小
 - `--shadow-md` - 阴影效果
+
+### SCSS 使用
+
+组件内部样式使用 `<style lang="scss" scoped>`，支持 SCSS 嵌套语法：
+```vue
+<style lang="scss" scoped>
+.responsive-button-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  .visible-buttons {
+    display: flex;
+    gap: 4px;
+  }
+}
+</style>
+```
 
 ### 深色主题
 

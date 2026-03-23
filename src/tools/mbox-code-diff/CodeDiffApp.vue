@@ -616,5 +616,5 @@ console.log(greet(user, 'Hi'));`
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 </style>

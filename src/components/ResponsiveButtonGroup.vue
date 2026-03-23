@@ -254,7 +254,11 @@ export default {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+// ====================================
+// 响应式按钮组组件样式
+// ====================================
+
 .responsive-button-group {
   display: flex;
   align-items: center;
@@ -263,6 +267,7 @@ export default {
   overflow: visible;
 }
 
+// 可见按钮容器
 .visible-buttons {
   display: flex;
   align-items: center;
@@ -275,6 +280,7 @@ export default {
   display: none;
 }
 
+// 更多按钮
 .more-btn {
   z-index: 10;
 }
@@ -285,6 +291,7 @@ export default {
   z-index: 100;
 }
 
+// 更多菜单
 .more-menu {
   position: absolute;
   top: 100%;
@@ -300,6 +307,7 @@ export default {
   overflow-y: auto;
 }
 
+// 更多菜单项
 .more-menu-item {
   padding: 8px 12px;
   cursor: pointer;
@@ -312,31 +320,33 @@ export default {
   user-select: none;
   position: relative;
   z-index: 1001;
+
+  &:hover {
+    background: var(--border-light);
+    color: var(--accent);
+  }
+
+  &:first-child {
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  &:last-child {
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
 }
 
-.more-menu-item:hover {
-  background: var(--border-light);
-  color: var(--accent);
-}
+.dark {
+  .more-menu {
+    background: var(--bg-code);
+    border-color: var(--border-dark);
+  }
 
-.more-menu-item:first-child {
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-}
+  .more-menu-item {
+    color: var(--text-secondary);
 
-.more-menu-item:last-child {
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
-}
-
-.dark .more-menu {
-  background: var(--bg-code);
-  border-color: var(--border-dark);
-}
-
-.dark .more-menu-item {
-  color: var(--text-secondary);
-}
-
-.dark .more-menu-item:hover {
-  background: var(--border-dark);
+    &:hover {
+      background: var(--border-dark);
+    }
+  }
 }
 </style>

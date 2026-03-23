@@ -111,46 +111,47 @@ mbox/
 │   └── screenshot.png          # 项目截图
 ├── docs/                      # 项目文档目录
 │   ├── README.md              # 通用组件汇总文档
+│   ├── css 开发规范.md       # CSS/Sass 开发规范
 │   └── components/           # 组件文档目录
-│       └── ToastContainer.md  # Toast 组件文档
+│       ├── ToastContainer.md  # Toast 组件文档
+│       └── ResponsiveButtonGroup.md  # 响应式按钮组组件文档
 ├── src/                       # 源代码目录
+│   ├── styles/               # Sass 模块化样式目录
+│   │   ├── variables.scss     # 设计令牌（颜色、字体、间距等）
+│   │   ├── mixins.scss        # 混合宏（可复用的样式块）
+│   │   ├── functions.scss     # 自定义 SCSS 函数
+│   │   ├── reset.scss         # 浏览器样式重置
+│   │   ├── global.scss        # 全局通用样式
+│   │   └── index.scss         # 模块统一导出入口
 │   ├── assets/                # 资源文件
-│   │   ├── css/             # 全局样式文件
-│   │   │   ├── animate.min.css
-│   │   │   └── mbox-global.css
 │   │   └── images/          # 图片资源
 │   │       └── icon.png
 │   ├── components/            # 通用组件目录
-│   │   └── ToastContainer.vue   # Toast 通知组件
+│   │   ├── ResponsiveButtonGroup.vue  # 响应式按钮组组件
+│   │   └── ToastContainer.vue        # Toast 通知组件
 │   ├── newtab/               # 新标签页相关
 │   │   ├── NewTabApp.vue   # 新标签页 Vue 组件
 │   │   ├── index.html       # 新标签页 HTML 入口
-│   │   ├── scripts.ts       # 新标签页脚本
-│   │   └── styles.css       # 新标签页样式
+│   │   └── scripts.ts       # 新标签页脚本
 │   ├── popup/                # 扩展弹出页面
 │   │   ├── PopupApp.vue     # 弹出页面 Vue 组件
 │   │   ├── index.html       # 弹出页面 HTML 入口
 │   │   └── scripts.ts       # 弹出页面脚本
 │   ├── tools/                # 工具页面
 │   │   └── mbox-json/      # JSON 格式化工具
-│       ├── JsonFormatApp.vue    # 主应用组件
-│       ├── JsonTree.vue         # JSON 树组件
-│       ├── JsonTreeNode.vue      # JSON 树节点组件
-│       ├── scripts.ts          # 工具入口脚本
-│       └── styles.css          # 工具样式
+│   │       ├── JsonFormatApp.vue    # 主应用组件
+│   │       ├── JsonTree.vue         # JSON 树组件
+│   │       ├── JsonTreeNode.vue      # JSON 树节点组件
+│   │       ├── SettingsPanel.vue    # 设置面板组件
+│   │       ├── JsonFormatApp.scss  # 工具样式
+│   │       ├── SettingsPanel.scss  # 设置面板样式
+│   │       └── scripts.ts          # 工具入口脚本
 │   └── mbox-code-diff/    # 代码对比工具
 │       ├── CodeDiffApp.vue     # 主应用组件
-│       ├── scripts.ts          # 工具入口脚本
-│       └── styles.css          # 工具样式
+│       ├── CodeDiffApp.scss   # 工具样式
+│       └── scripts.ts          # 工具入口脚本
 │   ├── background.js          # 后台脚本
 │   └── manifest.json          # 扩展清单文件
-├── 原始代码/                # 原始代码备份
-│   ├── assets/
-│   ├── background/
-│   ├── options/
-│   ├── tools/
-│   ├── README.md
-│   └── manifest.json
 ├── .gitignore
 ├── README.md                  # 项目说明文档
 ├── extension.config.js         # Extension.js 配置文件
@@ -164,10 +165,11 @@ mbox/
 #### 核心目录
 
 - **`src/`** - 主要源代码目录
+  - **`styles/`** - Sass 模块化样式目录
   - **`popup/`** - 扩展点击图标后显示的弹出页面
   - **`newtab/`** - 新标签页内容
   - **`tools/`** - 各种工具页面（如 JSON 格式化工具）
-  - **`assets/`** - 全局资源文件（CSS、图片等）
+  - **`assets/`** - 全局资源文件（图片等）
   - **`background.js`** - 后台脚本，处理扩展的后台逻辑
   - **`manifest.json`** - 扩展配置文件，定义权限、页面等
 
@@ -186,12 +188,6 @@ mbox/
 - **`tsconfig.json`** - TypeScript 编译配置
 - **`template.spec.ts`** - TypeScript 模板规范
 
-#### 备份目录
-
-- **`原始代码/`** - 原始代码备份
-  - 用于参考和对比
-  - 不参与构建过程
-
 ### 开发规范
 
 1. **Vue 组件开发**
@@ -200,17 +196,23 @@ mbox/
    - 组件文件放在对应功能目录下
 
 2. **样式管理**
-   - 全局样式放在 `src/assets/css/` 目录
-   - 工具特定样式放在工具目录下的 `styles.css`
+   - 全局样式放在 `src/styles/` 目录，采用模块化结构
+   - 工具特定样式放在工具目录下的 `*.scss` 文件
+   - 使用 Sass 模块化结构（variables.scss, mixins.scss, functions.scss, reset.scss, global.scss, index.scss）
    - 使用 CSS 变量定义主题和颜色
-   - **优先使用全局 CSS**，避免重复定义
-   - 组件内部样式使用 `<style scoped>`，不污染全局样式
+   - **优先使用全局 CSS 类**：如 `.btn`、`.btn-primary`、`.icon-btn` 等
+   - 组件内部样式使用 `<style lang="scss" scoped>`，不污染全局样式
+   - 使用 `@use 'index' as *;` 导入全局样式和变量
 
-3. **全局 CSS 开发规范**
-   - 全局 CSS 文件：`src/assets/css/mbox-global.css`
+3. **全局 Sass 开发规范**
+   - 全局样式目录：`src/styles/`
    - 定义了完整的浅色和深色主题变量（`:root` 和 `body.dark`）
    - 包含基础组件样式：按钮、输入框、卡片、滚动条等
-   - **所有工具页面必须引入全局 CSS**：`import '../../assets/css/mbox-global.css'`
+   - **所有工具页面必须引入全局样式**：
+     ```javascript
+     import '../../styles/reset.scss';
+     import '../../styles/global.scss';
+     ```
    - 使用 CSS 变量而非硬编码颜色值
    - 变量命名规范：
      - 背景色：`--bg-*`（如 `--bg-page`、`--bg-card`）
@@ -222,13 +224,14 @@ mbox/
 4. **组件样式使用规范**
    - **优先使用全局 CSS 类**：如 `.btn`、`.btn-primary`、`.icon-btn` 等
    - 组件特有样式才在组件内部定义
-   - 使用 `<style scoped>` 确保样式隔离
+   - 使用 `<style lang="scss" scoped>` 确保样式隔离
    - 使用全局 CSS 变量，自动适配主题切换
+   - 使用 SCSS 嵌套语法（`&` 选择器）优化代码结构
    - 避免重复定义已存在的全局样式
 
 5. **通用组件开发**
    - 通用组件放在 `src/components/` 目录
-   - 组件包含自己的 `<style scoped>` 样式
+   - 组件包含自己的 `<style lang="scss" scoped>` 样式
    - 通过 ref 调用组件方法：`this.$refs.componentRef?.methodName()`
    - 示例：`ToastContainer` 组件（全局 Toast 通知）
 
@@ -245,12 +248,15 @@ mbox/
 ## 工具列表
 
 ### 通用组件
+
 详细的组件文档请查看：[通用组件文档](./docs/README.md)
 
 ### JSON 格式化工具
+
 JSON 格式化使用开源 https://github.com/leezng/vue-json-pretty/blob/dev/README.zh_CN.md 实现
 
 ### 代码对比工具
+
 代码对比工具使用开源 https://github.com/ddzz/v-code-diff 实现，支持：
 - 多语言代码对比（JSON、JavaScript、TypeScript、Python、Java、YAML、XML、纯文本）
 - 并排对比和逐行对比两种模式

@@ -1,7 +1,8 @@
 <template>
   <div class="popup-container">
     <button class="btn icon-btn theme-toggle" @click="toggleTheme">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
         <circle v-if="theme === 'dark'" cx="12" cy="12" r="5"></circle>
         <line v-if="theme === 'dark'" x1="12" y1="1" x2="12" y2="3"></line>
         <line v-if="theme === 'dark'" x1="12" y1="21" x2="12" y2="23"></line>
@@ -23,12 +24,12 @@
     </div>
 
     <div class="tools-grid">
-      <div 
-        v-for="tool in tools" 
-        :key="tool.id"
-        class="tool-card"
-        :class="{ 'coming-soon': tool.comingSoon }"
-        @click="!tool.comingSoon && openTool(tool)"
+      <div
+          v-for="tool in tools"
+          :key="tool.id"
+          class="tool-card"
+          :class="{ 'coming-soon': tool.comingSoon }"
+          @click="!tool.comingSoon && openTool(tool)"
       >
         <div class="tool-icon">{{ tool.icon }}</div>
         <div class="tool-info">
@@ -92,7 +93,7 @@ export default {
       this.theme = newTheme;
       this.updateThemeUI();
       localStorage.setItem('popupTheme', newTheme);
-      chrome.storage.sync.set({ 'theme': newTheme });
+      chrome.storage.sync.set({'theme': newTheme});
     },
     openTool(tool) {
       chrome.tabs.create({
@@ -103,7 +104,11 @@ export default {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+// ====================================
+// Popup 组件样式
+// ====================================
+
 .popup-container {
   width: 300px;
   min-height: 400px;
@@ -120,12 +125,13 @@ export default {
   right: 12px;
   z-index: 10;
   box-shadow: var(--shadow-sm);
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
 }
 
-.theme-toggle:hover {
-  box-shadow: var(--shadow-md);
-}
-
+// 头部区域
 .header {
   text-align: center;
   padding: 32px 20px 24px;
@@ -133,6 +139,7 @@ export default {
   border-bottom: 1px solid var(--border-light);
 }
 
+// Logo 图标
 .logo {
   font-size: 40px;
   margin-bottom: 12px;
@@ -156,6 +163,7 @@ export default {
   font-weight: 500;
 }
 
+// 工具网格布局
 .tools-grid {
   display: flex;
   flex-direction: column;
@@ -176,73 +184,52 @@ export default {
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
-}
 
-.tool-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--accent), #8b5cf6);
-  transform: scaleX(0);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.tool-card:hover {
-  transform: translateY(-3px) scale(1.02);
-  border-color: var(--accent);
-  box-shadow: var(--shadow-lg);
-}
-
-.tool-card:hover::before {
-  transform: scaleX(1);
-}
-
-.tool-card.coming-soon {
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.tool-card.coming-soon:hover {
-  transform: none;
-  border-color: var(--border-light);
-  box-shadow: var(--shadow-sm);
-}
-
-.tool-card.coming-soon:hover::before {
-  transform: scaleX(0);
-}
-
-.tool-card.coming-soon:hover .tool-icon {
-  transform: none;
-}
-
-.coming-soon-badge {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--warning);
-  background: var(--warning-light);
-  padding: 8px 6px;
-  border-radius: 6px;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  letter-spacing: 2px;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #8b5cf6);
+    transform: scaleX(0);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  50% {
+
+  &:hover {
+    transform: translateY(-3px) scale(1.02);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-lg);
+
+    &::before {
+      transform: scaleX(1);
+    }
+  }
+
+  &.coming-soon {
+    cursor: not-allowed;
     opacity: 0.7;
-  }
-}
 
-.tool-card:active {
-  transform: translateY(-1px) scale(0.98);
+    &:hover {
+      transform: none;
+      border-color: var(--border-light);
+      box-shadow: var(--shadow-sm);
+
+      &::before {
+        transform: scaleX(0);
+      }
+
+      // 工具图标
+      .tool-icon {
+        transform: none;
+      }
+    }
+  }
+
+  &:active {
+    transform: translateY(-1px) scale(0.98);
+  }
 }
 
 .tool-icon {
@@ -267,6 +254,7 @@ export default {
   letter-spacing: -0.3px;
 }
 
+// 工具描述
 .tool-desc {
   font-size: 13px;
   color: var(--text-secondary);
@@ -286,6 +274,30 @@ export default {
   transform: translateX(0);
 }
 
+// 敬请期待徽章
+.coming-soon-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warning);
+  background: var(--warning-light);
+  padding: 8px 6px;
+  border-radius: 6px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 2px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+// 底部信息
 .footer {
   padding: 16px 20px;
   text-align: center;

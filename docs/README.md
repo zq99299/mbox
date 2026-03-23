@@ -6,6 +6,7 @@
 
 | 组件名称 | 功能描述 | 文档链接 |
 |---------|---------|---------|
+| ResponsiveButtonGroup | 响应式按钮组组件 | [查看文档](./components/ResponsiveButtonGroup.md) |
 | ToastContainer | 全局 Toast 通知系统 | [查看文档](./components/ToastContainer.md) |
 
 ## 组件使用规范

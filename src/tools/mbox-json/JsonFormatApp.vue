@@ -1373,5 +1373,7 @@ export default {
 };
 </script>
 
-<style src="./JsonFormatApp.css"></style>
+<style lang="scss" scoped>
+
+</style>
 

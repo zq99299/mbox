@@ -128,10 +128,11 @@ export default {
 
 ## 注意事项
 
-1. **引入全局 CSS**
-   使用 ToastContainer 组件前，确保已引入全局 CSS：
+1. **引入全局样式**
+   使用 ToastContainer 组件前，确保已引入全局样式：
    ```javascript
-   import '../../assets/css/mbox-global.css';
+   import '../../styles/reset.scss';
+   import '../../styles/global.scss';
    ```
 
 2. **ref 调用**

@@ -48,7 +48,7 @@ export default {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .toast-container {
   position: fixed;
   top: 20px;
@@ -76,14 +76,14 @@ export default {
   min-width: 280px;
   cursor: pointer;
   transition: all 0.3s ease;
-}
 
-.toast.success {
-  border-left: 4px solid var(--success);
-}
+  &.success {
+    border-left: 4px solid var(--success);
+  }
 
-.toast.error {
-  border-left: 4px solid var(--danger);
+  &.error {
+    border-left: 4px solid var(--danger);
+  }
 }
 
 .toast-icon {
@@ -96,6 +96,7 @@ export default {
   word-break: break-word;
 }
 
+// Toast 进入/离开动画
 .toast-enter-active,
 .toast-leave-active {
   transition: all 0.3s ease;
@@ -106,6 +107,7 @@ export default {
   transform: translateX(100%);
 }
 
+// Toast 离开状态
 .toast-leave-to {
   opacity: 0;
   transform: translateX(100%);

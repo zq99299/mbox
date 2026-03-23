@@ -386,4 +386,4 @@ export default {
 };
 </script>
 
-<style src="./SettingsPanel.css"></style>
+<style lang="scss" scoped></style>

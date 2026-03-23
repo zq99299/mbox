@@ -338,9 +338,17 @@ textarea {
   position: relative;
 }
 
-
-/* 下面是覆盖 vue-code-diff 组件的样式 */
 // 差异视图（覆盖 vue-code-diff 组件）
 .code-diff-view {
   margin-top: 0 !important;
+
+  // 修复当前差异行切换时的页面抖动问题
+  .diff-table .current-diff {
+    border: none !important;
+    box-shadow:
+      inset 1px 0 0 var(--color-border-muted),
+      inset -1px 0 0 var(--color-border-muted),
+      inset 0 1px 0 var(--color-border-muted),
+      inset 0 -1px 0 var(--color-border-muted);
+  }
 }

@@ -610,6 +610,6 @@ A: 可以在按钮配置中添加 `disabled` 属性，然后修改组件逻辑�
 
 ## 相关链接
 
-- [全局 CSS 文档](../README.md#全局-css-开发规范)
-- [组件汇总文档](../README.md)
+- [全局 CSS 文档](组件开发规范.md#全局-css-开发规范)
+- [组件汇总文档](组件开发规范.md)
 - [ToastContainer 组件文档](./ToastContainer.md)

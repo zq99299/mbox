@@ -1,0 +1,43 @@
+@use 'index' as *;
+
+// ====================================
+// 浏览器样式重置
+// ====================================
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: $font-family-base;
+  line-height: 1.5;
+  transition: background $transition-base, color $transition-base;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border-light);
+  margin: 16px 0;
+}
+
+// 全局滚动条样式
+@include scrollbar;

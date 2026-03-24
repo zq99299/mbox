@@ -47,61 +47,63 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'PopupApp',
-  data() {
-    return {
-      theme: 'light',
-      tools: [
-        {
-          id: 'mbox-json',
-          name: 'JSON 格式化',
-          icon: '{ }',
-          path: 'pages/tools/mbox-json.html',
-          description: '格式化、压缩、树形视图、深色模式'
-        },
-        {
-          id: 'mbox-code-diff',
-          name: 'JSON 对比',
-          icon: '⇄',
-          path: 'pages/tools/mbox-code-diff.html',
-          description: '并排对比差异，高亮变化',
-          comingSoon: false
-        }
-      ]
-    };
+<script setup>
+import { ref, onMounted } from 'vue';
+
+// 响应式状态
+const theme = ref('light');
+const tools = ref([
+  {
+    id: 'mbox-json',
+    name: 'JSON 格式化',
+    icon: '{ }',
+    path: 'pages/tools/mbox-json.html',
+    description: '格式化、压缩、树形视图、深色模式'
   },
-  mounted() {
-    this.loadTheme();
-  },
-  methods: {
-    loadTheme() {
-      const savedTheme = localStorage.getItem('popupTheme');
-      this.theme = savedTheme || 'light';
-      this.updateThemeUI();
-    },
-    updateThemeUI() {
-      if (this.theme === 'dark') {
-        document.body.classList.add('dark');
-      } else {
-        document.body.classList.remove('dark');
-      }
-    },
-    toggleTheme() {
-      const newTheme = this.theme === 'light' ? 'dark' : 'light';
-      this.theme = newTheme;
-      this.updateThemeUI();
-      localStorage.setItem('popupTheme', newTheme);
-      chrome.storage.sync.set({'theme': newTheme});
-    },
-    openTool(tool) {
-      chrome.tabs.create({
-        url: chrome.runtime.getURL(tool.path)
-      });
-    }
+  {
+    id: 'mbox-code-diff',
+    name: 'JSON 对比',
+    icon: '⇄',
+    path: 'pages/tools/mbox-code-diff.html',
+    description: '并排对比差异，高亮变化',
+    comingSoon: false
+  }
+]);
+
+// 主题相关方法
+const loadTheme = () => {
+  const savedTheme = localStorage.getItem('popupTheme');
+  theme.value = savedTheme || 'light';
+  updateThemeUI();
+};
+
+const updateThemeUI = () => {
+  if (theme.value === 'dark') {
+    document.body.classList.add('dark');
+  } else {
+    document.body.classList.remove('dark');
   }
 };
+
+const toggleTheme = () => {
+  const newTheme = theme.value === 'light' ? 'dark' : 'light';
+  theme.value = newTheme;
+  updateThemeUI();
+  localStorage.setItem('popupTheme', newTheme);
+  chrome.storage.sync.set({'theme': newTheme});
+};
+
+// 工具操作方法
+const openTool = (tool) => {
+  chrome.tabs.create({
+    url: chrome.runtime.getURL(tool.path)
+  });
+};
+
+// 生命周期钩子
+onMounted(() => {
+  loadTheme();
+});
 </script>
 
 <style lang="scss" scoped>

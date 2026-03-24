@@ -63,27 +63,164 @@ updated: 2026-03-23
   - `src/tools/<tool-name>/` - 工具特定组件
   - `src/popup/` - 弹出页面组件
 
+**组件目录结构（推荐）：**
+```
+src/components/
+├── ComponentName/
+│   ├── index.vue       # 组件本体（唯一入口）
+│   └── types.ts        # 组件 TS 类型
+```
+
+**使用方式（推荐）：**
+- 直接导入 `.vue` 文件：`import ComponentName from '@/components/ComponentName/index.vue'`
+- 从 `types.ts` 导入类型：`import type { TypeName } from '@/components/ComponentName/types'`
+- **不使用** `index.ts`：通过 index.ts 导入会导致 `defineExpose` 的类型推断失效
+
+**组件结构（组合式 API）：**
+```vue
+<template>
+  <div class="component-name">
+    <!-- 模板内容 -->
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+
+/**
+ * 组件名称
+ */
+defineOptions({
+  name: 'ComponentName'
+});
+
+// ====================================
+// 响应式状态
+// ====================================
+
+/**
+ * 响应式数据
+ */
+const data = ref<string>('');
+
+/**
+ * 计算属性
+ */
+const computedData = computed(() => {
+  return data.value.toUpperCase();
+});
+
+// ====================================
+// 监听器
+// ====================================
+
+/**
+ * 监听数据变化
+ */
+watch(data, (newVal) => {
+  console.log('数据变化:', newVal);
+});
+
+// ====================================
+// 生命周期钩子
+// ====================================
+
+/**
+ * 组件挂载时执行
+ */
+onMounted(() => {
+  console.log('组件已挂载');
+});
+
+/**
+ * 组件卸载前执行
+ */
+onBeforeUnmount(() => {
+  console.log('组件即将卸载');
+});
+
+// ====================================
+// 组件方法
+// ====================================
+
+/**
+ * 处理点击事件
+ */
+const handleClick = (): void => {
+  console.log('点击事件');
+};
+
+/**
+ * 暴露方法给父组件
+ */
+defineExpose({
+  handleClick
+});
+</script>
+
+<style lang="scss" scoped>
+.component-name {
+  // 组件样式
+}
+</style>
+```
+
+**Props 定义：**
+```typescript
+interface ComponentProps {
+  /**
+   * 组件标题
+   */
+  title: string;
+  /**
+   * 计数
+   */
+  count?: number;
+  /**
+   * 配置选项
+   */
+  options?: string[];
+}
+
+const props = defineProps<ComponentProps>();
+```
+
+**Emits 定义：**
+```typescript
+interface ComponentEmits {
+  /**
+   * 点击事件
+   */
+  (e: 'click', value: string): void;
+  /**
+   * 更新事件
+   */
+  (e: 'update:modelValue', value: string): void;
+}
+
+const emit = defineEmits<ComponentEmits>();
+```
+
+**组件调用方式：**
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import ComponentName from '@/components/ComponentName/index.vue';
+
+const componentRef = ref<InstanceType<typeof ComponentName> | null>(null);
+
+const handleClick = () => {
+  componentRef.value?.methodName();
+};
+</script>
+```
+
 **组件样式：**
 - 使用 `<style lang="scss" scoped>` 作为组件特定样式
 - 尽可能使用全局 CSS 类
 - 使用全局 CSS 变量进行颜色、间距等设置
 - 避免重复全局样式
 - 仅定义组件独有的样式
-
-**示例：**
-```vue
-<template>
-  <div class="my-component">
-    <button class="btn btn-primary">点击我</button>
-  </div>
-</template>
-
-<style lang="scss" scoped>
-.my-component {
-  padding: var(--radius-md);
-}
-</style>
-```
 
 ### 3. 实用程序函数
 
@@ -160,12 +297,22 @@ export default {
 **位置：** `src/components/`
 
 **使用方法：**
-- 导入组件：`import ComponentName from '../../components/ComponentName.vue'`
-- 通过 ref 调用方法：`this.$refs.componentRef?.methodName()`
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import ComponentName from '@/components/ComponentName/index.vue';
+
+const componentRef = ref<InstanceType<typeof ComponentName> | null>(null);
+
+const handleClick = () => {
+  componentRef.value?.methodName();
+};
+</script>
+```
 
 **可用组件：**
 - `ResponsiveButtonGroup` - 带有溢出菜单的响应式按钮组
-- `ToastContainer` - 全局 Toast 通知
+- `ToastContainer` - 全局 Toast 通知系统
 
 ### 7. 页面结构
 

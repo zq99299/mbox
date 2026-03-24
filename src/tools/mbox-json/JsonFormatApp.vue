@@ -174,8 +174,8 @@
 import VueJsonPretty from 'vue-json-pretty';
 import 'vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
-import ToastContainer from '../../components/ToastContainer.vue';
-import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup.vue';
+import ToastContainer from '../../components/ToastContainer';
+import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup';
 import { uiSettingsToModelValue, getDefaultModelValue } from './utils/settingsConverter.js';
 
 /**

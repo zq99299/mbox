@@ -135,16 +135,16 @@
             <template #stat="{ stat }">
               <div class="custom-stat">
                 <div class="stat-item">
-                  <span class="stat-icon" :class="{ 'has-changes': stat.additionsNum > 0 || stat.deletionsNum > 0 }">
-                        {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '📊' : '✅' }}
+                  <span class="stat-icon" :class="{ 'has-changes': (stat as any).additionsNum > 0 || (stat as any).deletionsNum > 0 }">
+                        {{ (stat as any).additionsNum > 0 || (stat as any).deletionsNum > 0 ? '📊' : '✅' }}
                       </span>
                   <span class="stat-text">
-                        {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '有差异' : '无差异' }}
+                        {{ (stat as any).additionsNum > 0 || (stat as any).deletionsNum > 0 ? '有差异' : '无差异' }}
                       </span>
                 </div>
-                <div class="stat-item" v-if="stat.additionsNum > 0 || stat.deletionsNum > 0">
-                  <span class="stat-add">+{{ stat.additionsNum }}</span>
-                  <span class="stat-del">-{{ stat.deletionsNum }}</span>
+                <div class="stat-item" v-if="(stat as any).additionsNum > 0 || (stat as any).deletionsNum > 0">
+                  <span class="stat-add">+{{ (stat as any).additionsNum }}</span>
+                  <span class="stat-del">-{{ (stat as any).deletionsNum }}</span>
                 </div>
               </div>
             </template>
@@ -166,8 +166,10 @@
 <script lang="ts" setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, useTemplateRef } from 'vue';
 import { CodeDiff } from 'v-code-diff';
+import type { DiffResult } from 'v-code-diff';
 import ToastContainer from '../../components/ToastContainer/index.vue';
-import ResponsiveButtonGroup, { type ButtonConfig } from '../../components/ResponsiveButtonGroup';
+import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
+import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 
 /**
  * 语言类型枚举
@@ -605,11 +607,11 @@ const setupEventListeners = (): void => {
   document.addEventListener('click', (e: Event) => {
     const target = e.target as Node;
     if (showSampleMenu.value && sampleMenu.value && !sampleMenu.value.contains(target) && 
-        !target.closest('.sample-btn-wrapper')) {
+        !(e.target as Element).closest('.sample-btn-wrapper')) {
       showSampleMenu.value = false;
     }
     if (showLanguageMenu.value && languageMenu.value && !languageMenu.value.contains(target) && 
-        !target.closest('.sample-btn-wrapper')) {
+        !(e.target as Element).closest('.sample-btn-wrapper')) {
       showLanguageMenu.value = false;
     }
   });
@@ -692,7 +694,11 @@ const selectLanguage = (language: LanguageType): void => {
  * @description 处理代码对比的结果统计
  * @param {any} result - Diff 结果对象
  */
-const handleDiff = (result: any): void => {
+/**
+ * 处理 diff 结果
+ * @param {DiffResult} result - diff 结果
+ */
+const handleDiff = (result: DiffResult): void => {
   if (result && result.stat) {
     const stat = result.stat;
   }

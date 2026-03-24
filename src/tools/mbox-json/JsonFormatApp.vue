@@ -176,7 +176,8 @@ import VueJsonPretty from 'vue-json-pretty';
 import 'vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
-import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup';
+import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
+import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { uiSettingsToModelValue, getDefaultModelValue } from './utils/settingsConverter';
 import type { ModelValue, SortOrder, JsonNode } from './types';
 

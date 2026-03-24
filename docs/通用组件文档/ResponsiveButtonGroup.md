@@ -18,7 +18,9 @@ ResponsiveButtonGroup 是一个响应式按钮组组件，用于在容器宽度�
 ## 组件位置
 
 ```
-src/components/ResponsiveButtonGroup.vue
+src/components/ResponsiveButtonGroup/
+├── index.vue       # 组件本体
+└── types.ts        # ButtonConfig 等类型
 ```
 
 ## Props

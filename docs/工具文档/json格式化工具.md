@@ -80,8 +80,51 @@ JSON 格式化工具基于开源项目 [vue-json-pretty](https://github.com/leez
 
 ### 主要组件
 
-- **JsonFormatApp.vue** - 主应用组件
-- **SettingsPanel.vue** - 设置面板组件
+- **JsonFormatApp.vue** - 主应用组件（使用组合式 API）
+- **SettingsPanel.vue** - 设置面板组件（使用组合式 API）
+
+### 工具目录结构
+
+```
+src/tools/mbox-json/
+├── JsonFormatApp.vue      # 主应用组件
+├── SettingsPanel.vue      # 设置面板组件
+├── types.ts               # 共享类型定义
+├── utils/
+│   └── settingsConverter.ts  # 设置转换工具
+├── JsonFormatApp.scss     # 主应用样式
+├── SettingsPanel.scss     # 设置面板样式
+└── scripts.ts             # 工具入口脚本
+```
+
+### 组件引入方式
+
+```vue
+<script setup lang="ts">
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import VueJsonPretty from 'vue-json-pretty';
+import 'vue-json-pretty/lib/styles.css';
+import SettingsPanel from './SettingsPanel.vue';
+import ToastContainer from '../../components/ToastContainer/index.vue';
+import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
+import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
+import { uiSettingsToModelValue, getDefaultModelValue } from './utils/settingsConverter';
+import type { ModelValue, SortOrder, JsonNode } from './types';
+
+defineOptions({
+  name: 'JsonFormatApp'
+});
+
+// 响应式状态
+const jsonSettings = ref<ModelValue>(getDefaultModelValue());
+const toastContainer = ref<any>(null);
+
+// 组件方法
+const showToast = (message: string, type: 'success' | 'error') => {
+  toastContainer.value?.showToast(message, type);
+};
+</script>
+```
 
 ### 样式文件
 

@@ -17,7 +17,9 @@ ToastContainer 是一个全局 Toast 通知系统组件，用于在应用中显�
 ## 组件位置
 
 ```
-src/components/ToastContainer.vue
+src/components/ToastContainer/
+├── index.vue       # 组件本体
+└── types.ts        # ToastConfig 等类型
 ```
 
 ## Props
@@ -38,9 +40,21 @@ src/components/ToastContainer.vue
 无
 
 **示例：**
-```javascript
-this.$refs.toastContainer?.showToast('操作成功', 'success');
-this.$refs.toastContainer?.showToast('操作失败', 'error');
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import ToastContainer from '../../components/ToastContainer/index.vue';
+
+const toastContainer = ref<any>(null);
+
+const showSuccess = () => {
+  toastContainer.value?.showToast('操作成功', 'success');
+};
+
+const showError = () => {
+  toastContainer.value?.showToast('操作失败', 'error');
+};
+</script>
 ```
 
 ## Events
@@ -61,19 +75,18 @@ this.$refs.toastContainer?.showToast('操作失败', 'error');
   </div>
 </template>
 
-<script>
-import ToastContainer from '../../components/ToastContainer.vue';
+<script setup lang="ts">
+import { ref } from 'vue';
+import ToastContainer from '../../components/ToastContainer/index.vue';
 
-export default {
-  components: { ToastContainer },
-  methods: {
-    showSuccess() {
-      this.$refs.toastContainer?.showToast('操作成功', 'success');
-    },
-    showError() {
-      this.$refs.toastContainer?.showToast('操作失败', 'error');
-    }
-  }
+const toastContainer = ref<any>(null);
+
+const showSuccess = () => {
+  toastContainer.value?.showToast('操作成功', 'success');
+};
+
+const showError = () => {
+  toastContainer.value?.showToast('操作失败', 'error');
 };
 </script>
 ```
@@ -91,25 +104,22 @@ export default {
   </div>
 </template>
 
-<script>
-import ToastContainer from '../../components/ToastContainer.vue';
+<script setup lang="ts">
+import { ref } from 'vue';
+import ToastContainer from '../../components/ToastContainer/index.vue';
 
-export default {
-  name: 'MyTool',
-  components: { ToastContainer },
-  methods: {
-    handleSave() {
-      try {
-        // 执行保存逻辑
-        this.saveData();
-        
-        // 显示成功通知
-        this.$refs.toastContainer?.showToast('保存成功', 'success');
-      } catch (error) {
-        // 显示错误通知
-        this.$refs.toastContainer?.showToast('保存失败：' + error.message, 'error');
-      }
-    }
+const toastContainer = ref<any>(null);
+
+const handleSave = () => {
+  try {
+    // 执行保存逻辑
+    saveData();
+    
+    // 显示成功通知
+    toastContainer.value?.showToast('保存成功', 'success');
+  } catch (error) {
+    // 显示错误通知
+    toastContainer.value?.showToast('保存失败：' + error.message, 'error');
   }
 };
 </script>

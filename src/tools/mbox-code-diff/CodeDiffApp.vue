@@ -164,9 +164,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, useTemplateRef } from 'vue';
 import { CodeDiff } from 'v-code-diff';
-import ToastContainer, { type ToastType, type ToastConfig } from '../../components/ToastContainer';
+import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup, { type ButtonConfig } from '../../components/ResponsiveButtonGroup';
 
 /**
@@ -261,10 +261,22 @@ const diffStyle = ref<'word' | 'char'>('word');
 const showSampleMenu = ref<boolean>(false);
 
 /**
+ * 示例数据菜单引用
+ * @type {Ref<HTMLElement | null>}
+ */
+const sampleMenu = ref<HTMLElement | null>(null);
+
+/**
  * 是否显示语言菜单
  * @type {Ref<boolean>}
  */
 const showLanguageMenu = ref<boolean>(false);
+
+/**
+ * 语言菜单引用
+ * @type {Ref<HTMLElement | null>}
+ */
+const languageMenu = ref<HTMLElement | null>(null);
 
 /**
  * 最后更新时间
@@ -304,9 +316,8 @@ const rightFileInput = ref<HTMLInputElement | null>(null);
 
 /**
  * Toast 容器引用
- * @type {Ref<InstanceType<typeof ToastContainer> | null>}
  */
-const toastContainer = ref<InstanceType<typeof ToastContainer> | null>(null);
+const toastContainer = useTemplateRef<InstanceType<typeof ToastContainer>>('toastContainer');
 
 // ====================================
 // 左侧面板按钮配置
@@ -1017,6 +1028,7 @@ const updateDiffMaxHeight = (): void => {
  * @param {string} message - 错误消息
  */
 const showError = (message: string): void => {
+  console.log(toastContainer.value);
   toastContainer.value?.showToast(message, 'error');
 };
 
@@ -1026,6 +1038,7 @@ const showError = (message: string): void => {
  * @param {string} message - 成功消息
  */
 const showSuccess = (message: string): void => {
+  console.log(toastContainer);
   toastContainer.value?.showToast(message, 'success');
 };
 </script>

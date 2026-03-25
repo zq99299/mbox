@@ -476,6 +476,7 @@ body.dark {
 .vjs-tree-node {
   .vjs-tree-node-actions {
     background-color: transparent !important;
+
     // 节点操作容器
     .node-actions-container {
       position: relative;
@@ -485,15 +486,11 @@ body.dark {
 }
 
 body.dark {
-  .is-highlight {
-    background-color: rgba(59, 130, 246, 0.15) !important;
-  }
+  .vjs-tree-node {
 
-  .vjs-tree-node:hover {
-    background-color: var(--bg-hover) !important;
-  }
-
-  .vjs-tree-node .vjs-tree-node-actions {
-    background-color: transparent;
+    &.is-highlight,
+    &:hover {
+      background-color: rgba(59, 130, 246, 0.15) !important;
+    }
   }
 }

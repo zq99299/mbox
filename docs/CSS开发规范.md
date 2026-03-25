@@ -183,6 +183,21 @@ export default {
 
 ## 组件样式规范
 
+### 样式作用域选择原则
+
+根据组件类型选择是否使用 `scoped`：
+
+#### 1. 通用组件（src/components/）
+- **必须使用 `<style lang="scss" scoped>`**
+- 组件会被多个地方复用，需要样式隔离
+- 避免污染全局样式
+
+#### 2. 工具页面（src/tools/）
+- **不使用 `scoped`，直接写全局样式**
+- 每个工具是独立的入口页面，不会被复用
+- 不需要样式隔离
+- 简化第三方组件样式覆盖
+
 ### 默认方式：内联样式
 
 绝大多数组件应将样式直接写在 `.vue` 文件的 `<style>` 块中：
@@ -222,17 +237,64 @@ export default {
 
 ### 独立样式文件的引用方式
 
-使用 `<style src>` 属性：
+**通用组件（需要 scoped）**：
+
+为了让独立的 SCSS 文件具有 scoped 效果，必须在组件的 `<style lang="scss" scoped>` 块中使用 `@use` 导入：
 
 ```vue
 <template>
   <div class="my-component">...</div>
 </template>
 
-<style src="./MyComponent.scss" lang="scss" scoped></style>
+<style lang="scss" scoped>
+@use "MyComponent" as *;
+</style>
 ```
 
-**注意**：不再使用 `@import` 来加载 SCSS 文件，应使用 `@use`。
+**工具页面（不需要 scoped）**：
+
+工具页面可以直接导入独立的 SCSS 文件，不需要 scoped：
+
+```vue
+<template>
+  <div class="my-component">...</div>
+</template>
+
+<style lang="scss">
+@use "MyComponent" as *;
+</style>
+```
+
+**重要规则**：
+
+1. **在组件内导入单文件 SCSS 以实现 scoped 效果**
+   - 在 `<style lang="scss" scoped>` 块中使用 `@use` 导入独立的 SCSS 文件
+   - 这样导入可以让独立的 SCSS 文件具有 scoped 效果，避免样式污染
+   - 示例：`<style lang="scss" scoped> @use "JsonFormatApp" as *; </style>`
+
+2. **script.ts 中不能直接导入单文件 SCSS**
+   - 在 `<script setup>` 或 `<script>` 标签中不要直接导入单文件 SCSS 文件
+   - 如果在 script 中导入单文件 SCSS，会构建成全局样式，失去 scoped 效果
+   - 仅在需要全局样式时才在 script 中导入（如第三方组件的样式文件）
+   - 错误示例：`import './MyComponent.scss'` ❌
+   - 正确示例：`import 'vue-json-pretty/lib/styles.css'` ✅（第三方全局样式）
+
+3. **使用 `:deep()` 穿透 scoped 样式覆盖第三方组件**
+   - 对于 scoped 后，想要穿透样式去覆盖第三方组件样式，使用 `:deep()` 语法
+   - 示例：
+     ```scss
+     <style lang="scss" scoped>
+     :deep(.vjs-tree-node) {
+       background-color: transparent !important;
+     }
+     </style>
+     ```
+
+**注意事项**：
+- 不要使用 `<style src>` 属性引用独立 SCSS 文件，这种方式在某些情况下可能导致 scoped 失效
+- 在 scoped 样式块中使用 `@use` 是推荐的最佳实践
+- 确保 SCSS 文件路径正确（相对路径或绝对路径）
+- 使用 `as *` 将模块中所有成员直接引入到当前作用域
 
 ### 命名规范
 
@@ -257,6 +319,80 @@ export default {
 }
 </style>
 ```
+
+### 覆盖第三方组件样式的最佳实践
+
+#### 场景 1：需要覆盖第三方样式且兼容主题
+
+当需要覆盖第三方组件样式，并且需要适配暗色/浅色主题时，推荐使用 CSS 变量方案：
+
+```vue
+<style lang="scss" scoped>
+// 定义主题色变量（用于覆盖第三方组件）
+:global(body) {
+  --third-party-bg: unset;
+}
+
+:global(body.dark) {
+  --third-party-bg: rgba(59, 130, 246, 0.15);
+}
+
+// 覆盖第三方组件内部样式
+:deep(.third-party-component) {
+  background-color: var(--third-party-bg, #e6f7ff) !important;
+}
+</style>
+```
+
+**优点**：
+- 性能好：CSS 变量在运行时动态切换
+- 可维护：只需要在 `:global(body.dark)` 中修改变量值
+- 类型安全：避免在 scoped 样式中大量使用 `:global()`
+- 可扩展：未来可以轻松添加更多主题
+
+**工作原理**：
+- `:global(body)` 定义全局变量，值为 `unset`
+- `:global(body.dark)` 在暗色模式下覆盖变量值
+- `var(--variable, fallback)` 使用变量值，如果变量是 `unset` 则使用回退值
+- 回退值应该是第三方组件的默认值
+
+#### 场景 2：不需要兼容主题的第三方样式覆盖
+
+如果不需要兼容主题，可以直接使用 `:deep()`：
+
+```vue
+<style lang="scss" scoped>
+:deep(.third-party-component) {
+  background-color: var(--accent);
+}
+</style>
+```
+
+#### 场景 3：全局第三方样式（不使用 scoped）
+
+如果样式是全局的，不需要 scoped 限制，可以使用以下方式之一：
+
+**方式 1：不在 `<style scoped>` 中引入**
+```vue
+<style lang="scss">
+// 全局样式，不使用 scoped
+.third-party-component {
+  background-color: var(--accent);
+}
+</style>
+```
+
+**方式 2：不加 scoped 属性**
+```vue
+<style lang="scss">
+// 全局样式，不加 scoped
+.third-party-component {
+  background-color: var(--accent);
+}
+</style>
+```
+
+**注意**：这种方式会污染全局样式，仅在明确需要全局样式时使用。
 
 ## 主题定制
 

@@ -135,16 +135,16 @@
             <template #stat="{ stat }">
               <div class="custom-stat">
                 <div class="stat-item">
-                  <span class="stat-icon" :class="{ 'has-changes': (stat as any).additionsNum > 0 || (stat as any).deletionsNum > 0 }">
-                        {{ (stat as any).additionsNum > 0 || (stat as any).deletionsNum > 0 ? '📊' : '✅' }}
+                  <span class="stat-icon" :class="{ 'has-changes': stat.additionsNum > 0 || stat.deletionsNum > 0 }">
+                        {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '📊' : '✅' }}
                       </span>
                   <span class="stat-text">
-                        {{ (stat as any).additionsNum > 0 || (stat as any).deletionsNum > 0 ? '有差异' : '无差异' }}
+                        {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '有差异' : '无差异' }}
                       </span>
                 </div>
-                <div class="stat-item" v-if="(stat as any).additionsNum > 0 || (stat as any).deletionsNum > 0">
-                  <span class="stat-add">+{{ (stat as any).additionsNum }}</span>
-                  <span class="stat-del">-{{ (stat as any).deletionsNum }}</span>
+                <div class="stat-item" v-if="stat.additionsNum > 0 || stat.deletionsNum > 0">
+                  <span class="stat-add">+{{ stat.additionsNum }}</span>
+                  <span class="stat-del">-{{ stat.deletionsNum }}</span>
                 </div>
               </div>
             </template>

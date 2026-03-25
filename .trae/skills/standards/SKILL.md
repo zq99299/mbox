@@ -1,7 +1,7 @@
 ---
 name: standards
 description: 强制执行 mbox 项目开发标准。在创建组件、工具或任何代码更改时调用，以确保符合项目约定。
-updated: 2026-03-23
+updated: 2026-03-25
 ---
 
 # 项目标准
@@ -216,11 +216,124 @@ const handleClick = () => {
 ```
 
 **组件样式：**
-- 使用 `<style lang="scss" scoped>` 作为组件特定样式
-- 尽可能使用全局 CSS 类
-- 使用全局 CSS 变量进行颜色、间距等设置
-- 避免重复全局样式
-- 仅定义组件独有的样式
+
+#### 样式作用域选择原则
+
+根据组件类型选择是否使用 `scoped`：
+
+**1. 通用组件（src/components/）**
+- **必须使用 `<style lang="scss" scoped>`**
+  - 确保样式隔离，避免污染全局样式
+  - 组件会被多个地方复用，需要样式隔离
+  - 默认使用内联样式，直接在 `.vue` 文件中编写样式
+
+- **独立样式文件的正确使用方式**
+  - 当样式代码量超过 200 行时，可考虑提取到独立的 `.scss` 文件
+  - **必须在组件的 `<style lang="scss" scoped>` 块中使用 `@use` 导入**：
+    ```vue
+    <style lang="scss" scoped>
+    @use "ComponentName" as *;
+    </style>
+    ```
+  - **不要在 `<script>` 标签中导入单文件 SCSS**，否则会构建成全局样式
+  - 仅在需要全局样式时才在 script 中导入（如第三方组件的样式文件）
+
+- **使用全局 CSS 变量**
+  - 使用 `--bg-*`、`--text-*`、`--accent` 等全局变量
+  - 自动适配深色/浅色主题
+
+- **深度选择器**
+  - 使用 `:deep()` 穿透 scoped 样式覆盖第三方组件：
+    ```scss
+    <style lang="scss" scoped>
+    :deep(.third-party-class) {
+      background-color: var(--accent);
+    }
+    </style>
+    ```
+
+**2. 工具页面（src/tools/）**
+- **不使用 `scoped`，直接写全局样式**
+  - 每个工具是独立的入口页面，不会被复用
+  - 不需要样式隔离
+  - 简化第三方组件样式覆盖
+
+- **独立样式文件的使用方式**
+  - 可以直接导入独立的 `.scss` 文件，不需要 scoped：
+    ```vue
+    <style lang="scss">
+    @use "ToolName" as *;
+    </style>
+    ```
+
+- **覆盖第三方组件样式**
+  - 直接使用全局样式覆盖，不需要 `:deep()` 或 `:global()`
+  - 示例：
+    ```scss
+    <style lang="scss">
+    .vjs-tree-node:hover {
+      background-color: var(--bg-hover);
+    }
+    </style>
+    ```
+
+#### 覆盖第三方组件样式的最佳实践
+
+**场景 1：需要覆盖第三方样式且兼容主题**
+
+当需要覆盖第三方组件样式，并且需要适配暗色/浅色主题时，推荐使用 CSS 变量方案：
+
+```vue
+<style lang="scss" scoped>
+// 定义主题色变量（用于覆盖第三方组件）
+:global(body) {
+  --third-party-bg: unset;
+}
+
+:global(body.dark) {
+  --third-party-bg: rgba(59, 130, 246, 0.15);
+}
+
+// 覆盖第三方组件内部样式
+:deep(.third-party-component) {
+  background-color: var(--third-party-bg, #e6f7ff) !important;
+}
+</style>
+```
+
+**优点**：
+- 性能好：CSS 变量在运行时动态切换
+- 可维护：只需要在 `:global(body.dark)` 中修改变量值
+- 类型安全：避免在 scoped 样式中大量使用 `:global()`
+- 可扩展：未来可以轻松添加更多主题
+
+**场景 2：不需要兼容主题的第三方样式覆盖**
+
+如果不需要兼容主题，可以直接使用 `:deep()`：
+
+```vue
+<style lang="scss" scoped>
+:deep(.third-party-component) {
+  background-color: var(--accent);
+}
+</style>
+```
+
+**场景 3：全局第三方样式（不使用 scoped）**
+
+如果样式是全局的，不需要 scoped 限制，可以使用以下方式之一：
+
+**方式 1：不在 `<style scoped>` 中引入**
+```vue
+<style lang="scss">
+// 全局样式，不使用 scoped
+.third-party-component {
+  background-color: var(--accent);
+}
+</style>
+```
+
+**注意**：这种方式会污染全局样式，仅在明确需要全局样式时使用。
 
 ### 3. 实用程序函数
 
@@ -349,7 +462,225 @@ interface User {
 type UserRole = 'admin' | 'user' | 'guest'
 ```
 
-### 9. Extension.js 配置
+### 9. vue-tsc 类型检查规范
+
+#### 概述
+
+vue-tsc 是 Vue 3 的官方 TypeScript 类型检查工具，用于对 Vue 单文件组件（SFC）进行类型检查。本项目使用 vue-tsc 确保代码的类型安全性。
+
+#### 基本使用
+
+**运行类型检查：**
+```bash
+npm run typecheck
+```
+
+**类型检查配置：**
+在 `package.json` 中定义类型检查脚本：
+```json
+{
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit"
+  }
+}
+```
+
+#### tsconfig.json 配置
+
+**基本配置：**
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": false,
+    "strictNullChecks": false,
+    "skipLibCheck": true
+  },
+  "vueCompilerOptions": {
+    "target": 3,
+    "strictTemplates": false
+  }
+}
+```
+
+**配置说明：**
+- **`strict`** - 启用所有严格类型检查选项
+- **`noImplicitAny`** - 禁止隐式 any 类型（本项目设置为 false）
+- **`strictNullChecks`** - 严格的 null 检查（本项目设置为 false）
+- **`skipLibCheck`** - 跳过库文件的类型检查
+- **`vueCompilerOptions.strictTemplates`** - 启用模板严格类型检查（本项目设置为 false）
+
+#### 第三方库类型声明
+
+**创建类型声明文件：**
+
+当第三方库缺少类型定义时，在 `src/types/` 目录下创建类型声明文件：
+
+```typescript
+// src/types/library-name.d.ts
+import { DefineComponent } from 'vue';
+
+declare module 'library-name' {
+  export interface ComponentProps {
+    prop1: string;
+    prop2?: number;
+  }
+
+  export const ComponentName: DefineComponent<ComponentProps>;
+}
+```
+
+**示例：v-code-diff 类型声明**
+
+```typescript
+// src/types/v-code-diff.d.ts
+import { DefineComponent } from 'vue';
+
+declare module 'v-code-diff' {
+  export interface StatSlotProps {
+    stat: {
+      additionsNum: number;
+      deletionsNum: number;
+    };
+  }
+
+  export const CodeDiff: DefineComponent<{
+    oldString?: string;
+    newString?: string;
+    language?: string;
+    outputFormat?: 'side-by-side' | 'line-by-line';
+    theme?: 'light' | 'dark';
+    context?: number;
+    diffStyle?: 'word' | 'char';
+    maxHeight?: string;
+  }, {}, {}, {}, {}, {
+    stat?: (props: StatSlotProps) => any;
+  }>;
+}
+```
+
+**类型声明文件命名规范：**
+- 使用库名作为文件名：`library-name.d.ts`
+- 存放在 `src/types/` 目录下
+- 使用 `declare module` 声明模块
+- 导出完整的组件类型定义
+
+#### 常见类型错误及解决方案
+
+**错误 1: Property 'xxx' does not exist on type '{}'**
+
+**问题描述：**
+```typescript
+error TS2339: Property 'stat' does not exist on type '{}'.
+```
+
+**原因：** 第三方库的类型定义不完整，缺少插槽 props 的类型定义。
+
+**解决方案：** 创建类型声明文件
+
+1. 在 `src/types/` 目录下创建类型声明文件
+2. 使用 `declare module` 扩展模块类型
+3. 定义完整的组件类型，包括插槽 props
+
+**示例：**
+```typescript
+// src/types/library-name.d.ts
+declare module 'library-name' {
+  export const Component: DefineComponent<...>;
+}
+```
+
+**错误 2: 模板中的类型错误**
+
+**问题描述：**
+```typescript
+error TS2339: Property 'xxx' does not exist on type 'never'.
+```
+
+**原因：** TypeScript 无法推断模板中变量的类型。
+
+**解决方案：**
+
+1. **方案 1（推荐）**：创建类型声明文件
+   - 为第三方库定义完整的类型
+   - 保持类型安全
+
+2. **方案 2（临时）**：使用类型断言
+   ```vue
+   <template>
+     {{ (data as any).property }}
+   </template>
+   ```
+   - 注意：这会失去类型安全，不推荐长期使用
+
+3. **方案 3（不推荐）**：禁用模板类型检查
+   ```json
+   {
+     "vueCompilerOptions": {
+       "skipTemplateCodegen": true
+     }
+   }
+   ```
+   - 注意：这会失去所有模板类型检查
+
+**错误 3: Cannot find module 'xxx'**
+
+**问题描述：**
+```typescript
+error TS2307: Cannot find module 'library-name' or its corresponding type declarations.
+```
+
+**原因：** TypeScript 无法找到模块的类型定义。
+
+**解决方案：**
+
+1. 安装类型定义包（如果存在）：
+   ```bash
+   npm install --save-dev @types/library-name
+   ```
+
+2. 创建类型声明文件：
+   ```typescript
+   // src/types/library-name.d.ts
+   declare module 'library-name' {
+     export const something: any;
+   }
+   ```
+
+3. 在 tsconfig.json 中包含类型声明目录：
+   ```json
+   {
+     "include": ["src/types/**/*"]
+   }
+   ```
+
+#### 最佳实践
+
+**1. 优先使用类型声明文件**
+
+- 为第三方库创建完整的类型声明
+- 避免在代码中使用 `as any`
+- 保持类型安全和 IDE 智能提示
+
+**2. 合理配置严格程度**
+
+- 根据项目需求调整 `strict` 选项
+- 逐步启用严格检查，避免一次性引入过多错误
+- 使用 `noImplicitAny` 和 `strictNullChecks` 提高代码质量
+
+**3. 定期运行类型检查**
+
+- 在提交代码前运行 `npm run typecheck`
+- 将类型检查集成到 CI/CD 流程
+- 及时修复类型错误，避免积累
+
+**4. 利用 IDE 类型提示**
+
+- 使用 VS Code 等支持 TypeScript 的编辑器
+- 充分利用自动补全和类型提示
+- 在开发时及时发现类型错误
+
+### 10. Extension.js 配置
 
 **配置文件：** `extension.config.js`
 
@@ -398,14 +729,14 @@ type UserRole = 'admin' | 'user' | 'guest'
   </div>
 </template>
 
-<script>
-export default {
-  methods: {
-    handleClick() {
-      // 处理点击
-    }
-  }
-}
+<script setup lang="ts">
+import { ref } from 'vue';
+
+const value = ref<string>('');
+
+const handleClick = (): void => {
+  console.log('点击事件');
+};
 </script>
 
 <style lang="scss" scoped>
@@ -430,6 +761,102 @@ export default {
 .btn {
   padding: 6px 14px;
   border-radius: 8px;
+}
+</style>
+```
+
+### 组件引入示例：
+```vue
+<template>
+  <responsive-button-group
+    ref="buttonGroupRef"
+    :buttons="buttons"
+    :min-visible-buttons="2"
+    @button-click="handleButtonClick"
+  />
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import ResponsiveButtonGroup from '@/components/ResponsiveButtonGroup/index.vue';
+import type { ButtonConfig } from '@/components/ResponsiveButtonGroup/types';
+
+const buttonGroupRef = ref<InstanceType<typeof ResponsiveButtonGroup> | null>(null);
+
+const buttons: ButtonConfig[] = [
+  {
+    id: 'format',
+    icon: '✨',
+    label: '格式化',
+    title: '格式化',
+    action: () => console.log('格式化')
+  },
+  {
+    id: 'compress',
+    icon: '📦',
+    label: '压缩',
+    title: '压缩',
+    action: () => console.log('压缩')
+  }
+];
+
+const handleButtonClick = (btn: ButtonConfig): void => {
+  console.log('按钮点击:', btn);
+};
+</script>
+```
+
+### 独立样式文件使用示例：
+```vue
+<template>
+  <div class="json-format-container">
+    <!-- 内容 -->
+  </div>
+</template>
+
+<script setup lang="ts">
+// 不在这里导入样式文件！
+// import './JsonFormatApp.scss'; ❌ 错误
+</script>
+
+<!-- 正确：在 style 块中使用 @use 导入 -->
+<style lang="scss">
+@use 'JsonFormatApp' as *;
+</style>
+```
+
+### 深度选择器使用示例：
+```vue
+<template>
+  <div class="my-component">
+    <vue-json-pretty :data="data" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import VueJsonPretty from 'vue-json-pretty';
+
+const data = ref({ key: 'value' });
+</script>
+
+<style lang="scss" scoped>
+// 使用 :deep() 覆盖第三方组件样式
+:deep(.vjs-tree-node:hover) {
+  background-color: var(--bg-hover);
+}
+
+// 使用 CSS 变量实现主题适配
+:global(body) {
+  --third-party-bg: unset;
+}
+
+:global(body.dark) {
+  --third-party-bg: rgba(59, 130, 246, 0.15);
+}
+
+:deep(.third-party-component) {
+  background-color: var(--third-party-bg, #e6f7ff) !important;
 }
 </style>
 ```

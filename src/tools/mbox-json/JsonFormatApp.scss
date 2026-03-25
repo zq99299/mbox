@@ -471,32 +471,26 @@ body.dark {
   }
 }
 
-// 节点操作容器
-.node-actions-container {
-  position: relative;
-  z-index: 10;
-}
 
 // 覆盖 VueJsonPretty 组件内部样式
-.vjs-tree-node .vjs-tree-node-actions {
-  background-color: transparent;
-}
+.vjs-tree-node {
+  .vjs-tree-node-actions {
+    background-color: transparent !important;
 
-.btn-group {
-  position: relative;
-  z-index: 10;
+    // 节点操作容器
+    .node-actions-container {
+      position: relative;
+      z-index: 10;
+    }
+  }
 }
 
 body.dark {
-  .is-highlight {
-    background-color: rgba(59, 130, 246, 0.15) !important;
-  }
+  .vjs-tree-node {
 
-  .vjs-tree-node:hover {
-    background-color: var(--bg-hover) !important;
-  }
-
-  .vjs-tree-node .vjs-tree-node-actions {
-    background-color: transparent;
+    &.is-highlight,
+    &:hover {
+      background-color: rgba(59, 130, 246, 0.15) !important;
+    }
   }
 }

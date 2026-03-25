@@ -276,8 +276,8 @@ onBeforeUnmount(() => {
  * @param {HTMLElement | null} el - 按钮元素
  * @param {number} index - 按钮索引
  */
-const setButtonRef = (el: HTMLElement | null, index: number): void => {
-  if (el) {
+const setButtonRef = (el: any, index: number): void => {
+  if (el && el instanceof HTMLElement) {
     buttonRefs.value[index] = el;
   }
 };

@@ -1457,6 +1457,7 @@ const deleteNode = (node: JsonNode): void => {
 };
 </script>
 
-<style lang="scss" scoped>
-
+<!--工具样式，不需要 scope-->
+<style lang="scss">
+@use 'JsonFormatApp' as *;
 </style>

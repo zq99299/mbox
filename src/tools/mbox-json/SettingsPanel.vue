@@ -395,4 +395,7 @@ const resetSettings = (): void => {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<!--工具样式，不需要 scope-->
+<style lang="scss">
+@use 'SettingsPanel' as *;
+</style>

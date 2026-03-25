@@ -25,7 +25,8 @@
     "extension": "^3.9.3",
     "sass": "^1.98.0",
     "sass-loader": "^16.0.7",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vue-tsc": "^3.2.6"
   },
   "scripts": {
     "dev": "extension dev --browser chrome",
@@ -36,7 +37,7 @@
     "build:chrome": "extension build --browser chrome",
     "build:firefox": "extension build --browser firefox",
     "build:edge": "extension build --browser edge",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit"
   },
   "packageManager": "npm@11.9.0"
 }

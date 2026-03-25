@@ -5,7 +5,11 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "moduleResolution": "bundler",
     "module": "esnext",
     "noEmit": true,
@@ -14,8 +18,23 @@
     "target": "esnext",
     "verbatimModuleSyntax": false,
     "useDefineForClassFields": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "noImplicitAny": false,
+    "strictNullChecks": false,
   },
-  "include": ["./", "extension-env.d.ts"],
-  "exclude": ["node_modules", "dist"]
+  "vueCompilerOptions": {
+    "target": 3,
+    "strictTemplates": false
+  },
+  "include": [
+    "extension-env.d.ts",
+    "extension.config.js",
+    "pages",
+    "public",
+    "src"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }

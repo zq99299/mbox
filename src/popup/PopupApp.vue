@@ -137,7 +137,7 @@ const tools = ref<ToolConfig[]>([
  */
 const loadTheme = (): void => {
   const savedTheme = localStorage.getItem('popupTheme');
-  theme.value = savedTheme || 'light';
+  theme.value = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light';
   updateThemeUI();
 };
 

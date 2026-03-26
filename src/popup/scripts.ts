@@ -2,7 +2,7 @@ import { createApp } from 'vue';
 import PopupApp from './PopupApp.vue';
 import '../styles/reset.scss'
 import '../styles/global.scss'
-import pinia from '../stores';
+import pinia from '../stores/index';
 import { initAppStorage } from '../stores/utils/storageInitializer';
 
 /**

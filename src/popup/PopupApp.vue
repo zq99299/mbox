@@ -11,13 +11,10 @@
         <line v-if="themeStore.theme === 'dark'" x1="12" y1="1" x2="12" y2="3"></line>
         <line v-if="themeStore.theme === 'dark'" x1="12" y1="21" x2="12" y2="23"></line>
         <line v-if="themeStore.theme === 'dark'" x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-        <line v-if="themeStore.theme === 'dark'" x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-        <line v-if="themeStore.theme === 'dark'" x1="1" y1="12" x2="3" y2="12"></line>
-        <line v-if="themeStore.theme === 'dark'" x1="21" y1="12" x2="23" y2="12"></line>
-        <line v-if="themeStore.theme === 'dark'" x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
         <line v-if="themeStore.theme === 'dark'" x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        <line v-if="themeStore.theme === 'dark'" x1="1" y1="12" x2="3" y2="12"></line>
         <!-- 亮色主题显示太阳图标 -->
-        <path v-else d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        <path v-else d="M21 12.79A9 9 0 1 11.21 3 7 0 0 21 12.79z"></path>
       </svg>
       <!-- 按钮文字：根据当前主题显示对应的切换提示 -->
       <span>{{ themeStore.theme === 'dark' ? '亮色' : '深色' }}</span>
@@ -25,20 +22,24 @@
 
     <!-- 头部区域：显示应用 logo 和标题 -->
     <div class="header">
-      <div class="logo">🧰</div>
-      <div class="title">mbox</div>
-      <div class="subtitle">开发者必备工具集</div>
+      <div class="title-section">
+        <span class="logo-icon">🧰</span>
+        <div class="title-text">
+          <div class="title-main">mbox</div>
+          <div class="title-sub">开发者必备工具集</div>
+        </div>
+      </div>
     </div>
 
     <!-- 工具网格：展示所有可用工具 -->
     <div class="tools-grid">
       <!-- 工具卡片：遍历渲染每个工具 -->
       <div
-          v-for="tool in popupStore.tools"
+          v-for="tool in tools"
           :key="tool.id"
           class="tool-card"
           :class="{ 'coming-soon': tool.comingSoon }"
-          @click="!tool.comingSoon && popupStore.openTool(tool)"
+          @click="!tool.comingSoon && openTool(tool)"
       >
         <!-- 工具图标 -->
         <div class="tool-icon">{{ tool.icon }}</div>
@@ -63,13 +64,12 @@
 
 <script lang="ts" setup>
 import { useThemeStore } from '../stores/themeStore';
-import { usePopupStore } from '../stores/popupStore';
 
 /**
  * Popup 组件
  *
  * Popup 弹窗主组件，显示工具列表和主题切换功能
- * 使用 Pinia Store 管理状态
+ * 只使用 themeStore 管理主题，其他功能保持简单
  */
 defineOptions({
   name: 'PopupApp'
@@ -84,10 +84,79 @@ defineOptions({
  */
 const themeStore = useThemeStore();
 
+// ====================================
+// 工具列表数据
+// ====================================
+
 /**
- * Popup Store 实例
+ * 工具配置接口
+ * 定义工具卡片的数据结构
  */
-const popupStore = usePopupStore();
+interface ToolConfig {
+  /**
+   * 工具唯一标识
+   */
+  id: string;
+  /**
+   * 工具名称
+   */
+  name: string;
+  /**
+   * 工具图标
+   */
+  icon: string;
+  /**
+   * 工具页面路径
+   */
+  path: string;
+  /**
+   * 工具描述
+   */
+  description: string;
+  /**
+   * 是否即将发布（可选，默认 false）
+   */
+  comingSoon?: boolean;
+}
+
+/**
+ * 工具列表配置
+ * 静态数据，不需要状态管理
+ */
+const tools: ToolConfig[] = [
+  {
+    id: 'mbox-json',
+    name: 'JSON 格式化',
+    icon: '{ }',
+    path: 'pages/tools/mbox-json.html',
+    description: '格式化、压缩、树形视图、深色模式'
+  },
+  {
+    id: 'mbox-code-diff',
+    name: 'JSON 对比',
+    icon: '⇄',
+    path: 'pages/tools/mbox-code-diff.html',
+    description: '并排对比差异，高亮变化',
+    comingSoon: false
+  }
+];
+
+// ====================================
+// 工具操作方法
+// ====================================
+
+/**
+ * 打开工具页面
+ *
+ * 在新的浏览器标签页中打开指定工具
+ *
+ * @param tool - 工具配置对象
+ */
+const openTool = (tool: ToolConfig): void => {
+  chrome.tabs.create({
+    url: chrome.runtime.getURL(tool.path)
+  });
+};
 </script>
 
 <style lang="scss" scoped>
@@ -154,7 +223,7 @@ const popupStore = usePopupStore();
  * 主标题
  * 使用渐变色文字效果
  */
-.title {
+.title-main {
   font-size: 20px;
   font-weight: 700;
   background: linear-gradient(135deg, var(--accent), #8b5cf6);
@@ -255,11 +324,11 @@ const popupStore = usePopupStore();
       &::before {
         transform: scaleX(0);
       }
+    }
 
-      // 工具图标不缩放
-      .tool-icon {
-        transform: none;
-      }
+    // 工具图标不缩放
+    .tool-icon {
+      transform: none;
     }
   }
 

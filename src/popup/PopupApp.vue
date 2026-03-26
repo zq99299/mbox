@@ -133,7 +133,7 @@ const tools: ToolConfig[] = [
   },
   {
     id: 'mbox-code-diff',
-    name: 'JSON 对比',
+    name: '代码对比',
     icon: '⇄',
     path: 'pages/tools/mbox-code-diff.html',
     description: '并排对比差异，高亮变化',

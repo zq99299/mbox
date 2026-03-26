@@ -2,25 +2,25 @@
   <!-- Popup 弹窗容器 -->
   <div class="popup-container">
     <!-- 主题切换按钮：点击切换亮色/深色主题 -->
-    <button class="btn icon-btn theme-toggle" @click="toggleTheme">
+    <button class="btn icon-btn theme-toggle" @click="themeStore.toggleTheme">
       <!-- SVG 图标：根据当前主题显示不同的图标 -->
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round">
         <!-- 深色主题显示月亮图标 -->
-        <circle v-if="theme === 'dark'" cx="12" cy="12" r="5"></circle>
-        <line v-if="theme === 'dark'" x1="12" y1="1" x2="12" y2="3"></line>
-        <line v-if="theme === 'dark'" x1="12" y1="21" x2="12" y2="23"></line>
-        <line v-if="theme === 'dark'" x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-        <line v-if="theme === 'dark'" x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-        <line v-if="theme === 'dark'" x1="1" y1="12" x2="3" y2="12"></line>
-        <line v-if="theme === 'dark'" x1="21" y1="12" x2="23" y2="12"></line>
-        <line v-if="theme === 'dark'" x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-        <line v-if="theme === 'dark'" x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        <circle v-if="themeStore.theme === 'dark'" cx="12" cy="12" r="5"></circle>
+        <line v-if="themeStore.theme === 'dark'" x1="12" y1="1" x2="12" y2="3"></line>
+        <line v-if="themeStore.theme === 'dark'" x1="12" y1="21" x2="12" y2="23"></line>
+        <line v-if="themeStore.theme === 'dark'" x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line v-if="themeStore.theme === 'dark'" x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line v-if="themeStore.theme === 'dark'" x1="1" y1="12" x2="3" y2="12"></line>
+        <line v-if="themeStore.theme === 'dark'" x1="21" y1="12" x2="23" y2="12"></line>
+        <line v-if="themeStore.theme === 'dark'" x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line v-if="themeStore.theme === 'dark'" x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
         <!-- 亮色主题显示太阳图标 -->
         <path v-else d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
       </svg>
       <!-- 按钮文字：根据当前主题显示对应的切换提示 -->
-      <span>{{ theme === 'dark' ? '亮色' : '深色' }}</span>
+      <span>{{ themeStore.theme === 'dark' ? '亮色' : '深色' }}</span>
     </button>
 
     <!-- 头部区域：显示应用 logo 和标题 -->
@@ -34,11 +34,11 @@
     <div class="tools-grid">
       <!-- 工具卡片：遍历渲染每个工具 -->
       <div
-          v-for="tool in tools"
+          v-for="tool in popupStore.tools"
           :key="tool.id"
           class="tool-card"
           :class="{ 'coming-soon': tool.comingSoon }"
-          @click="!tool.comingSoon && openTool(tool)"
+          @click="!tool.comingSoon && popupStore.openTool(tool)"
       >
         <!-- 工具图标 -->
         <div class="tool-icon">{{ tool.icon }}</div>
@@ -62,135 +62,32 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
+import { useThemeStore } from '../stores/themeStore';
+import { usePopupStore } from '../stores/popupStore';
 
 /**
- * 工具配置接口
- * 定义工具卡片的数据结构
+ * Popup 组件
+ *
+ * Popup 弹窗主组件，显示工具列表和主题切换功能
+ * 使用 Pinia Store 管理状态
  */
-interface ToolConfig {
-  /**
-   * 工具唯一标识
-   */
-  id: string;
-  /**
-   * 工具名称
-   */
-  name: string;
-  /**
-   * 工具图标
-   */
-  icon: string;
-  /**
-   * 工具页面路径
-   */
-  path: string;
-  /**
-   * 工具描述
-   */
-  description: string;
-  /**
-   * 是否即将发布（可选，默认 false）
-   */
-  comingSoon?: boolean;
-}
-
-// ====================================
-// 响应式状态
-// ====================================
-
-/**
- * 当前主题状态
- * @type {Ref<'light' | 'dark'>}
- */
-const theme = ref<'light' | 'dark'>('light');
-
-/**
- * 工具列表配置
- * @type {Ref<ToolConfig[]>}
- */
-const tools = ref<ToolConfig[]>([
-  {
-    id: 'mbox-json',
-    name: 'JSON 格式化',
-    icon: '{ }',
-    path: 'pages/tools/mbox-json.html',
-    description: '格式化、压缩、树形视图、深色模式'
-  },
-  {
-    id: 'mbox-code-diff',
-    name: 'JSON 对比',
-    icon: '⇄',
-    path: 'pages/tools/mbox-code-diff.html',
-    description: '并排对比差异，高亮变化',
-    comingSoon: false
-  }
-]);
-
-// ====================================
-// 主题相关方法
-// ====================================
-
-/**
- * 从本地存储加载主题设置
- * @description 优先使用 localStorage 中保存的主题，否则使用默认亮色主题
- */
-const loadTheme = (): void => {
-  const savedTheme = localStorage.getItem('popupTheme');
-  theme.value = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light';
-  updateThemeUI();
-};
-
-/**
- * 更新 UI 主题样式
- * @description 根据当前主题状态，为 document.body 添加或移除 'dark' 类
- */
-const updateThemeUI = (): void => {
-  if (theme.value === 'dark') {
-    document.body.classList.add('dark');
-  } else {
-    document.body.classList.remove('dark');
-  }
-};
-
-/**
- * 切换主题
- * @description 在亮色和深色主题之间切换，并保存到本地存储和 Chrome 同步存储
- */
-const toggleTheme = (): void => {
-  const newTheme = theme.value === 'light' ? 'dark' : 'light';
-  theme.value = newTheme;
-  updateThemeUI();
-  localStorage.setItem('popupTheme', newTheme);
-  chrome.storage.sync.set({'theme': newTheme});
-};
-
-// ====================================
-// 工具操作方法
-// ====================================
-
-/**
- * 打开工具页面
- * @description 在新的浏览器标签页中打开指定工具
- * @param {ToolConfig} tool - 工具配置对象
- */
-const openTool = (tool: ToolConfig): void => {
-  chrome.tabs.create({
-    url: chrome.runtime.getURL(tool.path)
-  });
-};
-
-// ====================================
-// 生命周期钩子
-// ====================================
-
-/**
- * 组件挂载后初始化
- * @description 加载并应用保存的主题设置
- */
-onMounted((): void => {
-  loadTheme();
+defineOptions({
+  name: 'PopupApp'
 });
+
+// ====================================
+// Store 实例
+// ====================================
+
+/**
+ * 主题 Store 实例
+ */
+const themeStore = useThemeStore();
+
+/**
+ * Popup Store 实例
+ */
+const popupStore = usePopupStore();
 </script>
 
 <style lang="scss" scoped>

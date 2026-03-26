@@ -15,6 +15,8 @@
     "@vue/compiler-sfc": "^3.5.30",
     "css-loader": "^7.1.4",
     "file-loader": "^6.2.0",
+    "pinia": "^3.0.4",
+    "pinia-plugin-persistedstate": "^4.7.1",
     "style-loader": "^4.0.0",
     "v-code-diff": "^1.13.1",
     "vue": "^3.5.30",

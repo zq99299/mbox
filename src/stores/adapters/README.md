@@ -332,6 +332,52 @@ function clearStorageCache(area: 'local' | 'sync' | 'session'): void
 clearStorageCache('local');
 ```
 
+### createStorageSync
+
+创建存储同步监听器，实现跨页面数据同步
+
+**类型签名**：
+```typescript
+function createStorageSync(config: StorageSyncConfig): (() => void)
+```
+
+**参数**：
+- `config`: 同步配置对象
+  - `key`: 存储键名
+  - `area`: 存储区域（`'local'` | `'sync'` | `'session'`）
+  - `onSync`: 同步回调函数 `(newValue: any, oldValue: any) => void`
+
+**返回值**：
+- `() => void`: 取消监听的函数
+
+**示例**：
+```typescript
+// 在 themeStore 中使用
+const unsubscribe = createStorageSync({
+  key: 'theme',
+  area: 'sync',
+  onSync: (newValue, oldValue) => {
+    const newTheme = typeof newValue === 'string' ? newValue : newValue?.theme;
+    theme.value = newTheme;
+  }
+});
+
+// 在组件卸载时取消监听
+onUnmounted(() => {
+  unsubscribe();
+});
+```
+
+**用途**：
+- 监听 chrome.storage.onChanged 事件
+- 实现跨页面数据同步
+- 当其他页面修改存储时，当前页面自动更新
+
+**特点**：
+- 自动管理监听器的添加和移除
+- 提供统一的配置接口
+- 返回取消监听的函数，便于清理
+
 ## 🔧 类型定义
 
 ### ChromeStorageArea
@@ -353,6 +399,25 @@ interface StorageAdapter {
   removeItem: (key: string) => void;
 }
 ```
+
+### StorageSyncConfig
+
+存储同步配置接口
+
+```typescript
+interface StorageSyncConfig {
+  key: string;
+  area: ChromeStorageArea;
+  onSync?: (newValue: any, oldValue: any) => void;
+}
+```
+
+**字段说明**：
+- `key`: 存储键名
+- `area`: 存储区域（`'local'` | `'sync'` | `'session'`）
+- `onSync`: 同步回调函数（可选）
+  - `newValue`: 新值
+  - `oldValue`: 旧值
 
 ## ⚠️ 注意事项
 
@@ -389,6 +454,41 @@ store.data = 'new value';
 // 此时内存缓存已更新，但 chrome.storage 可能还未更新
 // 这通常不会造成问题，因为 Pinia Store 使用的是内存缓存
 ```
+
+### 4. 跨页面同步
+
+使用 `createStorageSync` 实现跨页面数据同步：
+
+```typescript
+import { createStorageSync } from '@/stores/adapters/chromeStorageAdapter';
+
+// 创建同步监听器
+const unsubscribe = createStorageSync({
+  key: 'theme',
+  area: 'sync',
+  onSync: (newValue, oldValue) => {
+    // 当其他页面修改存储时，当前页面自动更新
+    console.log('Storage changed:', { newValue, oldValue });
+    // 更新本地状态
+    theme.value = newValue;
+  }
+});
+
+// 在组件卸载时取消监听
+onUnmounted(() => {
+  unsubscribe();
+});
+```
+
+**工作原理**：
+- 监听 chrome.storage.onChanged 事件
+- 当其他页面修改存储时，触发 onSync 回调
+- 当前页面自动更新状态，保持同步
+
+**注意事项**：
+- 只需要在初始化时调用一次
+- 返回的取消函数应该在组件卸载时调用
+- 避免重复添加监听器（使用标志位或单例模式）
 
 ### 4. 错误处理
 
@@ -457,7 +557,46 @@ export const useThemeStore = defineStore('theme', {
 });
 ```
 
-### 4. 初始化顺序
+### 4. 跨页面同步
+
+为需要跨页面同步的 Store 添加同步监听器：
+
+```typescript
+import { createStorageSync } from '@/stores/adapters/chromeStorageAdapter';
+
+export const useThemeStore = defineStore('theme', () => {
+  const theme = ref('light');
+  const isListenerInitialized = ref(false);
+
+  const initializeListeners = () => {
+    if (isListenerInitialized.value) return;
+    
+    // 创建同步监听器
+    const unsubscribe = createStorageSync({
+      key: 'theme',
+      area: 'sync',
+      onSync: (newValue, oldValue) => {
+        const newTheme = typeof newValue === 'string' ? newValue : newValue?.theme;
+        if (newTheme === 'light' || newTheme === 'dark') {
+          theme.value = newTheme;
+        }
+      }
+    });
+
+    isListenerInitialized.value = true;
+  };
+
+  return { theme, initializeListeners };
+});
+```
+
+**最佳实践**：
+- 使用标志位避免重复初始化
+- 在 Store 初始化时调用一次
+- 处理数据格式的兼容性（字符串或对象）
+- 添加类型验证确保数据安全
+
+### 5. 初始化顺序
 
 在应用启动时按以下顺序初始化：
 

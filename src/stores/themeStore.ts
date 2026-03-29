@@ -9,7 +9,7 @@
 
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
-import { createChromeStorageAdapter } from './adapters/chromeStorageAdapter';
+import { createChromeStorageAdapter, createStorageSync } from './adapters/chromeStorageAdapter';
 
 /**
  * 主题类型
@@ -153,31 +153,25 @@ export const useThemeStore = defineStore('theme', () => {
     console.log('[themeStore] initializeListeners: calling updateThemeUI with theme:', theme.value);
     updateThemeUI();
 
-    // 监听 chrome.storage 变化，实现跨页面同步
-      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
-        console.log('[themeStore] initializeListeners: adding chrome.storage.onChanged listener');
-        const storageListener = (changes: { [key: string]: chrome.storage.StorageChange }, areaName: string) => {
-          console.log('[themeStore] chrome.storage.onChanged triggered:', { changes, areaName });
-          if (areaName === 'sync' && changes.theme) {
-            const newValue = changes.theme.newValue;
-            console.log('[themeStore] chrome.storage.onChanged: newValue:', newValue);
-            
-            // newValue 可能是对象 {theme: 'dark'} 或字符串 'dark'
-            const newTheme = typeof newValue === 'string' ? newValue : (newValue as any)?.theme;
-            console.log('[themeStore] chrome.storage.onChanged: extracted theme:', newTheme);
-            
-            if (newTheme === 'light' || newTheme === 'dark') {
-              console.log('[themeStore] chrome.storage.onChanged: updating theme.value to', newTheme);
-              theme.value = newTheme;
-            } else {
-              console.warn('[themeStore] chrome.storage.onChanged: invalid theme value:', newTheme);
-            }
-          }
-        };
-        chrome.storage.onChanged.addListener(storageListener);
-      } else {
-        console.warn('[themeStore] initializeListeners: chrome.storage not available');
+    // 使用 createStorageSync 创建跨页面同步
+    const unsubscribe = createStorageSync({
+      key: 'theme',
+      area: 'sync',
+      onSync: (newValue, oldValue) => {
+        console.log('[themeStore] onSync called:', { newValue, oldValue });
+        
+        // newValue 可能是对象 {theme: 'dark'} 或字符串 'dark'
+        const newTheme = typeof newValue === 'string' ? newValue : (newValue as any)?.theme;
+        console.log('[themeStore] onSync: extracted theme:', newTheme);
+        
+        if (newTheme === 'light' || newTheme === 'dark') {
+          console.log('[themeStore] onSync: updating theme.value to', newTheme);
+          theme.value = newTheme;
+        } else {
+          console.warn('[themeStore] onSync: invalid theme value:', newTheme);
+        }
       }
+    });
 
     isListenerInitialized = true;
     console.log('[themeStore] initializeListeners: completed');

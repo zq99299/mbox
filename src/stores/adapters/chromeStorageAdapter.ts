@@ -255,3 +255,83 @@ export const getStorageCache = (area: ChromeStorageArea): Record<string, any> =>
 export const clearStorageCache = (area: ChromeStorageArea): void => {
   setCache(area, {});
 };
+
+/**
+ * 存储同步配置接口
+ * 用于配置 chrome.storage.onChanged 监听器
+ */
+export interface StorageSyncConfig {
+  /**
+   * 存储键名
+   */
+  key: string;
+  /**
+   * 存储区域
+   */
+  area: ChromeStorageArea;
+  /**
+   * 同步回调函数
+   * 当存储值变化时调用
+   * @param newValue - 新值
+   * @param oldValue - 旧值
+   */
+  onSync?: (newValue: any, oldValue: any) => void;
+}
+
+/**
+ * 创建存储同步监听器
+ *
+ * 为指定的存储键创建 chrome.storage.onChanged 监听器
+ * 当存储值变化时，调用 onSync 回调函数
+ *
+ * @param config - 同步配置
+ * @returns 取消监听的函数
+ *
+ * @example
+ * ```typescript
+ * // 在 themeStore 中使用
+ * const unsubscribe = createStorageSync({
+ *   key: 'theme',
+ *   area: 'sync',
+ *   onSync: (newValue, oldValue) => {
+ *     const newTheme = typeof newValue === 'string' ? newValue : newValue?.theme;
+ *     theme.value = newTheme;
+ *   }
+ * });
+ *
+ * // 在组件卸载时取消监听
+ * onUnmounted(() => {
+ *   unsubscribe();
+ * });
+ * ```
+ */
+export const createStorageSync = (config: StorageSyncConfig): (() => void) => {
+  const { key, area, onSync } = config;
+
+  /**
+   * chrome.storage.onChanged 监听器
+   */
+  const listener = (changes: { [key: string]: chrome.storage.StorageChange }, areaName: string) => {
+    if (areaName === area && changes[key]) {
+      const { newValue, oldValue } = changes[key];
+      console.log(`[createStorageSync] ${area}.${key} changed:`, { newValue, oldValue });
+      onSync?.(newValue, oldValue);
+    }
+  };
+
+  // 添加监听器
+  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener(listener);
+    console.log(`[createStorageSync] Listener added for ${area}.${key}`);
+  } else {
+    console.warn(`[createStorageSync] chrome.storage not available, skipping listener for ${area}.${key}`);
+  }
+
+  // 返回取消监听的函数
+  return () => {
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+      chrome.storage.onChanged.removeListener(listener);
+      console.log(`[createStorageSync] Listener removed for ${area}.${key}`);
+    }
+  };
+};

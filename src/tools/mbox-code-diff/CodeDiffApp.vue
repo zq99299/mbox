@@ -20,24 +20,24 @@
           <!-- 语言选择按钮 -->
           <div class="sample-btn-wrapper">
             <button class="btn" @click="toggleLanguageMenu">
-              🌐 {{ languageDisplay }}
+              🌐 {{ codeDiffStore.languageDisplay }}
             </button>
             <!-- 语言菜单 -->
             <div class="sample-menu" v-show="showLanguageMenu" ref="languageMenu">
               <div class="sample-menu-header">选择语言</div>
-              <div class="sample-menu-item" @click="selectLanguage('json')" :class="{ 'active': selectedLanguage === 'json' }">JSON</div>
-              <div class="sample-menu-item" @click="selectLanguage('javascript')" :class="{ 'active': selectedLanguage === 'javascript' }">JavaScript</div>
-              <div class="sample-menu-item" @click="selectLanguage('typescript')" :class="{ 'active': selectedLanguage === 'typescript' }">TypeScript</div>
-              <div class="sample-menu-item" @click="selectLanguage('python')" :class="{ 'active': selectedLanguage === 'python' }">Python</div>
-              <div class="sample-menu-item" @click="selectLanguage('java')" :class="{ 'active': selectedLanguage === 'java' }">Java</div>
-              <div class="sample-menu-item" @click="selectLanguage('yaml')" :class="{ 'active': selectedLanguage === 'yaml' }">YAML</div>
-              <div class="sample-menu-item" @click="selectLanguage('xml')" :class="{ 'active': selectedLanguage === 'xml' }">XML</div>
-              <div class="sample-menu-item" @click="selectLanguage('plaintext')" :class="{ 'active': selectedLanguage === 'plaintext' }">纯文本</div>
+              <div class="sample-menu-item" @click="selectLanguage('json')" :class="{ 'active': codeDiffStore.selectedLanguage === 'json' }">JSON</div>
+              <div class="sample-menu-item" @click="selectLanguage('javascript')" :class="{ 'active': codeDiffStore.selectedLanguage === 'javascript' }">JavaScript</div>
+              <div class="sample-menu-item" @click="selectLanguage('typescript')" :class="{ 'active': codeDiffStore.selectedLanguage === 'typescript' }">TypeScript</div>
+              <div class="sample-menu-item" @click="selectLanguage('python')" :class="{ 'active': codeDiffStore.selectedLanguage === 'python' }">Python</div>
+              <div class="sample-menu-item" @click="selectLanguage('java')" :class="{ 'active': codeDiffStore.selectedLanguage === 'java' }">Java</div>
+              <div class="sample-menu-item" @click="selectLanguage('yaml')" :class="{ 'active': codeDiffStore.selectedLanguage === 'yaml' }">YAML</div>
+              <div class="sample-menu-item" @click="selectLanguage('xml')" :class="{ 'active': codeDiffStore.selectedLanguage === 'xml' }">XML</div>
+              <div class="sample-menu-item" @click="selectLanguage('plaintext')" :class="{ 'active': codeDiffStore.selectedLanguage === 'plaintext' }">纯文本</div>
             </div>
           </div>
           <!-- 输出格式切换按钮 -->
           <button class="btn" @click="toggleOutputFormat" title="切换显示模式">
-            {{ outputFormat === 'side-by-side' ? '📊 并排' : '📝 逐行' }}
+            {{ codeDiffStore.outputFormat === 'side-by-side' ? '📊 并排' : '📝 逐行' }}
           </button>
         </div>
         <div class="btn-group">
@@ -69,10 +69,10 @@
     <div class="status-bar">
       <div class="status-left">
         <div class="status-item">
-          <span class="status-text">语言: {{ languageDisplay }}</span>
+          <span class="status-text">语言: {{ codeDiffStore.languageDisplay }}</span>
         </div>
         <div class="status-item">
-          <span class="status-text">模式: {{ outputFormat === 'side-by-side' ? '并排' : '逐行' }}</span>
+          <span class="status-text">模式: {{ codeDiffStore.outputFormat === 'side-by-side' ? '并排' : '逐行' }}</span>
         </div>
       </div>
       <div class="status-right">
@@ -123,8 +123,8 @@
             v-if="oldCode || newCode"
             :old-string="oldCode"
             :new-string="newCode"
-            :language="selectedLanguage"
-            :output-format="outputFormat"
+            :language="codeDiffStore.selectedLanguage"
+            :output-format="codeDiffStore.outputFormat"
             :theme="themeStore.theme"
             :context="context"
             :diff-style="diffStyle"
@@ -170,20 +170,10 @@ import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { useThemeStore } from '../../stores/themeStore';
+import { useCodeDiffStore } from '../../stores/codeDiffStore';
 
 const themeStore = useThemeStore();
-
-/**
- * 语言类型枚举
- * 定义支持的语言类型
- */
-type LanguageType = 'json' | 'javascript' | 'typescript' | 'python' | 'java' | 'yaml' | 'xml' | 'plaintext';
-
-/**
- * 输出格式类型枚举
- * 定义的输出格式类型
- */
-type OutputFormatType = 'side-by-side' | 'line-by-line';
+const codeDiffStore = useCodeDiffStore();
 
 /**
  * 活动标签页类型枚举
@@ -227,18 +217,6 @@ const oldCode = ref<string>('');
  * @type {Ref<string>}
  */
 const newCode = ref<string>('');
-
-/**
- * 选中的语言
- * @type {Ref<LanguageType>}
- */
-const selectedLanguage = ref<LanguageType>('json');
-
-/**
- * 输出格式
- * @type {Ref<OutputFormatType>}
- */
-const outputFormat = ref<OutputFormatType>('side-by-side');
 
 /**
  * 对比上下文行数
@@ -410,29 +388,6 @@ const rightPanelButtons = computed<ButtonConfig[]>(() => [
 ]);
 
 // ====================================
-// 计算属性
-// ====================================
-
-/**
- * 语言显示名称
- * @description 根据选中的语言返回显示名称
- * @type {ComputedRef<string>}
- */
-const languageDisplay = computed<string>(() => {
-  const languageMap: Record<LanguageType, string> = {
-    'json': 'JSON',
-    'javascript': 'JavaScript',
-    'typescript': 'TypeScript',
-    'python': 'Python',
-    'java': 'Java',
-    'yaml': 'YAML',
-    'xml': 'XML',
-    'plaintext': '纯文本'
-  };
-  return languageMap[selectedLanguage.value] || selectedLanguage.value;
-});
-
-// ====================================
 // 监听器
 // ====================================
 
@@ -470,10 +425,9 @@ watch(activeTab, (newVal) => {
 
 /**
  * 组件挂载后初始化
- * @description 加载设置、设置事件监听器、URL 数据和 Diff 高度
+ * @description 设置事件监听器、URL 数据和 Diff 高度
  */
 onMounted(() => {
-  loadSettings();
   setupEventListeners();
   loadUrlData();
   updateDiffMaxHeight();
@@ -487,42 +441,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateDiffMaxHeight);
 });
-
-// ====================================
-// 设置相关方法
-// ====================================
-
-/**
- * 加载设置
- * @description 从 localStorage 加载代码对比设置
- */
-const loadSettings = (): void => {
-  try {
-    const savedSettings = localStorage.getItem('codeDiffSettings');
-    if (savedSettings) {
-      const parsed = JSON.parse(savedSettings);
-      selectedLanguage.value = parsed.selectedLanguage || 'json';
-      outputFormat.value = parsed.outputFormat || 'side-by-side';
-    }
-  } catch (error) {
-    console.warn('加载设置失败:', error);
-  }
-};
-
-/**
- * 保存设置
- * @description 将当前设置保存到 localStorage
- */
-const saveSettings = (): void => {
-  try {
-    localStorage.setItem('codeDiffSettings', JSON.stringify({
-      selectedLanguage: selectedLanguage.value,
-      outputFormat: outputFormat.value
-    }));
-  } catch (error) {
-    console.warn('保存设置失败:', error);
-  }
-};
 
 // ====================================
 // 事件监听方法
@@ -599,19 +517,18 @@ const toggleLanguageMenu = (): void => {
  * @description 在并排和逐行格式之间切换
  */
 const toggleOutputFormat = (): void => {
-  outputFormat.value = outputFormat.value === 'side-by-side' ? 'line-by-line' : 'side-by-side';
-  saveSettings();
+  const newFormat = codeDiffStore.outputFormat === 'side-by-side' ? 'line-by-line' : 'side-by-side';
+  codeDiffStore.setOutputFormat(newFormat);
 };
 
 /**
  * 选择语言
  * @description 选择指定的语言并关闭菜单
- * @param {LanguageType} language - 要选择的语言类型
+ * @param {any} language - 要选择的语言类型
  */
-const selectLanguage = (language: LanguageType): void => {
-  selectedLanguage.value = language;
+const selectLanguage = (language: any): void => {
+  codeDiffStore.setLanguage(language);
   showLanguageMenu.value = false;
-  saveSettings();
 };
 
 // ====================================
@@ -726,7 +643,7 @@ console.log(greet(user, 'Hi'));`
  * @description 格式化左侧的 JSON 代码
  */
 const formatLeftCode = (): void => {
-  if (selectedLanguage.value === 'json') {
+  if (codeDiffStore.selectedLanguage === 'json') {
     formatJson('left');
   } else {
     showSuccess('格式化功能仅支持 JSON');
@@ -738,7 +655,7 @@ const formatLeftCode = (): void => {
  * @description 格式化右侧的 JSON 代码
  */
 const formatRightCode = (): void => {
-  if (selectedLanguage.value === 'json') {
+  if (codeDiffStore.selectedLanguage === 'json') {
     formatJson('right');
   } else {
     showSuccess('格式化功能仅支持 JSON');

@@ -57,8 +57,8 @@
         </div>
         <div class="btn-group">
           <!-- 主题切换按钮 -->
-          <button class="btn" @click="toggleTheme">
-            <span v-if="theme === 'dark'">☀️ 亮色</span>
+          <button class="btn" @click="themeStore.toggleTheme">
+            <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
           </button>
         </div>
@@ -125,7 +125,7 @@
             :new-string="newCode"
             :language="selectedLanguage"
             :output-format="outputFormat"
-            :theme="theme"
+            :theme="themeStore.theme"
             :context="context"
             :diff-style="diffStyle"
             :max-height="diffMaxHeight"
@@ -169,6 +169,9 @@ import { CodeDiff } from 'v-code-diff';
 import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
+import { useThemeStore } from '../../stores/themeStore';
+
+const themeStore = useThemeStore();
 
 /**
  * 语言类型枚举
@@ -236,12 +239,6 @@ const selectedLanguage = ref<LanguageType>('json');
  * @type {Ref<OutputFormatType>}
  */
 const outputFormat = ref<OutputFormatType>('side-by-side');
-
-/**
- * 当前主题
- * @type {Ref<'light' | 'dark'>}
- */
-const theme = ref<'light' | 'dark'>('light');
 
 /**
  * 对比上下文行数
@@ -473,10 +470,9 @@ watch(activeTab, (newVal) => {
 
 /**
  * 组件挂载后初始化
- * @description 加载主题、设置、事件监听器、URL 数据和 Diff 高度
+ * @description 加载设置、设置事件监听器、URL 数据和 Diff 高度
  */
 onMounted(() => {
-  loadTheme();
   loadSettings();
   setupEventListeners();
   loadUrlData();
@@ -493,69 +489,6 @@ onBeforeUnmount(() => {
 });
 
 // ====================================
-// 主题相关方法
-// ====================================
-
-/**
- * 加载主题
- * @description 从 Chrome 存储或 localStorage 加载主题设置
- */
-const loadTheme = (): void => {
-  try {
-    if (chrome && chrome.storage && chrome.storage.sync) {
-      chrome.storage.sync.get('theme', (result) => {
-        const themeValue = (result && typeof result === 'object' && 'theme' in result) ? result.theme : null;
-        theme.value = (themeValue === 'light' || themeValue === 'dark') ? themeValue : 'light';
-        updateThemeUI();
-      });
-    } else {
-      const savedTheme = localStorage.getItem('theme');
-      theme.value = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light';
-      updateThemeUI();
-    }
-  } catch (error) {
-    console.error('加载主题失败:', error);
-    theme.value = 'light';
-    updateThemeUI();
-  }
-};
-
-/**
- * 更新 UI 主题样式
- * @description 根据当前主题状态，为 document.body 添加或移除 'dark' 类
- */
-const updateThemeUI = (): void => {
-  if (theme.value === 'dark') {
-    document.body.classList.add('dark');
-  } else {
-    document.body.classList.remove('dark');
-  }
-};
-
-/**
- * 切换主题
- * @description 在亮色和深色主题之间切换，并保存到存储
- */
-const toggleTheme = (): void => {
-  const newTheme = theme.value === 'light' ? 'dark' : 'light';
-  try {
-    if (chrome && chrome.storage && chrome.storage.sync) {
-      chrome.storage.sync.set({ 'theme': newTheme }, () => {
-        theme.value = newTheme;
-        updateThemeUI();
-      });
-    } else {
-      localStorage.setItem('theme', newTheme);
-      theme.value = newTheme;
-      updateThemeUI();
-    }
-  } catch (error) {
-    theme.value = newTheme;
-    updateThemeUI();
-  }
-};
-
-// ====================================
 // 设置相关方法
 // ====================================
 
@@ -570,8 +503,6 @@ const loadSettings = (): void => {
       const parsed = JSON.parse(savedSettings);
       selectedLanguage.value = parsed.selectedLanguage || 'json';
       outputFormat.value = parsed.outputFormat || 'side-by-side';
-      theme.value = parsed.theme || 'light';
-      updateThemeUI();
     }
   } catch (error) {
     console.warn('加载设置失败:', error);
@@ -586,8 +517,7 @@ const saveSettings = (): void => {
   try {
     localStorage.setItem('codeDiffSettings', JSON.stringify({
       selectedLanguage: selectedLanguage.value,
-      outputFormat: outputFormat.value,
-      theme: theme.value
+      outputFormat: outputFormat.value
     }));
   } catch (error) {
     console.warn('保存设置失败:', error);

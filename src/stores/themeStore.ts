@@ -8,7 +8,7 @@
  */
 
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { createChromeStorageAdapter } from './adapters/chromeStorageAdapter';
 
 /**
@@ -53,6 +53,12 @@ export const useThemeStore = defineStore('theme', () => {
    * @default 'light'
    */
   const theme = ref<ThemeType>('light');
+
+  /**
+   * 是否已初始化监听器
+   * 用于确保只添加一次 chrome.storage 监听器
+   */
+  let isListenerInitialized = false;
 
   // ====================================
   // 计算属性
@@ -100,8 +106,8 @@ export const useThemeStore = defineStore('theme', () => {
    * ```
    */
   const setTheme = (newTheme: ThemeType): void => {
+    console.log('[themeStore] setTheme called:', newTheme);
     theme.value = newTheme;
-    updateThemeUI();
   };
 
   /**
@@ -117,8 +123,68 @@ export const useThemeStore = defineStore('theme', () => {
    */
   const toggleTheme = (): void => {
     const newTheme: ThemeType = theme.value === 'light' ? 'dark' : 'light';
+    console.log('[themeStore] toggleTheme called, current:', theme.value, 'new:', newTheme);
     setTheme(newTheme);
   };
+
+  // ====================================
+  // 监听器和初始化
+  // ====================================
+
+  /**
+   * 初始化主题监听器
+   * 只在第一次调用时执行
+   */
+  const initializeListeners = (): void => {
+    if (isListenerInitialized) {
+      console.log('[themeStore] initializeListeners: already initialized, skipping');
+      return;
+    }
+
+    console.log('[themeStore] initializeListeners: starting initialization');
+
+    // 监听主题变化，自动更新 UI
+    watch(theme, (newTheme, oldTheme) => {
+      console.log('[themeStore] watch: theme changed from', oldTheme, 'to', newTheme);
+      updateThemeUI();
+    });
+
+    // 初始化 UI
+    console.log('[themeStore] initializeListeners: calling updateThemeUI with theme:', theme.value);
+    updateThemeUI();
+
+    // 监听 chrome.storage 变化，实现跨页面同步
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+        console.log('[themeStore] initializeListeners: adding chrome.storage.onChanged listener');
+        const storageListener = (changes: { [key: string]: chrome.storage.StorageChange }, areaName: string) => {
+          console.log('[themeStore] chrome.storage.onChanged triggered:', { changes, areaName });
+          if (areaName === 'sync' && changes.theme) {
+            const newValue = changes.theme.newValue;
+            console.log('[themeStore] chrome.storage.onChanged: newValue:', newValue);
+            
+            // newValue 可能是对象 {theme: 'dark'} 或字符串 'dark'
+            const newTheme = typeof newValue === 'string' ? newValue : (newValue as any)?.theme;
+            console.log('[themeStore] chrome.storage.onChanged: extracted theme:', newTheme);
+            
+            if (newTheme === 'light' || newTheme === 'dark') {
+              console.log('[themeStore] chrome.storage.onChanged: updating theme.value to', newTheme);
+              theme.value = newTheme;
+            } else {
+              console.warn('[themeStore] chrome.storage.onChanged: invalid theme value:', newTheme);
+            }
+          }
+        };
+        chrome.storage.onChanged.addListener(storageListener);
+      } else {
+        console.warn('[themeStore] initializeListeners: chrome.storage not available');
+      }
+
+    isListenerInitialized = true;
+    console.log('[themeStore] initializeListeners: completed');
+  };
+
+  // 初始化监听器
+  initializeListeners();
 
   // ====================================
   // 返回状态和方法
@@ -158,12 +224,20 @@ export const useThemeStore = defineStore('theme', () => {
      * 在数据从存储中恢复后调用
      */
     afterHydrate: (state: any) => {
+      console.log('[themeStore] afterHydrate: state loaded from storage:', state);
+      
+      // state 可能是整个 store 对象或只包含 theme 的对象
+      // 尝试从不同位置获取 theme 值
+      const themeValue = state?.theme || state?.store?.theme || state?.pinia?.state?.value?.theme;
+      console.log('[themeStore] afterHydrate: extracted theme value:', themeValue);
+      
       // 更新 UI 主题
-      if (state.theme === 'dark') {
+      if (themeValue === 'dark') {
         document.body.classList.add('dark');
       } else {
         document.body.classList.remove('dark');
       }
+      console.log('[themeStore] afterHydrate: UI updated with theme:', themeValue);
     }
   }
 });

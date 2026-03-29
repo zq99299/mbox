@@ -2,10 +2,12 @@
  * Chrome Storage 适配器
  *
  * 为 Pinia 持久化插件提供 Chrome Storage API 的自定义存储适配器
- * 解决 chrome.storage API 异步特性与 Pinia 持久化插件同步要求的兼容性问题
+ * 解决 chrome.storage API 异步特性与 Pinia 持久化插件的同步要求的兼容性问题
  *
  * @module stores/adapters/chromeStorageAdapter
  */
+
+
 
 /**
  * Chrome 存储区域类型
@@ -155,12 +157,12 @@ export const createChromeStorageAdapter = (area: ChromeStorageArea): StorageAdap
       // 异步持久化到 chrome.storage
       storage.set({ [key]: data }, () => {
         if (chrome.runtime.lastError) {
-          console.error(`Failed to save to ${area} storage:`, chrome.runtime.lastError);
+          console.error(`[chromeStorageAdapter] Failed to save to ${area} storage:`, chrome.runtime.lastError);
         }
       });
     } catch (error) {
-      console.error(`Failed to parse value for ${area} storage:`, error);
-    }
+    console.error(`[chromeStorageAdapter] Failed to parse value for ${area} storage:`, error);
+  }
   };
 
   /**
@@ -177,7 +179,7 @@ export const createChromeStorageAdapter = (area: ChromeStorageArea): StorageAdap
     // 异步从 chrome.storage 中删除
     storage.remove(key, () => {
       if (chrome.runtime.lastError) {
-        console.error(`Failed to remove from ${area} storage:`, chrome.runtime.lastError);
+        console.error(`[chromeStorageAdapter] Failed to remove from ${area} storage:`, chrome.runtime.lastError);
       }
     });
   };
@@ -213,7 +215,7 @@ export const initStorageCache = async (area: ChromeStorageArea): Promise<void> =
     const data = await storage.get(null);
     setCache(area, data);
   } catch (error) {
-    console.error(`Failed to initialize ${area} storage cache:`, error);
+    console.error(`[chromeStorageAdapter] Failed to initialize ${area} storage cache:`, error);
     // 初始化失败时使用空缓存
     setCache(area, {});
   }

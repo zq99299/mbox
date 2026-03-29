@@ -7,6 +7,8 @@ import CodeDiffApp from './CodeDiffApp.vue';
 import pinia from '../../stores/index';
 import { initAppStorage } from '../../stores/utils/storageInitializer';
 
+import '../../utils/logger'
+
 /**
  * 初始化应用
  *
@@ -30,4 +32,3 @@ const initApp = async (): Promise<void> => {
 initApp().catch(error => {
   console.error('Failed to initialize app:', error);
 });
-

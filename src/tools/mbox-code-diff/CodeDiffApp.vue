@@ -6,15 +6,19 @@
       <div class="title-section">
         <span class="logo-icon">⚡</span>
         <div class="title-text">
-          <div class="title-main">Code Diff</div>
-          <div class="title-sub">代码对比 · 语法高亮 · 多语言支持</div>
+          <div class="title-main">
+            Code Diff
+          </div>
+          <div class="title-sub">
+            代码对比 · 语法高亮 · 多语言支持
+          </div>
         </div>
       </div>
       <!-- 操作按钮组 -->
       <div class="actions">
         <div class="btn-group">
           <!-- 切换视图按钮 -->
-          <button class="btn" @click="activeTab = activeTab === 'input' ? 'diff' : 'input'" title="切换视图">
+          <button class="btn" title="切换视图" @click="activeTab = activeTab === 'input' ? 'diff' : 'input'">
             {{ activeTab === 'input' ? '🔍 对比' : '📝 输入' }}
           </button>
           <!-- 语言选择按钮 -->
@@ -23,20 +27,38 @@
               🌐 {{ codeDiffStore.languageDisplay }}
             </button>
             <!-- 语言菜单 -->
-            <div class="sample-menu" v-show="showLanguageMenu" ref="languageMenu">
-              <div class="sample-menu-header">选择语言</div>
-              <div class="sample-menu-item" @click="selectLanguage('json')" :class="{ 'active': codeDiffStore.selectedLanguage === 'json' }">JSON</div>
-              <div class="sample-menu-item" @click="selectLanguage('javascript')" :class="{ 'active': codeDiffStore.selectedLanguage === 'javascript' }">JavaScript</div>
-              <div class="sample-menu-item" @click="selectLanguage('typescript')" :class="{ 'active': codeDiffStore.selectedLanguage === 'typescript' }">TypeScript</div>
-              <div class="sample-menu-item" @click="selectLanguage('python')" :class="{ 'active': codeDiffStore.selectedLanguage === 'python' }">Python</div>
-              <div class="sample-menu-item" @click="selectLanguage('java')" :class="{ 'active': codeDiffStore.selectedLanguage === 'java' }">Java</div>
-              <div class="sample-menu-item" @click="selectLanguage('yaml')" :class="{ 'active': codeDiffStore.selectedLanguage === 'yaml' }">YAML</div>
-              <div class="sample-menu-item" @click="selectLanguage('xml')" :class="{ 'active': codeDiffStore.selectedLanguage === 'xml' }">XML</div>
-              <div class="sample-menu-item" @click="selectLanguage('plaintext')" :class="{ 'active': codeDiffStore.selectedLanguage === 'plaintext' }">纯文本</div>
+            <div v-show="showLanguageMenu" ref="languageMenu" class="sample-menu">
+              <div class="sample-menu-header">
+                选择语言
+              </div>
+              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'json' }" @click="selectLanguage('json')">
+                JSON
+              </div>
+              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'javascript' }" @click="selectLanguage('javascript')">
+                JavaScript
+              </div>
+              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'typescript' }" @click="selectLanguage('typescript')">
+                TypeScript
+              </div>
+              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'python' }" @click="selectLanguage('python')">
+                Python
+              </div>
+              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'java' }" @click="selectLanguage('java')">
+                Java
+              </div>
+              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'yaml' }" @click="selectLanguage('yaml')">
+                YAML
+              </div>
+              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'xml' }" @click="selectLanguage('xml')">
+                XML
+              </div>
+              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'plaintext' }" @click="selectLanguage('plaintext')">
+                纯文本
+              </div>
             </div>
           </div>
           <!-- 输出格式切换按钮 -->
-          <button class="btn" @click="toggleOutputFormat" title="切换显示模式">
+          <button class="btn" title="切换显示模式" @click="toggleOutputFormat">
             {{ codeDiffStore.outputFormat === 'side-by-side' ? '📊 并排' : '📝 逐行' }}
           </button>
         </div>
@@ -47,11 +69,19 @@
               📄 示例数据
             </button>
             <!-- 示例数据菜单 -->
-            <div class="sample-menu" v-show="showSampleMenu" ref="sampleMenu">
-              <div class="sample-menu-header">选择示例数据</div>
-              <div class="sample-menu-item" @click="loadSampleData('simple-json')">简单 JSON 对比</div>
-              <div class="sample-menu-item" @click="loadSampleData('complex-json')">复杂 JSON 对比</div>
-              <div class="sample-menu-item" @click="loadSampleData('javascript')">JavaScript 代码对比</div>
+            <div v-show="showSampleMenu" ref="sampleMenu" class="sample-menu">
+              <div class="sample-menu-header">
+                选择示例数据
+              </div>
+              <div class="sample-menu-item" @click="loadSampleData('simple-json')">
+                简单 JSON 对比
+              </div>
+              <div class="sample-menu-item" @click="loadSampleData('complex-json')">
+                复杂 JSON 对比
+              </div>
+              <div class="sample-menu-item" @click="loadSampleData('javascript')">
+                JavaScript 代码对比
+              </div>
             </div>
           </div>
         </div>
@@ -76,7 +106,7 @@
         </div>
       </div>
       <div class="status-right">
-        <div class="status-item" v-if="lastUpdateTime" title="最后更新时间">
+        <div v-if="lastUpdateTime" class="status-item" title="最后更新时间">
           <span class="status-icon">🕐</span>
           <span class="status-text">{{ lastUpdateTime }}</span>
         </div>
@@ -86,38 +116,50 @@
     <!-- 内容区域：输入和对比 -->
     <div class="content-area">
       <!-- 输入视图：左右代码输入 -->
-      <div v-show="activeTab === 'input'" class="split-view" id="splitView">
+      <div v-show="activeTab === 'input'" id="splitView" class="split-view">
         <!-- 左侧面板：旧代码 -->
-        <div class="panel" id="leftPanel">
+        <div id="leftPanel" class="panel">
           <div class="panel-header">
             <div class="panel-header-left">
               <span>📝</span> 旧代码
             </div>
-            <div class="panel-header-right" ref="leftPanelHeaderRightRef">
+            <div ref="leftPanelHeaderRightRef" class="panel-header-right">
               <responsive-button-group :buttons="leftPanelButtons" :min-visible-buttons="2" :parent-container-ref="leftPanelHeaderRightRef" />
             </div>
-            <input type="file" ref="leftFileInput" accept=".json,.js,.py,.ts,.yaml,.yml,.xml,.txt" @change="handleLeftFileUpload" style="display: none;" />
+            <input
+              ref="leftFileInput"
+              type="file"
+              accept=".json,.js,.py,.ts,.yaml,.yml,.xml,.txt"
+              style="display: none;"
+              @change="handleLeftFileUpload"
+            >
           </div>
-          <textarea id="old-code-input" v-model="oldCode" placeholder="输入旧代码..."></textarea>
+          <textarea id="old-code-input" v-model="oldCode" placeholder="输入旧代码..." />
         </div>
         <!-- 右侧面板：新代码 -->
-        <div class="panel" id="rightPanel">
+        <div id="rightPanel" class="panel">
           <div class="panel-header">
             <div class="panel-header-left">
               <span>📝</span> 新代码
             </div>
-            <div class="panel-header-right" ref="rightPanelHeaderRightRef">
+            <div ref="rightPanelHeaderRightRef" class="panel-header-right">
               <responsive-button-group :buttons="rightPanelButtons" :min-visible-buttons="2" :parent-container-ref="rightPanelHeaderRightRef" />
             </div>
-            <input type="file" ref="rightFileInput" accept=".json,.js,.py,.ts,.yaml,.yml,.xml,.txt" @change="handleRightFileUpload" style="display: none;" />
+            <input
+              ref="rightFileInput"
+              type="file"
+              accept=".json,.js,.py,.ts,.yaml,.yml,.xml,.txt"
+              style="display: none;"
+              @change="handleRightFileUpload"
+            >
           </div>
-          <textarea id="new-code-input" v-model="newCode" placeholder="输入新代码..."></textarea>
+          <textarea id="new-code-input" v-model="newCode" placeholder="输入新代码..." />
         </div>
       </div>
 
       <!-- 对比视图：显示差异结果 -->
       <div v-show="activeTab === 'diff'" class="diff-section-full">
-        <div class="diff-output" id="diffOutput">
+        <div id="diffOutput" class="diff-output">
           <!-- Code Diff 组件 -->
           <code-diff
             v-if="oldCode || newCode"
@@ -129,20 +171,19 @@
             :context="context"
             :diff-style="diffStyle"
             :max-height="diffMaxHeight"
-            @diff="handleDiff"
           >
             <!-- 自定义统计信息插槽 -->
             <template #stat="{ stat }">
               <div class="custom-stat">
                 <div class="stat-item">
                   <span class="stat-icon" :class="{ 'has-changes': stat.additionsNum > 0 || stat.deletionsNum > 0 }">
-                        {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '📊' : '✅' }}
-                      </span>
+                    {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '📊' : '✅' }}
+                  </span>
                   <span class="stat-text">
-                        {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '有差异' : '无差异' }}
-                      </span>
+                    {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '有差异' : '无差异' }}
+                  </span>
                 </div>
-                <div class="stat-item" v-if="stat.additionsNum > 0 || stat.deletionsNum > 0">
+                <div v-if="stat.additionsNum > 0 || stat.deletionsNum > 0" class="stat-item">
                   <span class="stat-add">+{{ stat.additionsNum }}</span>
                   <span class="stat-del">-{{ stat.deletionsNum }}</span>
                 </div>
@@ -151,8 +192,12 @@
           </code-diff>
           <!-- 空状态：提示用户输入代码 -->
           <div v-else class="empty-state">
-            <div class="empty-icon">📋</div>
-            <div class="empty-text">请输入代码以开始对比</div>
+            <div class="empty-icon">
+              📋
+            </div>
+            <div class="empty-text">
+              请输入代码以开始对比
+            </div>
           </div>
         </div>
       </div>
@@ -171,6 +216,7 @@ import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { useThemeStore } from '../../stores/themeStore';
 import { useCodeDiffStore } from '../../stores/codeDiffStore';
+import type { LanguageType } from '../../stores/codeDiffStore';
 
 const themeStore = useThemeStore();
 const codeDiffStore = useCodeDiffStore();
@@ -479,14 +525,14 @@ const loadUrlData = (): void => {
   if (oldParam) {
     try {
       oldCode.value = decodeURIComponent(oldParam);
-    } catch (e) {
+    } catch {
       showError('无法解析URL参数中的旧代码');
     }
   }
   if (newParam) {
     try {
       newCode.value = decodeURIComponent(newParam);
-    } catch (e) {
+    } catch {
       showError('无法解析URL参数中的新代码');
     }
   }
@@ -524,31 +570,13 @@ const toggleOutputFormat = (): void => {
 /**
  * 选择语言
  * @description 选择指定的语言并关闭菜单
- * @param {any} language - 要选择的语言类型
+ * @param language - 要选择的语言类型
  */
-const selectLanguage = (language: any): void => {
+const selectLanguage = (language: LanguageType): void => {
   codeDiffStore.setLanguage(language);
   showLanguageMenu.value = false;
 };
 
-// ====================================
-// Diff 处理方法
-// ====================================
-
-/**
- * 处理 Diff 结果
- * @description 处理代码对比的结果统计
- * @param {any} result - Diff 结果对象
- */
-/**
- * 处理 diff 结果
- * @param {DiffResult} result - diff 结果
- */
-const handleDiff = (result: any): void => {
-  if (result && result.stat) {
-    const stat = result.stat;
-  }
-};
 
 // ====================================
 // 示例数据方法
@@ -721,7 +749,7 @@ const copyToClipboard = async (text: string): Promise<void> => {
     }
     await navigator.clipboard.writeText(text);
     showSuccess('复制成功!');
-  } catch (error) {
+  } catch {
     showError('复制失败，请手动复制');
   }
 };
@@ -735,7 +763,7 @@ const pasteToLeft = async (): Promise<void> => {
     const text = await navigator.clipboard.readText();
     oldCode.value = text;
     showSuccess('粘贴成功!');
-  } catch (error) {
+  } catch {
     showError('粘贴失败，请手动粘贴');
   }
 };
@@ -749,7 +777,7 @@ const pasteToRight = async (): Promise<void> => {
     const text = await navigator.clipboard.readText();
     newCode.value = text;
     showSuccess('粘贴成功!');
-  } catch (error) {
+  } catch {
     showError('粘贴失败，请手动粘贴');
   }
 };

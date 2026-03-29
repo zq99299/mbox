@@ -4,17 +4,60 @@
     <!-- 主题切换按钮：点击切换亮色/深色主题 -->
     <button class="btn icon-btn theme-toggle" @click="themeStore.toggleTheme">
       <!-- SVG 图标：根据当前主题显示不同的图标 -->
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <!-- 深色主题显示月亮图标 -->
-        <circle v-if="themeStore.theme === 'dark'" cx="12" cy="12" r="5"></circle>
-        <line v-if="themeStore.theme === 'dark'" x1="12" y1="1" x2="12" y2="3"></line>
-        <line v-if="themeStore.theme === 'dark'" x1="12" y1="21" x2="12" y2="23"></line>
-        <line v-if="themeStore.theme === 'dark'" x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-        <line v-if="themeStore.theme === 'dark'" x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        <line v-if="themeStore.theme === 'dark'" x1="1" y1="12" x2="3" y2="12"></line>
+        <circle
+          v-if="themeStore.theme === 'dark'"
+          cx="12"
+          cy="12"
+          r="5"
+        />
+        <line
+          v-if="themeStore.theme === 'dark'"
+          x1="12"
+          y1="1"
+          x2="12"
+          y2="3"
+        />
+        <line
+          v-if="themeStore.theme === 'dark'"
+          x1="12"
+          y1="21"
+          x2="12"
+          y2="23"
+        />
+        <line
+          v-if="themeStore.theme === 'dark'"
+          x1="4.22"
+          y1="4.22"
+          x2="5.64"
+          y2="5.64"
+        />
+        <line
+          v-if="themeStore.theme === 'dark'"
+          x1="18.36"
+          y1="5.64"
+          x2="19.78"
+          y2="4.22"
+        />
+        <line
+          v-if="themeStore.theme === 'dark'"
+          x1="1"
+          y1="12"
+          x2="3"
+          y2="12"
+        />
         <!-- 亮色主题显示太阳图标 -->
-        <path v-else d="M21 12.79A9 9 0 1 11.21 3 7 0 0 21 12.79z"></path>
+        <path v-else d="M21 12.79A9 9 0 1 11.21 3 7 0 0 21 12.79z" />
       </svg>
       <!-- 按钮文字：根据当前主题显示对应的切换提示 -->
       <span>{{ themeStore.theme === 'dark' ? '亮色' : '深色' }}</span>
@@ -25,8 +68,12 @@
       <div class="title-section">
         <span class="logo-icon">🧰</span>
         <div class="title-text">
-          <div class="title-main">mbox</div>
-          <div class="title-sub">开发者必备工具集</div>
+          <div class="title-main">
+            mbox
+          </div>
+          <div class="title-sub">
+            开发者必备工具集
+          </div>
         </div>
       </div>
     </div>
@@ -35,23 +82,33 @@
     <div class="tools-grid">
       <!-- 工具卡片：遍历渲染每个工具 -->
       <div
-          v-for="tool in tools"
-          :key="tool.id"
-          class="tool-card"
-          :class="{ 'coming-soon': tool.comingSoon }"
-          @click="!tool.comingSoon && openTool(tool)"
+        v-for="tool in tools"
+        :key="tool.id"
+        class="tool-card"
+        :class="{ 'coming-soon': tool.comingSoon }"
+        @click="!tool.comingSoon && openTool(tool)"
       >
         <!-- 工具图标 -->
-        <div class="tool-icon">{{ tool.icon }}</div>
+        <div class="tool-icon">
+          {{ tool.icon }}
+        </div>
         <!-- 工具信息：名称和描述 -->
         <div class="tool-info">
-          <div class="tool-name">{{ tool.name }}</div>
-          <div class="tool-desc">{{ tool.description }}</div>
+          <div class="tool-name">
+            {{ tool.name }}
+          </div>
+          <div class="tool-desc">
+            {{ tool.description }}
+          </div>
         </div>
         <!-- 箭头图标：仅对可用工具显示 -->
-        <div class="arrow" v-if="!tool.comingSoon">→</div>
+        <div v-if="!tool.comingSoon" class="arrow">
+          →
+        </div>
         <!-- 敬请期待徽章：仅对未发布工具显示 -->
-        <div class="coming-soon-badge" v-if="tool.comingSoon">敬请期待</div>
+        <div v-if="tool.comingSoon" class="coming-soon-badge">
+          敬请期待
+        </div>
       </div>
     </div>
 

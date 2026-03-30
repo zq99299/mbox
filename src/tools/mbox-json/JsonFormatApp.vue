@@ -32,8 +32,8 @@
           </div>
         </div>
         <div class="btn-group">
-          <button class="btn" @click="toggleTheme">
-            <span v-if="theme === 'dark'">☀️ 亮色</span>
+          <button class="btn" @click="themeStore.toggleTheme">
+            <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
           </button>
           <button class="btn" title="设置" @click="toggleSettings">
@@ -202,10 +202,9 @@
     </div>
 
     <settings-panel 
-      v-model="jsonSettings" 
+      v-model="jsonStore.settings" 
       :is-open="showSettings"
       @close="toggleSettings"
-      @theme-change="handleThemeChange"
     />
     <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings" />
 
@@ -214,15 +213,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed } from 'vue';
 import VueJsonPretty from 'vue-json-pretty';
 import 'vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
-import { uiSettingsToModelValue, getDefaultModelValue } from './utils/settingsConverter';
+import { uiSettingsToModelValue } from './utils/settingsConverter';
 import type { ModelValue, SortOrder, JsonNode } from './types';
+import { useJsonStore } from '../../stores/jsonStore';
+import { useThemeStore } from '../../stores/themeStore';
 
 /**
  * JSON 格式化应用组件
@@ -232,6 +233,13 @@ import type { ModelValue, SortOrder, JsonNode } from './types';
 defineOptions({
   name: 'JsonFormatApp'
 });
+
+// ====================================
+// Store 实例
+// ====================================
+
+const jsonStore = useJsonStore();
+const themeStore = useThemeStore();
 
 // ====================================
 // 响应式状态
@@ -273,14 +281,11 @@ const currentSortOrder = ref<SortOrder>('default');
 const worker = ref<Worker | null>(null);
 
 /**
- * 解析后的 JSON 数据
+ * 解析后的 JSON 数据（运行时状态，不持久化）
  */
-const parsedData = ref<unknown>(null);
+const parsedData = ref<string | number | boolean | unknown[] | Record<string, unknown> | null>(null);
 
-/**
- * 当前主题
- */
-const theme = ref<'light' | 'dark'>('light');
+
 
 /**
  * 是否正在加载
@@ -333,9 +338,9 @@ const objectCount = ref<number>(0);
 const arrayCount = ref<number>(0);
 
 /**
- * JSON 设置选项
+ * JSON 设置选项（从 jsonStore 获取）
  */
-const jsonSettings = ref<ModelValue>(getDefaultModelValue());
+const jsonSettings = computed<ModelValue>(() => uiSettingsToModelValue(jsonStore.settings));
 
 /**
  * 选中的节点路径
@@ -476,17 +481,6 @@ watch(
   }
 );
 
-/**
- * 监听主题变化，更新 UI
- */
-watch(
-  () => jsonSettings.value.theme,
-  (newVal) => {
-    theme.value = newVal;
-    updateThemeUI();
-  }
-);
-
 // ====================================
 // 生命周期钩子
 // ====================================
@@ -495,9 +489,6 @@ watch(
  * 组件挂载时执行
  */
 onMounted(() => {
-  loadTheme();
-  loadSettings();
-  console.log('当前 jsonSettings 配置:', jsonSettings.value);
   setupEventListeners();
   initWorker();
   loadUrlData();
@@ -540,38 +531,13 @@ const loadUrlData = (): void => {
 };
 
 /**
- * 加载设置
- * 从 localStorage 加载保存的设置，并转换为 modelValue 格式
- */
-const loadSettings = (): void => {
-  try {
-    const savedSettings = localStorage.getItem('jsonSettings');
-    if (savedSettings) {
-      const uiSettings = JSON.parse(savedSettings);
-      jsonSettings.value = uiSettingsToModelValue(uiSettings);
-      theme.value = jsonSettings.value.theme;
-      updateThemeUI();
-    }
-  } catch (error) {
-    console.warn('加载设置失败:', error);
-  }
-};
-
-/**
  * 切换设置面板显示状态
  */
 const toggleSettings = (): void => {
   showSettings.value = !showSettings.value;
 };
 
-/**
- * 处理主题变化
- * @param {'light' | 'dark'} newTheme - 新主题
- */
-const handleThemeChange = (newTheme: 'light' | 'dark'): void => {
-  theme.value = newTheme;
-  updateThemeUI();
-};
+
 
 /**
  * 检查是否为 URL
@@ -609,62 +575,7 @@ const openLink = (url: string): void => {
   }
 };
 
-/**
- * 加载主题
- */
-const loadTheme = (): void => {
-  try {
-    if (chrome && chrome.storage && chrome.storage.sync) {
-      chrome.storage.sync.get('theme', (result) => {
-        const savedTheme = (result && result.theme) || 'light';
-        theme.value = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light';
-        updateThemeUI();
-      });
-    } else {
-      const savedTheme = localStorage.getItem('theme');
-      theme.value = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light';
-      updateThemeUI();
-    }
-  } catch (error) {
-    console.error('加载主题失败:', error);
-    theme.value = 'light';
-    updateThemeUI();
-  }
-};
 
-/**
- * 更新主题 UI
- */
-const updateThemeUI = (): void => {
-  if (theme.value === 'dark') {
-    document.body.classList.add('dark');
-  } else {
-    document.body.classList.remove('dark');
-  }
-};
-
-/**
- * 切换主题
- */
-const toggleTheme = (): void => {
-  const newTheme = theme.value === 'light' ? 'dark' : 'light';
-  try {
-    if (chrome && chrome.storage && chrome.storage.sync) {
-      chrome.storage.sync.set({ 'theme': newTheme }, () => {
-        theme.value = newTheme;
-        updateThemeUI();
-      });
-    } else {
-      localStorage.setItem('theme', newTheme);
-      theme.value = newTheme;
-      updateThemeUI();
-    }
-  } catch (error) {
-    console.log('切换主题失败:', error);
-    theme.value = newTheme;
-    updateThemeUI();
-  }
-};
 
 /**
  * 设置事件监听器

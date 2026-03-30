@@ -8,7 +8,7 @@ declare module 'v-code-diff' {
     };
   }
 
-  export const CodeDiff: DefineComponent<{
+  export interface CodeDiffProps {
     oldString?: string;
     newString?: string;
     language?: string;
@@ -17,7 +17,11 @@ declare module 'v-code-diff' {
     context?: number;
     diffStyle?: 'word' | 'char';
     maxHeight?: string;
-  }, {}, {}, {}, {}, {
+  }
+
+  export const CodeDiff: DefineComponent<CodeDiffProps, {}, {}, {}, {}, {
     stat?: (props: StatSlotProps) => any;
   }>;
+
+  export default CodeDiff;
 }

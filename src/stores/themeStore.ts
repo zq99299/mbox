@@ -217,23 +217,8 @@ export const useThemeStore = defineStore('theme', () => {
      * 持久化后钩子
      * 在数据从存储中恢复后调用
      */
-    afterHydrate: (state: unknown) => {
-      console.log('[themeStore] afterHydrate: state loaded from storage:', state);
-      
-      // state 可能是整个 store 对象或只包含 theme 的对象
-      // 尝试从不同位置获取 theme 值
-      const themeValue = (state as { theme?: string; store?: { theme?: string }; pinia?: { state?: { value?: { theme?: string } } } })?.theme || 
-                        (state as { store?: { theme?: string } })?.store?.theme || 
-                        (state as { pinia?: { state?: { value?: { theme?: string } } } })?.pinia?.state?.value?.theme;
-      console.log('[themeStore] afterHydrate: extracted theme value:', themeValue);
-      
-      // 更新 UI 主题
-      if (themeValue === 'dark') {
-        document.body.classList.add('dark');
-      } else {
-        document.body.classList.remove('dark');
-      }
-      console.log('[themeStore] afterHydrate: UI updated with theme:', themeValue);
+    afterHydrate: (ctx: any) => {
+      console.log('[themeStore] afterHydrate: state loaded from storage:', ctx.store?.theme);
     }
   }
 });

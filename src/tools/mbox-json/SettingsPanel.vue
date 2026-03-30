@@ -51,10 +51,10 @@
           <div class="setting-item">
             <label class="setting-label">
               <span>缩进大小</span>
-              <span class="setting-value">{{ uiSettings.indent }}</span>
+              <span class="setting-value">{{ jsonStore.settings.indent }}</span>
             </label>
             <input
-              v-model.number="uiSettings.indent"
+              v-model.number="jsonStore.settings.indent"
               type="range"
               min="1"
               max="8"
@@ -67,7 +67,7 @@
               <span>显示标识线</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.showLine" type="checkbox">
+              <input v-model="jsonStore.settings.showLine" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
@@ -76,7 +76,7 @@
               <span>显示行号</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.showLineNumber" type="checkbox">
+              <input v-model="jsonStore.settings.showLineNumber" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
@@ -85,7 +85,7 @@
               <span>显示图标</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.showIcon" type="checkbox">
+              <input v-model="jsonStore.settings.showIcon" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
@@ -94,7 +94,7 @@
               <span>显示双引号</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.showDoubleQuotes" type="checkbox">
+              <input v-model="jsonStore.settings.showDoubleQuotes" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
@@ -103,7 +103,7 @@
               <span>折叠时显示长度</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.showLength" type="checkbox">
+              <input v-model="jsonStore.settings.showLength" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
@@ -112,7 +112,7 @@
               <span>可点击链接</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.clickableLinks" type="checkbox">
+              <input v-model="jsonStore.settings.clickableLinks" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
@@ -141,10 +141,10 @@
           <div class="setting-item">
             <label class="setting-label">
               <span>默认展开深度</span>
-              <span class="setting-value">{{ uiSettings.deepInfinity ? '∞' : uiSettings.deep }}</span>
+              <span class="setting-value">{{ jsonStore.deepDisplay }}</span>
             </label>
             <input
-              v-model.number="uiSettings.deep"
+              v-model.number="jsonStore.settings.deep"
               type="range"
               min="1"
               max="10"
@@ -152,17 +152,17 @@
               class="setting-range"
             >
             <label class="setting-checkbox">
-              <input v-model="uiSettings.deepInfinity" type="checkbox">
+              <input v-model="jsonStore.settings.deepInfinity" type="checkbox">
               <span>无限</span>
             </label>
           </div>
           <div class="setting-item">
             <label class="setting-label">
               <span>自动折叠阈值</span>
-              <span class="setting-value">{{ uiSettings.collapsedNodeLengthInfinity ? '∞' : uiSettings.collapsedNodeLength }}</span>
+              <span class="setting-value">{{ jsonStore.collapsedNodeLengthDisplay }}</span>
             </label>
             <input
-              v-model.number="uiSettings.collapsedNodeLength"
+              v-model.number="jsonStore.settings.collapsedNodeLength"
               type="range"
               min="10"
               max="1000"
@@ -170,7 +170,7 @@
               class="setting-range"
             >
             <label class="setting-checkbox">
-              <input v-model="uiSettings.collapsedNodeLengthInfinity" type="checkbox">
+              <input v-model="jsonStore.settings.collapsedNodeLengthInfinity" type="checkbox">
               <span>无限</span>
             </label>
           </div>
@@ -179,7 +179,7 @@
               <span>点击括号折叠</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.collapsedOnClickBrackets" type="checkbox">
+              <input v-model="jsonStore.settings.collapsedOnClickBrackets" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
@@ -210,17 +210,17 @@
               <span>启用虚拟滚动</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.virtual" type="checkbox">
+              <input v-model="jsonStore.settings.virtual" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
-          <div v-if="uiSettings.virtual" class="setting-item">
+          <div v-if="jsonStore.settings.virtual" class="setting-item">
             <label class="setting-label">
               <span>容器高度</span>
-              <span class="setting-value">{{ uiSettings.height }}px</span>
+              <span class="setting-value">{{ jsonStore.settings.height }}px</span>
             </label>
             <input
-              v-model.number="uiSettings.height"
+              v-model.number="jsonStore.settings.height"
               type="range"
               min="200"
               max="2000"
@@ -228,13 +228,13 @@
               class="setting-range"
             >
           </div>
-          <div v-if="uiSettings.virtual" class="setting-item">
+          <div v-if="jsonStore.settings.virtual" class="setting-item">
             <label class="setting-label">
               <span>节点高度</span>
-              <span class="setting-value">{{ uiSettings.itemHeight }}px</span>
+              <span class="setting-value">{{ jsonStore.settings.itemHeight }}px</span>
             </label>
             <input
-              v-model.number="uiSettings.itemHeight"
+              v-model.number="jsonStore.settings.itemHeight"
               type="range"
               min="10"
               max="50"
@@ -242,12 +242,12 @@
               class="setting-range"
             >
           </div>
-          <div v-if="uiSettings.virtual" class="setting-item">
+          <div v-if="jsonStore.settings.virtual" class="setting-item">
             <label class="setting-label">
               <span>动态高度</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.dynamicHeight" type="checkbox">
+              <input v-model="jsonStore.settings.dynamicHeight" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
@@ -279,11 +279,11 @@
             </label>
             <div class="setting-radio-group">
               <label class="setting-radio">
-                <input v-model="uiSettings.theme" type="radio" value="light">
+                <input v-model="themeStore.theme" type="radio" value="light">
                 <span>亮色</span>
               </label>
               <label class="setting-radio">
-                <input v-model="uiSettings.theme" type="radio" value="dark">
+                <input v-model="themeStore.theme" type="radio" value="dark">
                 <span>暗色</span>
               </label>
             </div>
@@ -293,7 +293,7 @@
               <span>自动去掉转义</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.autoUnescape" type="checkbox">
+              <input v-model="jsonStore.settings.autoUnescape" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
@@ -302,21 +302,21 @@
               <span>支持可编辑</span>
             </label>
             <label class="setting-toggle">
-              <input v-model="uiSettings.editable" type="checkbox">
+              <input v-model="jsonStore.settings.editable" type="checkbox">
               <span class="toggle-slider" />
             </label>
           </div>
-          <div v-if="uiSettings.editable" class="setting-item">
+          <div v-if="jsonStore.settings.editable" class="setting-item">
             <label class="setting-label">
               <span>触发编辑时机</span>
             </label>
             <div class="setting-radio-group">
               <label class="setting-radio">
-                <input v-model="uiSettings.editableTrigger" type="radio" value="click">
+                <input v-model="jsonStore.settings.editableTrigger" type="radio" value="click">
                 <span>单击</span>
               </label>
               <label class="setting-radio">
-                <input v-model="uiSettings.editableTrigger" type="radio" value="dblclick">
+                <input v-model="jsonStore.settings.editableTrigger" type="radio" value="dblclick">
                 <span>双击</span>
               </label>
             </div>
@@ -336,9 +336,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue';
-import { uiSettingsToModelValue, modelValueToUiSettings, getDefaultUiSettings } from './utils/settingsConverter';
-import type { UiSettings, ModelValue } from './types';
+import { ref } from 'vue';
+import { useJsonStore } from '../../stores/jsonStore';
+import { useThemeStore } from '../../stores/themeStore';
 
 /**
  * 设置面板组件
@@ -348,6 +348,13 @@ import type { UiSettings, ModelValue } from './types';
 defineOptions({
   name: 'SettingsPanel'
 });
+
+// ====================================
+// Store 实例
+// ====================================
+
+const jsonStore = useJsonStore();
+const themeStore = useThemeStore();
 
 // ====================================
 // 组件属性
@@ -362,10 +369,6 @@ interface SettingsPanelProps {
    * 是否打开设置面板
    */
   isOpen: boolean;
-  /**
-   * 模型值，用于双向绑定设置
-   */
-  modelValue: ModelValue;
 }
 
 /**
@@ -374,23 +377,15 @@ interface SettingsPanelProps {
  */
 interface SettingsPanelEmits {
   /**
-   * 更新模型值
-   */
-  (e: 'update:modelValue', value: ModelValue): void;
-  /**
    * 关闭面板
    */
   (e: 'close'): void;
-  /**
-   * 主题变化
-   */
-  (e: 'theme-change', value: 'light' | 'dark'): void;
 }
 
 /**
  * 组件属性
  */
-const props = defineProps<SettingsPanelProps>();
+defineProps<SettingsPanelProps>();
 
 /**
  * 组件事件
@@ -402,16 +397,6 @@ const emit = defineEmits<SettingsPanelEmits>();
 // ====================================
 
 /**
- * UI 设置
- */
-const uiSettings = ref<UiSettings>(getDefaultUiSettings());
-
-/**
- * 是否正在从 modelValue 更新
- */
-const isUpdatingFromModelValue = ref<boolean>(false);
-
-/**
  * 展开的分组
  */
 const expandedGroups = ref<{layout: boolean, collapse: boolean, virtual: boolean, other: boolean}>({
@@ -420,51 +405,6 @@ const expandedGroups = ref<{layout: boolean, collapse: boolean, virtual: boolean
   virtual: true,
   other: true
 });
-
-// ====================================
-// 监听器
-// ====================================
-
-/**
- * 监听 modelValue 变化，转换为 uiSettings
- */
-watch(
-  () => props.modelValue,
-  (newVal) => {
-    isUpdatingFromModelValue.value = true;
-    uiSettings.value = modelValueToUiSettings(newVal);
-    nextTick(() => {
-      isUpdatingFromModelValue.value = false;
-    });
-  },
-  { deep: true }
-);
-
-/**
- * 监听 UI 设置变化
- * @description 当 uiSettings 变化时，转换为 ModelValue 并触发更新事件，同时保存设置
- */
-watch(
-  uiSettings,
-  (newVal) => {
-    if (!isUpdatingFromModelValue.value) {
-      const modelValue = uiSettingsToModelValue(newVal);
-      emit('update:modelValue', modelValue);
-      saveSettings();
-    }
-  },
-  { deep: true }
-);
-
-/**
- * 监听主题变化，触发主题变化事件
- */
-watch(
-  () => uiSettings.value.theme,
-  (newVal) => {
-    emit('theme-change', newVal);
-  }
-);
 
 // ====================================
 // 组件方法
@@ -479,21 +419,10 @@ const toggleGroup = (groupName: keyof typeof expandedGroups.value): void => {
 };
 
 /**
- * 保存设置到本地存储
- */
-const saveSettings = (): void => {
-  try {
-    localStorage.setItem('jsonSettings', JSON.stringify(uiSettings.value));
-  } catch (error) {
-    console.warn('保存设置失败:', error);
-  }
-};
-
-/**
  * 重置设置为默认值
  */
 const resetSettings = (): void => {
-  uiSettings.value = getDefaultUiSettings();
+  jsonStore.resetSettings();
 };
 </script>
 

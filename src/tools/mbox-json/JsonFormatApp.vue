@@ -214,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import VueJsonPretty from 'vue-json-pretty';
 import 'vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
@@ -275,7 +275,7 @@ const worker = ref<Worker | null>(null);
 /**
  * 解析后的 JSON 数据
  */
-const parsedData = ref<any>(null);
+const parsedData = ref<unknown>(null);
 
 /**
  * 当前主题
@@ -353,11 +353,6 @@ const selectedNodeData = ref<JsonNode | null>(null);
 const skipAutoUnescape = ref<boolean>(false);
 
 /**
- * 输入面板头部引用
- */
-const inputPanelHeaderRef = ref<HTMLElement | null>(null);
-
-/**
  * 输入面板头部右侧引用
  */
 const inputPanelHeaderRightRef = ref<HTMLElement | null>(null);
@@ -370,7 +365,7 @@ const fileInput = ref<HTMLInputElement | null>(null);
 /**
  * Toast 容器引用
  */
-const toastContainer = ref<any>(null);
+const toastContainer = ref<InstanceType<typeof ToastContainer> | null>(null);
 
 /**
  * 是否正在自动格式化（防止递归）
@@ -389,7 +384,7 @@ let debounceTimer: number | null = null;
 /**
  * 输入面板按钮配置
  */
-const inputPanelButtons = ref<any[]>([]);
+const inputPanelButtons = ref<ButtonConfig[]>([]);
 
 /**
  * 初始化输入面板按钮
@@ -538,6 +533,7 @@ const loadUrlData = (): void => {
       const decodedData = decodeURIComponent(dataParam);
       jsonInput.value = decodedData;
     } catch (e) {
+      console.log('解析URL参数失败:', e);
       showError('无法解析URL参数中的JSON数据');
     }
   }
@@ -582,21 +578,18 @@ const handleThemeChange = (newTheme: 'light' | 'dark'): void => {
  * @param {any} value - 要检查的值
  * @returns {boolean} 是否为有效 URL
  */
-const isUrl = (value: any): boolean => {
+const isUrl = (value: unknown): boolean => {
   if (typeof value !== 'string') {
-    console.log('isUrl: 不是字符串类型', value, typeof value);
     return false;
   }
   
   if (!value.startsWith('http://') && !value.startsWith('https://')) {
     return false;
   }
-  
-  console.log('isUrl: 检查 URL', value);
+
   try {
     const url = new URL(value);
     const isValid = url.protocol === 'http:' || url.protocol === 'https:';
-    console.log('isUrl: 结果', isValid);
     return isValid;
   } catch (error) {
     console.log('isUrl: 解析失败', error);
@@ -667,6 +660,7 @@ const toggleTheme = (): void => {
       updateThemeUI();
     }
   } catch (error) {
+    console.log('切换主题失败:', error);
     theme.value = newTheme;
     updateThemeUI();
   }
@@ -726,7 +720,7 @@ const initWorker = (): void => {
         showError('JSON格式错误：' + error);
       }
     };
-  } catch (e) {
+  } catch {
     console.warn('Web Worker不可用，将使用主线程处理JSON');
   }
 };
@@ -754,11 +748,11 @@ const displayJsonResult = (formatted: string): void => {
     formattedFileSize.value = formatFileSize(size);
     
     let objCount = 0, arrCount = 0;
-    const countNodes = (obj: any) => {
+    const countNodes = (obj: unknown) => {
       if (typeof obj === 'object' && obj !== null) {
         if (Array.isArray(obj)) arrCount++;
         else objCount++;
-        for (let key in obj) countNodes(obj[key]);
+        for (let key in obj) countNodes((obj as Record<string, unknown>)[key]);
       }
     };
     countNodes(parsed);
@@ -808,6 +802,7 @@ const copyResult = async (): Promise<void> => {
     await navigator.clipboard.writeText(output);
     showSuccess('复制成功!');
   } catch (error) {
+    console.log('复制结果失败:', error);
     showError('复制失败，请手动复制');
   }
 };
@@ -914,7 +909,7 @@ const unescapeJson = (): void => {
     let parsed;
     try {
       parsed = JSON.parse(input);
-    } catch (e) {
+    } catch {
       const unescaped = input
         .replace(/\\"/g, '"')
         .replace(/\\\\/g, '\\')
@@ -972,7 +967,7 @@ const autoFormat = (input: string): void => {
       let needsUnescape = false;
       try {
         parsed = JSON.parse(trimmed);
-      } catch (e) {
+      } catch {
         needsUnescape = true;
         const unescaped = trimmed
           .replace(/\\"/g, '"')
@@ -1028,7 +1023,7 @@ const generateSampleData = (type: string): string => {
   switch (type) {
     case 'simple':
       return JSON.stringify({
-        BigIntSupported: 995815895020119788889,
+        BigIntSupported: '995815895020119788889',  // bigInt 待支持，数字后面增加 n
         date: '20180322',
         url: 'https://www.baidu.com?wd=fehelper',
         img: 'http://gips0.baidu.com/it/u=1490237218,4115737545&fm=3028&app=3028&f=JPEG&fmt=auto?w=1280&h=720',
@@ -1143,9 +1138,8 @@ const generateSampleData = (type: string): string => {
 
 /**
  * 开始调整大小
- * @param {MouseEvent} e - 鼠标事件
  */
-const startResize = (e: MouseEvent): void => {
+const startResize = (): void => {
   isResizing.value = true;
   document.addEventListener('mousemove', handleResize);
   document.addEventListener('mouseup', stopResize);
@@ -1231,6 +1225,7 @@ const pasteFromClipboard = async (): Promise<void> => {
     jsonInput.value = text;
     showSuccess('粘贴成功!');
   } catch (error) {
+    console.log('粘贴失败:', error);
     showError('粘贴失败，请手动粘贴');
   }
 };
@@ -1249,25 +1244,25 @@ const sortJson = (order: SortOrder): void => {
     
     const parsed = JSON.parse(input);
     
-    const sortObject = (obj: any): any => {
+    const sortObject = (obj: unknown): unknown => {
       if (Array.isArray(obj)) {
         return obj.map(item => sortObject(item));
       } else if (obj && typeof obj === 'object') {
-        let sortedObj: any;
+        let sortedObj: Record<string, unknown>;
         if (order === 'asc') {
           sortedObj = {};
           Object.keys(obj).sort().forEach(key => {
-            sortedObj[key] = sortObject(obj[key]);
+            sortedObj[key] = sortObject((obj as Record<string, unknown>)[key]);
           });
         } else if (order === 'desc') {
           sortedObj = {};
           Object.keys(obj).sort().reverse().forEach(key => {
-            sortedObj[key] = sortObject(obj[key]);
+            sortedObj[key] = sortObject((obj as Record<string, unknown>)[key]);
           });
         } else {
           sortedObj = {};
           Object.keys(obj).forEach(key => {
-            sortedObj[key] = sortObject(obj[key]);
+            sortedObj[key] = sortObject((obj as Record<string, unknown>)[key]);
           });
         }
         return sortedObj;
@@ -1299,6 +1294,7 @@ const copyInput = async (): Promise<void> => {
     await navigator.clipboard.writeText(input);
     showSuccess('复制成功!');
   } catch (error) {
+    console.log('复制输入失败:', error);
     showError('复制失败，请手动复制');
   }
 };
@@ -1367,6 +1363,7 @@ const copyNodeKey = async (node: JsonNode): Promise<void> => {
     await navigator.clipboard.writeText(node.key || '');
     showSuccess('复制字段名成功!');
   } catch (error) {
+    console.log('复制字段名失败:', error);
     showError('复制失败，请手动复制');
   }
 };
@@ -1374,9 +1371,9 @@ const copyNodeKey = async (node: JsonNode): Promise<void> => {
 /**
  * 根据路径获取完整的节点内容
  * @param {string} path - 节点路径
- * @returns {any} 完整的节点内容
+ * @returns {unknown} 完整的节点内容
  */
-const getNodeContentByPath = (path: string): any => {
+const getNodeContentByPath = (path: string): unknown => {
   if (!path || !parsedData.value) return null;
   
   let pathParts = path.split('.').filter(part => part !== 'root');
@@ -1429,6 +1426,7 @@ const copyNodeValue = async (node: JsonNode): Promise<void> => {
     await navigator.clipboard.writeText(valueToCopy);
     showSuccess('复制值成功!');
   } catch (error) {
+    console.log('复制值失败:', error);
     showError('复制失败，请手动复制');
   }
 };
@@ -1446,6 +1444,7 @@ const copyNodePath = async (node: JsonNode): Promise<void> => {
       showError('无法复制路径');
     }
   } catch (error) {
+    console.log('复制路径失败:', error);
     showError('复制失败，请手动复制');
   }
 };

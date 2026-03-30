@@ -4,8 +4,12 @@
       <div class="title-section">
         <span class="logo-icon">⚡</span>
         <div class="title-text">
-          <div class="title-main">JSON Formatter</div>
-          <div class="title-sub">格式化 · 压缩 · 树形视图</div>
+          <div class="title-main">
+            JSON Formatter
+          </div>
+          <div class="title-sub">
+            格式化 · 压缩 · 树形视图
+          </div>
         </div>
       </div>
       <div class="actions">
@@ -14,10 +18,16 @@
             <button class="btn" @click="toggleSampleMenu">
               📄 示例数据
             </button>
-            <div class="sample-menu" v-show="showSampleMenu" ref="sampleMenu">
-              <div class="sample-menu-header">选择示例数据</div>
-              <div class="sample-menu-item" @click="loadSampleData('simple')">简单 JSON</div>
-              <div class="sample-menu-item" @click="loadSampleData('nested')">嵌套 JSON</div>
+            <div v-show="showSampleMenu" ref="sampleMenu" class="sample-menu">
+              <div class="sample-menu-header">
+                选择示例数据
+              </div>
+              <div class="sample-menu-item" @click="loadSampleData('simple')">
+                简单 JSON
+              </div>
+              <div class="sample-menu-item" @click="loadSampleData('nested')">
+                嵌套 JSON
+              </div>
             </div>
           </div>
         </div>
@@ -26,7 +36,7 @@
             <span v-if="theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
           </button>
-          <button class="btn" @click="toggleSettings" title="设置">
+          <button class="btn" title="设置" @click="toggleSettings">
             ⚙️
           </button>
         </div>
@@ -52,58 +62,76 @@
         </div>
       </div>
       <div class="status-right">
-        <div class="status-item" v-if="selectedPathDisplay" title="选中节点路径">
+        <div v-if="selectedPathDisplay" class="status-item" title="选中节点路径">
           <span class="status-icon">🔗</span>
           <span class="status-text status-path">{{ selectedPathDisplay }}</span>
         </div>
-        <div class="status-item" v-if="lastUpdateTime" title="最后更新时间">
+        <div v-if="lastUpdateTime" class="status-item" title="最后更新时间">
           <span class="status-icon">🕐</span>
           <span class="status-text">{{ lastUpdateTime }}</span>
         </div>
       </div>
     </div>
 
-    <div class="split-view" id="splitView">
-      <div class="panel" id="leftPanel">
+    <div id="splitView" class="split-view">
+      <div id="leftPanel" class="panel">
         <div class="panel-header">
           <div class="panel-header-left">
             <span>📝</span> 输入 JSON
           </div>
-          <div class="panel-header-right" ref="inputPanelHeaderRightRef">
+          <div ref="inputPanelHeaderRightRef" class="panel-header-right">
             <responsive-button-group :buttons="inputPanelButtons" :min-visible-buttons="2" :parent-container-ref="inputPanelHeaderRightRef" />
           </div>
-          <input type="file" ref="fileInput" accept=".json" @change="handleFileUpload" style="display: none;" />
+          <input
+            ref="fileInput"
+            type="file"
+            accept=".json"
+            style="display: none;"
+            @change="handleFileUpload"
+          >
         </div>
-        <textarea id="json-input" v-model="jsonInput" placeholder='例如：{"name": "example", "version": "1.0"}'></textarea>
+        <textarea id="json-input" v-model="jsonInput" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
       </div>
-      <div class="resizer" id="resizer" @mousedown="startResize"></div>
-      <div class="panel" id="rightPanel">
+      <div id="resizer" class="resizer" @mousedown="startResize" />
+      <div id="rightPanel" class="panel">
         <div class="panel-header">
           <div class="panel-header-left">
             <span>🌲</span> 树形视图
           </div>
           <div class="panel-actions">
             <div class="sample-btn-wrapper">
-              <button class="icon-btn" @click="toggleSortMenu" title="排序">
+              <button class="icon-btn" title="排序" @click="toggleSortMenu">
                 🔄 排序
                 <span v-if="currentSortOrder !== 'default'" style="font-size: 10px; margin-left: 4px;">
                   {{ currentSortOrder === 'asc' ? '🔼' : '🔽' }}
                 </span>
               </button>
-              <div class="sample-menu" v-show="showSortMenu" ref="sortMenu">
-                <div class="sample-menu-header">选择排序方式</div>
-                <div class="sample-menu-item" @click="sortJson('default')" :class="{ 'active': currentSortOrder === 'default' }">默认</div>
-                <div class="sample-menu-item" @click="sortJson('asc')" :class="{ 'active': currentSortOrder === 'asc' }">升序</div>
-                <div class="sample-menu-item" @click="sortJson('desc')" :class="{ 'active': currentSortOrder === 'desc' }">降序</div>
+              <div v-show="showSortMenu" ref="sortMenu" class="sample-menu">
+                <div class="sample-menu-header">
+                  选择排序方式
+                </div>
+                <div class="sample-menu-item" :class="{ 'active': currentSortOrder === 'default' }" @click="sortJson('default')">
+                  默认
+                </div>
+                <div class="sample-menu-item" :class="{ 'active': currentSortOrder === 'asc' }" @click="sortJson('asc')">
+                  升序
+                </div>
+                <div class="sample-menu-item" :class="{ 'active': currentSortOrder === 'desc' }" @click="sortJson('desc')">
+                  降序
+                </div>
               </div>
             </div>
-            <button class="icon-btn" @click="copyResult" title="复制树形为JSON">📋 复制JSON</button>
+            <button class="icon-btn" title="复制树形为JSON" @click="copyResult">
+              📋 复制JSON
+            </button>
           </div>
         </div>
-        <div class="json-output" id="jsonOutput">
+        <div id="jsonOutput" class="json-output">
           <div v-if="isLoading" class="loading-indicator">
-            <div class="spinner"></div>
-            <div class="loading-text">正在渲染JSON树...</div>
+            <div class="spinner" />
+            <div class="loading-text">
+              正在渲染JSON树...
+            </div>
           </div>
           <vue-json-pretty
             v-if="parsedData && !isLoading"
@@ -130,7 +158,12 @@
             @node-click="handleNodeClick"
           >
             <template #renderNodeValue="{ node, defaultValue }">
-              <span v-if="jsonSettings.clickableLinks && isUrl(node.content)" class="json-url-link" @click="openLink(node.content)" title="点击打开链接">
+              <span
+                v-if="jsonSettings.clickableLinks && isUrl(node.content)"
+                class="json-url-link"
+                title="点击打开链接"
+                @click="openLink(node.content)"
+              >
                 {{ defaultValue }}
               </span>
               <span v-else>{{ defaultValue }}</span>
@@ -138,16 +171,26 @@
             <template #renderNodeActions="{ node }">
               <div v-if="selectedNode === node.path" class="node-actions-container">
                 <div class="btn-group" style="margin-left: 12px;">
-                  <button v-if="node.key" class="icon-btn" @click.stop="copyNodeKey(node)" title="复制字段名">
+                  <button
+                    v-if="node.key"
+                    class="icon-btn"
+                    title="复制字段名"
+                    @click.stop="copyNodeKey(node)"
+                  >
                     📋 复制字段
                   </button>
-                  <button class="icon-btn" @click.stop="copyNodeValue(node)" title="复制值">
+                  <button class="icon-btn" title="复制值" @click.stop="copyNodeValue(node)">
                     📋 复制值
                   </button>
-                  <button class="icon-btn" @click.stop="copyNodePath(node)" title="复制路径">
+                  <button class="icon-btn" title="复制路径" @click.stop="copyNodePath(node)">
                     📋 复制路径
                   </button>
-                  <button v-if="node.key" class="icon-btn" @click.stop="deleteNode(node)" title="删除节点">
+                  <button
+                    v-if="node.key"
+                    class="icon-btn"
+                    title="删除节点"
+                    @click.stop="deleteNode(node)"
+                  >
                     🗑️ 删除节点
                   </button>
                 </div>
@@ -159,12 +202,12 @@
     </div>
 
     <settings-panel 
-      :is-open="showSettings" 
-      v-model="jsonSettings"
+      v-model="jsonSettings" 
+      :is-open="showSettings"
       @close="toggleSettings"
       @theme-change="handleThemeChange"
     />
-    <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings"></div>
+    <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings" />
 
     <toast-container ref="toastContainer" />
   </div>

@@ -1,8 +1,8 @@
 <template>
   <!-- 响应式按钮组容器 -->
-  <div class="responsive-button-group" ref="buttonGroupRef">
+  <div ref="buttonGroupRef" class="responsive-button-group">
     <!-- 可见按钮容器 -->
-    <div class="visible-buttons" ref="visibleButtonsRef">
+    <div ref="visibleButtonsRef" class="visible-buttons">
       <!-- 按钮：遍历渲染每个按钮 -->
       <button
         v-for="(btn, index) in buttons"
@@ -19,18 +19,18 @@
       </button>
     </div>
     <!-- 更多下拉菜单：仅在按钮溢出时显示 -->
-    <div class="more-dropdown" ref="moreDropdownRef" v-show="hasOverflowButtons">
+    <div v-show="hasOverflowButtons" ref="moreDropdownRef" class="more-dropdown">
       <!-- 更多按钮 -->
       <button
         ref="moreButtonRef"
         class="btn icon-btn more-btn"
-        @click.stop="toggleMoreMenu"
         title="更多"
+        @click.stop="toggleMoreMenu"
       >
         <span>⋯</span>
       </button>
       <!-- 更多菜单列表 -->
-      <div class="more-menu" v-show="showMoreMenu">
+      <div v-show="showMoreMenu" class="more-menu">
         <!-- 溢出按钮项：遍历渲染每个溢出按钮 -->
         <div
           v-for="(btn, index) in overflowButtons"
@@ -276,7 +276,7 @@ onBeforeUnmount(() => {
  * @param {HTMLElement | null} el - 按钮元素
  * @param {number} index - 按钮索引
  */
-const setButtonRef = (el: any, index: number): void => {
+const setButtonRef = (el: unknown, index: number): void => {
   if (el && el instanceof HTMLElement) {
     buttonRefs.value[index] = el;
   }

@@ -46,7 +46,7 @@ interface StorageAdapter {
  * 用于存储区域名称到缓存数据的映射
  */
 interface StorageCacheMap {
-  [key: string]: Record<string, any>;
+  [key: string]: Record<string, unknown>;
 }
 
 /**
@@ -60,7 +60,7 @@ const storageCache: StorageCacheMap = {};
  * @param area - 存储区域名称
  * @returns 缓存对象
  */
-const getCache = (area: ChromeStorageArea): Record<string, any> => {
+const getCache = (area: ChromeStorageArea): Record<string, unknown> => {
   if (!storageCache[area]) {
     storageCache[area] = {};
   }
@@ -72,7 +72,7 @@ const getCache = (area: ChromeStorageArea): Record<string, any> => {
  * @param area - 存储区域名称
  * @param data - 要设置的缓存数据
  */
-const setCache = (area: ChromeStorageArea, data: Record<string, any>): void => {
+const setCache = (area: ChromeStorageArea, data: Record<string, unknown>): void => {
   storageCache[area] = data;
 };
 
@@ -238,13 +238,13 @@ export const initAllStorageCaches = async (areas: ChromeStorageArea[] = ['local'
 };
 
 /**
- * 获取存储缓存数据
+ * 获取存储缓存的副本
  * 用于调试和测试
  *
  * @param area - Chrome 存储区域（local、sync、session）
  * @returns 存储缓存的副本
  */
-export const getStorageCache = (area: ChromeStorageArea): Record<string, any> => {
+export const getStorageCache = (area: ChromeStorageArea): Record<string, unknown> => {
   return { ...getCache(area) };
 };
 
@@ -277,7 +277,7 @@ export interface StorageSyncConfig {
    * @param newValue - 新值
    * @param oldValue - 旧值
    */
-  onSync?: (newValue: any, oldValue: any) => void;
+  onSync?: (newValue: unknown, oldValue: unknown) => void;
 }
 
 /**

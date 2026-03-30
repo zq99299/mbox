@@ -154,14 +154,14 @@ export const useThemeStore = defineStore('theme', () => {
     updateThemeUI();
 
     // 使用 createStorageSync 创建跨页面同步
-    const unsubscribe = createStorageSync({
+    createStorageSync({
       key: 'theme',
       area: 'sync',
       onSync: (newValue, oldValue) => {
         console.log('[themeStore] onSync called:', { newValue, oldValue });
         
         // newValue 可能是对象 {theme: 'dark'} 或字符串 'dark'
-        const newTheme = typeof newValue === 'string' ? newValue : (newValue as any)?.theme;
+        const newTheme = typeof newValue === 'string' ? newValue : (newValue as { theme?: string })?.theme;
         console.log('[themeStore] onSync: extracted theme:', newTheme);
         
         if (newTheme === 'light' || newTheme === 'dark') {
@@ -217,12 +217,14 @@ export const useThemeStore = defineStore('theme', () => {
      * 持久化后钩子
      * 在数据从存储中恢复后调用
      */
-    afterHydrate: (state: any) => {
+    afterHydrate: (state: unknown) => {
       console.log('[themeStore] afterHydrate: state loaded from storage:', state);
       
       // state 可能是整个 store 对象或只包含 theme 的对象
       // 尝试从不同位置获取 theme 值
-      const themeValue = state?.theme || state?.store?.theme || state?.pinia?.state?.value?.theme;
+      const themeValue = (state as { theme?: string; store?: { theme?: string }; pinia?: { state?: { value?: { theme?: string } } } })?.theme || 
+                        (state as { store?: { theme?: string } })?.store?.theme || 
+                        (state as { pinia?: { state?: { value?: { theme?: string } } } })?.pinia?.state?.value?.theme;
       console.log('[themeStore] afterHydrate: extracted theme value:', themeValue);
       
       // 更新 UI 主题

@@ -189,7 +189,7 @@ export interface JsonNode {
   /**
    * 节点内容
    */
-  content: any;
+  content: unknown;
   /**
    * 节点类型
    */

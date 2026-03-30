@@ -9,6 +9,7 @@
 
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
+import type { PiniaPluginContext } from 'pinia';
 import { createChromeStorageAdapter } from './adapters/chromeStorageAdapter';
 import { getDefaultUiSettings } from '../tools/mbox-json/utils/settingsConverter';
 import type { UiSettings } from '../tools/mbox-json/types';
@@ -88,7 +89,7 @@ export const useJsonStore = defineStore('json', () => {
      * ctx 参数是 PiniaPluginContext 对象，包含 pinia、app、store、options
      * 使用 ctx.store 就能获取到 jsonStore.ts 的实例
      */
-    afterHydrate: (ctx: any) => {
+    afterHydrate: (ctx: PiniaPluginContext) => {
       console.log('[jsonStore] afterHydrate: state loaded from storage:', ctx.store?.settings);
     },
   },

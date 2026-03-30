@@ -9,6 +9,7 @@
 
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
+import type { PiniaPluginContext } from 'pinia';
 import { createChromeStorageAdapter, createStorageSync } from './adapters/chromeStorageAdapter';
 
 /**
@@ -217,7 +218,7 @@ export const useThemeStore = defineStore('theme', () => {
      * 持久化后钩子
      * 在数据从存储中恢复后调用
      */
-    afterHydrate: (ctx: any) => {
+    afterHydrate: (ctx: PiniaPluginContext) => {
       console.log('[themeStore] afterHydrate: state loaded from storage:', ctx.store?.theme);
     }
   }

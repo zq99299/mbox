@@ -3,62 +3,9 @@
   <div class="popup-container">
     <!-- 主题切换按钮：点击切换亮色/深色主题 -->
     <button class="btn icon-btn theme-toggle" @click="themeStore.toggleTheme">
-      <!-- SVG 图标：根据当前主题显示不同的图标 -->
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <!-- 深色主题显示月亮图标 -->
-        <circle
-          v-if="themeStore.theme === 'dark'"
-          cx="12"
-          cy="12"
-          r="5"
-        />
-        <line
-          v-if="themeStore.theme === 'dark'"
-          x1="12"
-          y1="1"
-          x2="12"
-          y2="3"
-        />
-        <line
-          v-if="themeStore.theme === 'dark'"
-          x1="12"
-          y1="21"
-          x2="12"
-          y2="23"
-        />
-        <line
-          v-if="themeStore.theme === 'dark'"
-          x1="4.22"
-          y1="4.22"
-          x2="5.64"
-          y2="5.64"
-        />
-        <line
-          v-if="themeStore.theme === 'dark'"
-          x1="18.36"
-          y1="5.64"
-          x2="19.78"
-          y2="4.22"
-        />
-        <line
-          v-if="themeStore.theme === 'dark'"
-          x1="1"
-          y1="12"
-          x2="3"
-          y2="12"
-        />
-        <!-- 亮色主题显示太阳图标 -->
-        <path v-else d="M21 12.79A9 9 0 1 11.21 3 7 0 0 21 12.79z" />
-      </svg>
+      <!-- Emoji 图标：根据当前主题显示不同的图标 -->
+      <span v-if="themeStore.theme === 'dark'">☀️</span>
+      <span v-else>🌙</span>
       <!-- 按钮文字：根据当前主题显示对应的切换提示 -->
       <span>{{ themeStore.theme === 'dark' ? '亮色' : '深色' }}</span>
     </button>
@@ -66,10 +13,10 @@
     <!-- 头部区域：显示应用 logo 和标题 -->
     <div class="header">
       <div class="title-section">
-        <span class="logo-icon">🧰</span>
+        <img class="logo-icon" src="../images/logo/单色.svg" alt="mbox logo">
         <div class="title-text">
           <div class="title-main">
-            mbox
+            MBOX
           </div>
           <div class="title-sub">
             开发者必备工具集
@@ -267,28 +214,77 @@ const openTool = (tool: ToolConfig): void => {
 }
 
 /**
- * Logo 图标
- * 使用 emoji 作为 logo，添加阴影效果
+ * 标题区域容器
+ * 横向排列 logo 和标题文字
  */
-.logo {
-  font-size: 40px;
-  margin-bottom: 12px;
-  filter: drop-shadow(0 2px 4px rgba(59, 130, 246, 0.2));
+.title-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+/**
+ * 标题文字容器
+ * 垂直排列主标题和副标题
+ */
+.title-text {
+  text-align: left;
+}
+
+/**
+ * Logo 图标
+ * 使用 SVG 矢量图形，添加渐变和阴影效果
+ */
+.logo-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  object-fit: contain;
+  filter: 
+    drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3))
+    drop-shadow(0 2px 4px rgba(139, 92, 246, 0.2));
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+    border-radius: 18px;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  &:hover {
+    transform: scale(1.1) rotate(5deg);
+    filter: 
+      drop-shadow(0 8px 20px rgba(59, 130, 246, 0.4))
+      drop-shadow(0 4px 8px rgba(139, 92, 246, 0.3));
+
+    &::before {
+      opacity: 1;
+    }
+  }
 }
 
 /**
  * 主标题
- * 使用渐变色文字效果
+ * 使用全大写和渐变色文字效果，增加科技感
  */
 .title-main {
-  font-size: 20px;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  font-size: 24px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   margin-bottom: 6px;
-  letter-spacing: -0.5px;
+  filter: drop-shadow(0 2px 4px rgba(59, 130, 246, 0.2));
 }
 
 /**

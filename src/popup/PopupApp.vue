@@ -280,7 +280,7 @@ const openTool = (tool: ToolConfig): void => {
  * 支持悬停动画和点击效果
  */
 .tool-card {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.03) 0%, rgba(139, 92, 246, 0.03) 100%);
+  background: var(--bg-card-gradient);
   border: 1px solid var(--border-light);
   border-radius: 16px;
   padding: 18px 20px;
@@ -317,7 +317,7 @@ const openTool = (tool: ToolConfig): void => {
     transform: translateY(-3px) scale(1.02);
     border-color: var(--accent);
     box-shadow: var(--shadow-lg);
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.06) 0%, rgba(139, 92, 246, 0.06) 100%);
+    background: var(--bg-card-gradient-hover);
 
     &::before {
       transform: scaleX(1);

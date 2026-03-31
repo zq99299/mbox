@@ -55,6 +55,8 @@ $transition-slow: 0.3s !default;
 :root {
   --bg-page: #f4f5f7;
   --bg-card: #ffffff;
+  --bg-card-gradient: linear-gradient(135deg, rgba(59, 130, 246, 0.03) 0%, rgba(139, 92, 246, 0.03) 100%);
+  --bg-card-gradient-hover: linear-gradient(135deg, rgba(59, 130, 246, 0.06) 0%, rgba(139, 92, 246, 0.06) 100%);
   --bg-code: #fafbfc;
   --bg-hover: #f1f5f9;
   --bg-active: #eef2ff;
@@ -91,6 +93,8 @@ $transition-slow: 0.3s !default;
 body.dark {
   --bg-page: #111827;
   --bg-card: #1f2937;
+  --bg-card-gradient: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+  --bg-card-gradient-hover: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
   --bg-code: #18212f;
   --bg-hover: #2d3a4b;
   --bg-active: #1e3a8a;

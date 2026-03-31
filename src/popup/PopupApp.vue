@@ -13,7 +13,7 @@
     <!-- 头部区域：显示应用 logo 和标题 -->
     <div class="header">
       <div class="title-section">
-        <img class="logo-icon" src="../images/logo/单色.svg" alt="mbox logo">
+        <div class="logo-icon"></div>
         <div class="title-text">
           <div class="title-main">
             MBOX
@@ -230,44 +230,6 @@ const openTool = (tool: ToolConfig): void => {
  */
 .title-text {
   text-align: left;
-}
-
-/**
- * Logo 图标
- * 使用 SVG 矢量图形，添加渐变和阴影效果
- */
-.logo-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  object-fit: contain;
-  filter: 
-    drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3))
-    drop-shadow(0 2px 4px rgba(139, 92, 246, 0.2));
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
-    border-radius: 18px;
-    z-index: -1;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-  }
-
-  &:hover {
-    transform: scale(1.1) rotate(5deg);
-    filter: 
-      drop-shadow(0 8px 20px rgba(59, 130, 246, 0.4))
-      drop-shadow(0 4px 8px rgba(139, 92, 246, 0.3));
-
-    &::before {
-      opacity: 1;
-    }
-  }
 }
 
 /**

@@ -4,7 +4,7 @@
     <!-- 头部区域：标题和操作按钮 -->
     <div class="header">
       <div class="title-section">
-        <span class="logo-icon">⚡</span>
+        <div class="logo-icon-sm"></div>
         <div class="title-text">
           <div class="title-main">
             Code Diff

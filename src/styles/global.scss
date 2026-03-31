@@ -128,3 +128,28 @@ textarea {
 .badge-warning {
   @include badge-variant(var(--warning-light), var(--warning));
 }
+
+// Logo 图标（使用 CSS mask 实现渐变效果）
+.logo-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+  -webkit-mask: url('../images/logo/单色.svg') no-repeat center / contain;
+  mask: url('../images/logo/单色.svg') no-repeat center / contain;
+  filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3));
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    transform: scale(1.1) rotate(5deg);
+    filter: drop-shadow(0 8px 20px rgba(59, 130, 246, 0.4));
+  }
+}
+
+// 小尺寸 Logo 图标
+.logo-icon-sm {
+  @extend .logo-icon;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}

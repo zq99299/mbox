@@ -44,9 +44,9 @@
             <span class="record-size">{{ formatSize(record.dataSize) }}</span>
           </div>
           <div class="record-actions">
-            <button class="btn btn-primary" @click.stop="handleRestoreHistory(record)">恢复</button>
+            <button class="btn" @click.stop="handleRestoreHistory(record)">恢复</button>
             <button class="btn" @click.stop="handleRenameHistory(record)">重命名</button>
-            <button class="btn btn-danger" @click.stop="handleDeleteHistory(record.id)">删除</button>
+            <button class="btn" @click.stop="handleDeleteHistory(record.id)">删除</button>
           </div>
         </div>
       </div>
@@ -71,9 +71,9 @@
             <span class="record-size">{{ formatSize(record.dataSize) }}</span>
           </div>
           <div class="record-actions">
-            <button class="btn btn-primary" @click.stop="handleRestoreFavorite(record)">恢复</button>
+            <button class="btn" @click.stop="handleRestoreFavorite(record)">恢复</button>
             <button class="btn" @click.stop="handleRenameFavorite(record)">重命名</button>
-            <button class="btn btn-danger" @click.stop="handleDeleteFavorite(record.id)">删除</button>
+            <button class="btn" @click.stop="handleDeleteFavorite(record.id)">删除</button>
           </div>
         </div>
       </div>

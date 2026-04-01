@@ -209,6 +209,22 @@
     .btn {
       flex: 1;
       justify-content: center;
+
+      // 恢复按钮 - hover 变蓝色（主操作）
+      &:first-child:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
+      }
+
+      // 删除按钮 - hover 变红色（危险操作）
+      &:last-child:hover {
+        background: var(--danger, #ef4444);
+        border-color: var(--danger, #ef4444);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);
+      }
     }
   }
 }

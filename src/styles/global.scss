@@ -135,8 +135,8 @@ textarea {
   height: 64px;
   border-radius: 16px;
   background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
-  -webkit-mask: url('../images/logo/单色.svg') no-repeat center / contain;
-  mask: url('../images/logo/单色.svg') no-repeat center / contain;
+  -webkit-mask: url('../images/logo/logo.svg') no-repeat center / contain;
+  mask: url('../images/logo/logo.svg') no-repeat center / contain;
   filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3));
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 

@@ -13,7 +13,7 @@
     <!-- 头部区域：显示应用 logo 和标题 -->
     <div class="header">
       <div class="title-section">
-        <div class="logo-icon"></div>
+        <div class="logo-icon" />
         <div class="title-text">
           <div class="title-main">
             MBOX

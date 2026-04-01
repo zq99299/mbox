@@ -2,7 +2,7 @@
   <div class="json-format-container">
     <div class="header">
       <div class="title-section">
-        <div class="logo-icon-sm"></div>
+        <div class="logo-icon-sm" />
         <div class="title-text">
           <div class="title-main">
             JSON Formatter

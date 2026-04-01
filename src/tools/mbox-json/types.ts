@@ -195,3 +195,120 @@ export interface JsonNode {
    */
   type?: string;
 }
+
+/**
+ * 历史记录接口
+ * 定义历史记录的数据结构
+ */
+export interface HistoryRecord {
+  /**
+   * 唯一ID（时间戳+随机数）
+   */
+  id: string;
+  /**
+   * 用户自定义名称（可选，用于重命名功能）
+   */
+  name?: string;
+  /**
+   * 完整JSON数据
+   */
+  data: string;
+  /**
+   * 预览文本（前100字符）
+   */
+  preview: string;
+  /**
+   * 创建时间戳
+   */
+  timestamp: number;
+  /**
+   * 数据大小（字节）
+   */
+  dataSize: number;
+}
+
+/**
+ * 收藏记录接口
+ * 定义收藏记录的数据结构
+ */
+export interface FavoriteRecord {
+  /**
+   * 唯一ID
+   */
+  id: string;
+  /**
+   * 用户自定义名称
+   */
+  name: string;
+  /**
+   * 完整JSON数据
+   */
+  data: string;
+  /**
+   * 预览文本
+   */
+  preview: string;
+  /**
+   * 创建时间戳
+   */
+  timestamp: number;
+  /**
+   * 数据大小（字节）
+   */
+  dataSize: number;
+}
+
+/**
+ * 历史记录配置常量
+ * 定义历史记录和收藏功能的可调参数
+ */
+export const HISTORY_CONFIG = {
+  /**
+   * 最大历史记录数
+   */
+  MAX_HISTORY_RECORDS: 30,
+  /**
+   * 最大收藏记录数
+   */
+  MAX_FAVORITE_RECORDS: 50,
+  /**
+   * 最大数据大小（512KB）
+   */
+  MAX_DATA_SIZE: 512 * 1024,
+} as const;
+
+/**
+ * 标准化JSON字符串
+ * 用于去除空白字符以实现去重
+ * @param jsonStr - 原始JSON字符串
+ * @returns 标准化后的JSON字符串
+ */
+export const normalizeJson = (jsonStr: string): string => {
+  try {
+    const parsed = JSON.parse(jsonStr);
+    return JSON.stringify(parsed);
+  } catch {
+    return jsonStr.trim();
+  }
+};
+
+/**
+ * 生成预览文本
+ * 截取指定长度的字符串作为预览
+ * @param data - 原始数据字符串
+ * @param maxLength - 最大长度，默认为100
+ * @returns 预览文本
+ */
+export const generatePreview = (data: string, maxLength: number = 100): string => {
+  if (data.length <= maxLength) return data;
+  return data.substring(0, maxLength) + '...';
+};
+
+/**
+ * 生成唯一记录ID
+ * 基于时间戳和随机数生成唯一标识符
+ * @returns 唯一ID字符串
+ */
+export const generateRecordId = (): string => {
+  return `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
+};

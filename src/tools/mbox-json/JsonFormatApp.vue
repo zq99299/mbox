@@ -14,6 +14,11 @@
       </div>
       <div class="actions">
         <div class="btn-group">
+          <button class="btn" @click="toggleHistoryPanel">
+            📚 历史
+          </button>
+        </div>
+        <div class="btn-group">
           <div class="sample-btn-wrapper">
             <button class="btn" @click="toggleSampleMenu">
               📄 示例数据
@@ -124,6 +129,14 @@
             <button class="icon-btn" title="复制树形为JSON" @click="copyResult">
               📋 复制JSON
             </button>
+            <button 
+              v-if="isValidJson && jsonInput.trim()" 
+              class="icon-btn" 
+              title="收藏当前数据"
+              @click="showFavoriteInputDialog"
+            >
+              ⭐ 收藏
+            </button>
           </div>
         </div>
         <div id="jsonOutput" class="json-output">
@@ -209,6 +222,48 @@
     <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings" />
 
     <toast-container ref="toastContainer" />
+    
+    <!-- 历史记录面板 -->
+    <HistoryPanel 
+      :isOpen="showHistoryPanel" 
+      @close="showHistoryPanel = false"
+      @restore="handleRestoreFromHistory"
+    />
+
+    <!-- 收藏名称输入对话框 -->
+    <div v-if="showFavoriteDialog" class="favorite-dialog-overlay" :class="{ 'open': showFavoriteDialog }" @click="cancelFavorite">
+      <div class="favorite-dialog" @click.stop>
+        <h3>⭐ 收藏 JSON 数据</h3>
+        <input 
+          v-model="favoriteName" 
+          type="text" 
+          placeholder="请输入收藏名称..."
+          @keyup.enter="confirmFavorite"
+          autofocus
+        />
+        <div class="dialog-actions">
+          <button class="btn btn-cancel" @click="cancelFavorite">取消</button>
+          <button class="btn btn-confirm" @click="confirmFavorite">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 重复收藏确认对话框 -->
+    <div v-if="showDuplicateConfirmDialog" class="favorite-dialog-overlay duplicate-confirm-overlay" :class="{ 'open': showDuplicateConfirmDialog }" @click="cancelDuplicateFavorite">
+      <div class="favorite-dialog duplicate-confirm-dialog" @click.stop>
+        <h3>⚠️ 检测到重复收藏</h3>
+        <p class="duplicate-warning-text">
+          该数据已收藏过，旧名称为：<strong>"{{ duplicateOldName }}"</strong>
+        </p>
+        <p class="duplicate-question-text">
+          是否使用新名称 <strong>"{{ favoriteName }}"</strong> 覆盖旧收藏？
+        </p>
+        <div class="dialog-actions">
+          <button class="btn btn-cancel" @click="cancelDuplicateFavorite">取消（保留原收藏）</button>
+          <button class="btn btn-confirm btn-confirm-warning" @click="confirmDuplicateFavorite">确认覆盖</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -217,6 +272,7 @@ import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed } from 'vue'
 import VueJsonPretty from 'vue-json-pretty';
 import 'vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
+import HistoryPanel from './HistoryPanel.vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
@@ -371,6 +427,31 @@ const fileInput = ref<HTMLInputElement | null>(null);
  * Toast 容器引用
  */
 const toastContainer = ref<InstanceType<typeof ToastContainer> | null>(null);
+
+/**
+ * 是否显示历史记录面板
+ */
+const showHistoryPanel = ref<boolean>(false);
+
+/**
+ * 是否显示收藏名称输入对话框
+ */
+const showFavoriteDialog = ref<boolean>(false);
+
+/**
+ * 收藏名称输入
+ */
+const favoriteName = ref<string>('');
+
+/**
+ * 是否显示重复收藏确认对话框
+ */
+const showDuplicateConfirmDialog = ref<boolean>(false);
+
+/**
+ * 重复收藏的旧名称（用于提示用户）
+ */
+const duplicateOldName = ref<string>('');
 
 /**
  * 是否正在自动格式化（防止递归）
@@ -671,6 +752,7 @@ const displayJsonResult = (formatted: string): void => {
     arrayCount.value = arrCount;
     
     updateLastUpdateTime();
+    jsonStore.addHistoryRecord(formatted);
     showSuccess('JSON格式化成功!');
     
     nextTick(() => {
@@ -1407,6 +1489,113 @@ const deleteNode = (node: JsonNode): void => {
   } catch (error) {
     showError('删除失败：' + (error as Error).message);
   }
+};
+
+/**
+ * 切换历史记录面板
+ */
+const toggleHistoryPanel = (): void => {
+  showHistoryPanel.value = !showHistoryPanel.value;
+};
+
+/**
+ * 显示收藏对话框
+ */
+const showFavoriteInputDialog = (): void => {
+  if (!isValidJson.value || !jsonInput.value.trim()) {
+    showError('没有可收藏的 JSON 数据');
+    return;
+  }
+  favoriteName.value = '';
+  showFavoriteDialog.value = true;
+};
+
+/**
+ * 确认收藏
+ * 根据不同失败原因显示具体的错误提示
+ * 支持重复收藏检测和二次确认
+ */
+const confirmFavorite = (): void => {
+  if (!favoriteName.value.trim()) {
+    showError('请输入收藏名称');
+    return;
+  }
+
+  const data = jsonInput.value;
+
+  if (!data || !data.trim()) {
+    showError('收藏失败：没有可收藏的数据');
+    return;
+  }
+
+  const dataSize = new Blob([data]).size;
+  if (dataSize > 512 * 1024) {
+    showError(`收藏失败：数据过大（${(dataSize / 1024).toFixed(1)} KB），超过上限（512 KB）`);
+    return;
+  }
+
+  if (jsonStore.favoriteRecords.length >= 50) {
+    showError('收藏失败：收藏数量已达上限（50条），请删除部分收藏后重试');
+    return;
+  }
+
+  const result = jsonStore.addFavorite(favoriteName.value.trim(), data);
+  
+  if (!result.success) {
+    showError('收藏失败：请检查输入数据');
+    return;
+  }
+
+  if (result.isDuplicate) {
+    duplicateOldName.value = result.duplicateName || '';
+    showFavoriteDialog.value = false;
+    showDuplicateConfirmDialog.value = true;
+  } else {
+    showSuccess('收藏成功!');
+    showFavoriteDialog.value = false;
+  }
+};
+
+/**
+ * 确认覆盖重复收藏
+ * 使用新名称更新已存在的收藏记录
+ */
+const confirmDuplicateFavorite = (): void => {
+  const data = jsonInput.value;
+  
+  if (data && favoriteName.value.trim()) {
+    jsonStore.updateExistingFavorite(favoriteName.value.trim(), data);
+    showSuccess(`收藏已更新！旧名称："${duplicateOldName.value}" → 新名称："${favoriteName.value.trim()}"`);
+  }
+  
+  showDuplicateConfirmDialog.value = false;
+  duplicateOldName.value = '';
+  favoriteName.value = '';
+};
+
+/**
+ * 取消覆盖重复收藏
+ * 保持原有的收藏不变
+ */
+const cancelDuplicateFavorite = (): void => {
+  showDuplicateConfirmDialog.value = false;
+  duplicateOldName.value = '';
+};
+
+/**
+ * 取消收藏
+ */
+const cancelFavorite = (): void => {
+  showFavoriteDialog.value = false;
+  favoriteName.value = '';
+};
+
+/**
+ * 从历史记录恢复数据
+ */
+const handleRestoreFromHistory = (data: string): void => {
+  jsonInput.value = data;
+  showHistoryPanel.value = false;
 };
 </script>
 

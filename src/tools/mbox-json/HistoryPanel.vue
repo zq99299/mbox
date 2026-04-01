@@ -1,0 +1,165 @@
+<template>
+  <div class="history-panel" :class="{ 'open': isOpen }">
+    <div class="panel-header">
+      <h3>📚 历史记录</h3>
+      <button class="close-btn" @click="$emit('close')">✕</button>
+    </div>
+
+    <div class="tab-bar">
+      <button
+        class="tab-btn"
+        :class="{ active: activeTab === 'history' }"
+        @click="activeTab = 'history'"
+      >
+        历史记录 ({{ historyRecords.length }})
+      </button>
+      <button
+        class="tab-btn"
+        :class="{ active: activeTab === 'favorite' }"
+        @click="activeTab = 'favorite'"
+      >
+        我的收藏 ({{ favoriteRecords.length }})
+      </button>
+    </div>
+
+    <div class="panel-content">
+      <!-- 历史记录列表 -->
+      <div v-if="activeTab === 'history'" class="record-list">
+        <div v-if="historyRecords.length === 0" class="empty-state">
+          <p>暂无历史记录</p>
+          <p class="hint">格式化的 JSON 数据会自动保存在这里</p>
+        </div>
+        <div
+          v-for="record in historyRecords"
+          :key="record.id"
+          class="record-item"
+        >
+          <div class="record-header">
+            <span v-if="record.name" class="record-name">{{ record.name }}</span>
+            <span v-else class="record-name unnamed">未命名记录</span>
+          </div>
+          <div class="record-preview">{{ record.preview }}</div>
+          <div class="record-meta">
+            <span class="record-time">{{ formatTime(record.timestamp) }}</span>
+            <span class="record-size">{{ formatSize(record.dataSize) }}</span>
+          </div>
+          <div class="record-actions">
+            <button class="btn btn-primary" @click.stop="handleRestoreHistory(record)">恢复</button>
+            <button class="btn" @click.stop="handleRenameHistory(record)">重命名</button>
+            <button class="btn btn-danger" @click.stop="handleDeleteHistory(record.id)">删除</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 收藏列表 -->
+      <div v-if="activeTab === 'favorite'" class="record-list">
+        <div v-if="favoriteRecords.length === 0" class="empty-state">
+          <p>暂无收藏记录</p>
+          <p class="hint">点击 ⭐ 按钮收藏重要的 JSON 数据</p>
+        </div>
+        <div
+          v-for="record in favoriteRecords"
+          :key="record.id"
+          class="record-item favorite-item"
+        >
+          <div class="record-header">
+            <span class="record-name">{{ record.name }}</span>
+          </div>
+          <div class="record-preview">{{ record.preview }}</div>
+          <div class="record-meta">
+            <span class="record-time">{{ formatTime(record.timestamp) }}</span>
+            <span class="record-size">{{ formatSize(record.dataSize) }}</span>
+          </div>
+          <div class="record-actions">
+            <button class="btn btn-primary" @click.stop="handleRestoreFavorite(record)">恢复</button>
+            <button class="btn" @click.stop="handleRenameFavorite(record)">重命名</button>
+            <button class="btn btn-danger" @click.stop="handleDeleteFavorite(record.id)">删除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import { useJsonStore } from '../../stores/jsonStore';
+import type { HistoryRecord, FavoriteRecord } from './types';
+
+defineOptions({
+  name: 'HistoryPanel'
+});
+
+defineProps<{
+  isOpen: boolean;
+}>();
+
+const emit = defineEmits<{
+  close: [];
+  restore: [data: string];
+}>();
+
+const jsonStore = useJsonStore();
+const activeTab = ref<'history' | 'favorite'>('history');
+
+const historyRecords = computed(() => jsonStore.historyRecords);
+const favoriteRecords = computed(() => jsonStore.favoriteRecords);
+
+const handleRestoreHistory = (record: HistoryRecord): void => {
+  emit('restore', record.data);
+  emit('close');
+};
+
+const handleRestoreFavorite = (record: FavoriteRecord): void => {
+  emit('restore', record.data);
+  emit('close');
+};
+
+const handleRenameHistory = (record: HistoryRecord): void => {
+  const newName = prompt('请输入新名称：', record.name || '');
+  if (newName && newName.trim()) {
+    jsonStore.renameHistoryRecord(record.id, newName.trim());
+  }
+};
+
+const handleRenameFavorite = (record: FavoriteRecord): void => {
+  const newName = prompt('请输入新名称：', record.name);
+  if (newName && newName.trim()) {
+    jsonStore.renameFavorite(record.id, newName.trim());
+  }
+};
+
+const handleDeleteHistory = (id: string): void => {
+  if (confirm('确定要删除这条历史记录吗？')) {
+    jsonStore.removeHistoryRecord(id);
+  }
+};
+
+const handleDeleteFavorite = (id: string): void => {
+  if (confirm('确定要删除这条收藏记录吗？')) {
+    jsonStore.removeFavorite(id);
+  }
+};
+
+const formatTime = (timestamp: number): string => {
+  const date = new Date(timestamp);
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const seconds = String(date.getSeconds()).padStart(2, '0');
+  return `${hours}:${minutes}:${seconds}`;
+};
+
+const formatSize = (bytes: number): string => {
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  } else if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  } else {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+};
+</script>
+
+<style lang="scss">
+@use './HistoryPanel' as *;
+</style>

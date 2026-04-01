@@ -1,0 +1,56 @@
+{
+  "private": true,
+  "name": "mbox",
+  "description": "我的工具箱",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "author": {
+    "name": "mrcode",
+    "email": "99299684@qq.com",
+    "url": "https://mrcode.cn"
+  },
+  "dependencies": {
+    "@monaco-editor/loader": "^1.7.0",
+    "@vue/compiler-sfc": "^3.5.30",
+    "css-loader": "^7.1.4",
+    "file-loader": "^6.2.0",
+    "pinia": "^3.0.4",
+    "pinia-plugin-persistedstate": "^4.7.1",
+    "style-loader": "^4.0.0",
+    "v-code-diff": "^1.13.1",
+    "vue": "^3.5.30",
+    "vue-json-pretty": "^2.6.0",
+    "vue-loader": "^17.4.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@typescript-eslint/parser": "^8.57.2",
+    "eslint": "^10.1.0",
+    "eslint-plugin-vue": "^10.8.0",
+    "extension": "^3.9.3",
+    "globals": "^17.4.0",
+    "sass": "^1.98.0",
+    "sass-loader": "^16.0.7",
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^8.57.2",
+    "vue-eslint-parser": "^10.4.0",
+    "vue-tsc": "^3.2.6"
+  },
+  "scripts": {
+    "dev": "extension dev --browser chrome",
+    "start": "extension start --browser chrome",
+    "build": "extension build --browser chrome",
+    "build:zip": "extension build --browser chrome --zip",
+    "preview": "extension preview --browser chrome",
+    "build:chrome": "extension build --browser chrome",
+    "build:firefox": "extension build --browser firefox",
+    "build:edge": "extension build --browser edge",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint src --ext .vue,.js,.ts",
+    "lint:fix": "eslint src --ext .vue,.js,.ts --fix",
+    "type-check": "vue-tsc --noEmit",
+    "check": "npm run lint && npm run type-check"
+  },
+  "packageManager": "npm@11.9.0"
+}

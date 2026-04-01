@@ -1,0 +1,155 @@
+@use 'index' as *;
+
+// ====================================
+// 全局通用样式
+// ====================================
+
+// 标题样式
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h1 {
+  font-size: 26px;
+}
+
+h2 {
+  font-size: $font-size-xl;
+}
+
+h3 {
+  font-size: 18px;
+}
+
+// 卡片组件
+.card {
+  @include card-base;
+}
+
+// 按钮基础样式
+.btn {
+  @include btn-base;
+}
+
+// 主要按钮
+.btn-primary {
+  @include btn-variant(var(--accent), #fff);
+}
+
+// 成功按钮
+.btn-success {
+  @include btn-variant(var(--success), #fff);
+}
+
+// 危险按钮
+.btn-danger {
+  @include btn-variant(var(--danger), #fff);
+}
+
+// 按钮组
+.btn-group {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 2px;
+
+  .btn {
+    border: none;
+    background: transparent;
+    transition: background $transition-base;
+
+    &:hover {
+      background: var(--border-light);
+      color: var(--accent);
+      transform: none;
+    }
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+
+    &:hover {
+      background: var(--accent-hover);
+    }
+  }
+}
+
+// 图标按钮
+.icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all $transition-base;
+
+  &:hover {
+    background: var(--border-light);
+    color: var(--accent);
+  }
+}
+
+// 输入框和文本域
+.input,
+textarea {
+  @include input-base;
+  width: 100%;
+  font-family: $font-family-base;
+}
+
+// 徽章基础样式
+.badge {
+  @include badge-base;
+}
+
+// 成功徽章
+.badge-success {
+  @include badge-variant(var(--success-light), var(--success));
+}
+
+// 危险徽章
+.badge-danger {
+  @include badge-variant(var(--danger-light), var(--danger));
+}
+
+// 警告徽章
+.badge-warning {
+  @include badge-variant(var(--warning-light), var(--warning));
+}
+
+// Logo 图标（使用 CSS mask 实现渐变效果）
+.logo-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+  -webkit-mask: url('../images/logo/logo.svg') no-repeat center / contain;
+  mask: url('../images/logo/logo.svg') no-repeat center / contain;
+  filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3));
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    transform: scale(1.1) rotate(5deg);
+    filter: drop-shadow(0 8px 20px rgba(59, 130, 246, 0.4));
+  }
+}
+
+// 小尺寸 Logo 图标
+.logo-icon-sm {
+  @extend .logo-icon;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}

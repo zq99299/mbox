@@ -1,0 +1,18 @@
+// ====================================
+// 自定义函数
+// ====================================
+
+// px 转 rem（基准 16px）
+@function px2rem($px) {
+  @return $px / 16px * 1rem;
+}
+
+// 颜色变暗
+@function darken($color, $percent) {
+  @return mix(black, $color, $percent);
+}
+
+// 颜色变亮
+@function lighten($color, $percent) {
+  @return mix(white, $color, $percent);
+}

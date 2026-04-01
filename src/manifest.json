@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/chrome-manifest.json",
+  "chromium:manifest_version": 3,
+  "firefox:manifest_version": 2,
+  "version": "1.0.0",
+  "name": "mbox",
+  "description": "mbox - 开发者工具集合",
+  "icons": {
+    "16": "images/logo/16x16.png",
+    "32": "images/logo/32x32.png",
+    "48": "images/logo/48x48.png",
+    "64": "images/logo/64x64.png",
+    "128": "images/logo/128x128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "chromium:service_worker": "background.js",
+    "firefox:scripts": [
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_icon": {
+      "16": "images/logo/16x16.png",
+      "24": "images/logo/32x32.png",
+      "32": "images/logo/32x32.png"
+    }
+  },
+  "author": "mrcode"
+}

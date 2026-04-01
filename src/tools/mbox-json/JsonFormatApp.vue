@@ -1,0 +1,1416 @@
+<template>
+  <div class="json-format-container">
+    <div class="header">
+      <div class="title-section">
+        <div class="logo-icon-sm" />
+        <div class="title-text">
+          <div class="title-main">
+            JSON Formatter
+          </div>
+          <div class="title-sub">
+            格式化 · 压缩 · 树形视图
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <div class="btn-group">
+          <div class="sample-btn-wrapper">
+            <button class="btn" @click="toggleSampleMenu">
+              📄 示例数据
+            </button>
+            <div v-show="showSampleMenu" ref="sampleMenu" class="sample-menu">
+              <div class="sample-menu-header">
+                选择示例数据
+              </div>
+              <div class="sample-menu-item" @click="loadSampleData('simple')">
+                简单 JSON
+              </div>
+              <div class="sample-menu-item" @click="loadSampleData('nested')">
+                嵌套 JSON
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn" @click="themeStore.toggleTheme">
+            <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
+            <span v-else>🌙 深色</span>
+          </button>
+          <button class="btn" title="设置" @click="toggleSettings">
+            ⚙️
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-left">
+        <div class="status-item status-item-main">
+          <span class="status-badge" :class="{ 'status-valid': isValidJson, 'status-invalid': !isValidJson && jsonInput.trim() }">
+            {{ isValidJson ? '✅ 有效' : (jsonInput.trim() ? '❌ 无效' : '就绪') }}
+          </span>
+          <span v-if="formattedFileSize" class="status-text">{{ formattedFileSize }}</span>
+        </div>
+        <div class="status-item">
+          <span class="status-text">{{ lineCount }} 行</span>
+        </div>
+        <div class="status-item">
+          <span class="status-text">对象: {{ objectCount }}</span>
+        </div>
+        <div class="status-item">
+          <span class="status-text">数组: {{ arrayCount }}</span>
+        </div>
+      </div>
+      <div class="status-right">
+        <div v-if="selectedPathDisplay" class="status-item" title="选中节点路径">
+          <span class="status-icon">🔗</span>
+          <span class="status-text status-path">{{ selectedPathDisplay }}</span>
+        </div>
+        <div v-if="lastUpdateTime" class="status-item" title="最后更新时间">
+          <span class="status-icon">🕐</span>
+          <span class="status-text">{{ lastUpdateTime }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="splitView" class="split-view">
+      <div id="leftPanel" class="panel">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <span>📝</span> 输入 JSON
+          </div>
+          <div ref="inputPanelHeaderRightRef" class="panel-header-right">
+            <responsive-button-group :buttons="inputPanelButtons" :min-visible-buttons="2" :parent-container-ref="inputPanelHeaderRightRef" />
+          </div>
+          <input
+            ref="fileInput"
+            type="file"
+            accept=".json"
+            style="display: none;"
+            @change="handleFileUpload"
+          >
+        </div>
+        <textarea id="json-input" v-model="jsonInput" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
+      </div>
+      <div id="resizer" class="resizer" @mousedown="startResize" />
+      <div id="rightPanel" class="panel">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <span>🌲</span> 树形视图
+          </div>
+          <div class="panel-actions">
+            <div class="sample-btn-wrapper">
+              <button class="icon-btn" title="排序" @click="toggleSortMenu">
+                🔄 排序
+                <span v-if="currentSortOrder !== 'default'" style="font-size: 10px; margin-left: 4px;">
+                  {{ currentSortOrder === 'asc' ? '🔼' : '🔽' }}
+                </span>
+              </button>
+              <div v-show="showSortMenu" ref="sortMenu" class="sample-menu">
+                <div class="sample-menu-header">
+                  选择排序方式
+                </div>
+                <div class="sample-menu-item" :class="{ 'active': currentSortOrder === 'default' }" @click="sortJson('default')">
+                  默认
+                </div>
+                <div class="sample-menu-item" :class="{ 'active': currentSortOrder === 'asc' }" @click="sortJson('asc')">
+                  升序
+                </div>
+                <div class="sample-menu-item" :class="{ 'active': currentSortOrder === 'desc' }" @click="sortJson('desc')">
+                  降序
+                </div>
+              </div>
+            </div>
+            <button class="icon-btn" title="复制树形为JSON" @click="copyResult">
+              📋 复制JSON
+            </button>
+          </div>
+        </div>
+        <div id="jsonOutput" class="json-output">
+          <div v-if="isLoading" class="loading-indicator">
+            <div class="spinner" />
+            <div class="loading-text">
+              正在渲染JSON树...
+            </div>
+          </div>
+          <vue-json-pretty
+            v-if="parsedData && !isLoading"
+            :data="parsedData"
+            :indent="jsonSettings.indent"
+            :show-line="jsonSettings.showLine"
+            :show-line-number="jsonSettings.showLineNumber"
+            :show-icon="jsonSettings.showIcon"
+            :show-double-quotes="jsonSettings.showDoubleQuotes"
+            :show-length="jsonSettings.showLength"
+            :deep="jsonSettings.deep"
+            :collapsed-node-length="jsonSettings.collapsedNodeLength"
+            :collapsed-on-click-brackets="jsonSettings.collapsedOnClickBrackets"
+            :virtual="jsonSettings.virtual"
+            :height="jsonSettings.height"
+            :item-height="jsonSettings.itemHeight"
+            :dynamic-height="jsonSettings.dynamicHeight"
+            :theme="jsonSettings.theme"
+            :editable="jsonSettings.editable"
+            :editable-trigger="jsonSettings.editableTrigger"
+            :selected-value="selectedNode || undefined"
+            :selectable-type="'single'"
+            :show-select-controller="false"
+            @node-click="handleNodeClick"
+          >
+            <template #renderNodeValue="{ node, defaultValue }">
+              <span
+                v-if="jsonSettings.clickableLinks && isUrl(node.content)"
+                class="json-url-link"
+                title="点击打开链接"
+                @click="openLink(node.content)"
+              >
+                {{ defaultValue }}
+              </span>
+              <span v-else>{{ defaultValue }}</span>
+            </template>
+            <template #renderNodeActions="{ node }">
+              <div v-if="selectedNode === node.path" class="node-actions-container">
+                <div class="btn-group" style="margin-left: 12px;">
+                  <button
+                    v-if="node.key"
+                    class="icon-btn"
+                    title="复制字段名"
+                    @click.stop="copyNodeKey(node)"
+                  >
+                    📋 复制字段
+                  </button>
+                  <button class="icon-btn" title="复制值" @click.stop="copyNodeValue(node)">
+                    📋 复制值
+                  </button>
+                  <button class="icon-btn" title="复制路径" @click.stop="copyNodePath(node)">
+                    📋 复制路径
+                  </button>
+                  <button
+                    v-if="node.key"
+                    class="icon-btn"
+                    title="删除节点"
+                    @click.stop="deleteNode(node)"
+                  >
+                    🗑️ 删除节点
+                  </button>
+                </div>
+              </div>
+            </template>
+          </vue-json-pretty>
+        </div>
+      </div>
+    </div>
+
+    <settings-panel 
+      v-model="jsonStore.settings" 
+      :is-open="showSettings"
+      @close="toggleSettings"
+    />
+    <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings" />
+
+    <toast-container ref="toastContainer" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed } from 'vue';
+import VueJsonPretty from 'vue-json-pretty';
+import 'vue-json-pretty/lib/styles.css';
+import SettingsPanel from './SettingsPanel.vue';
+import ToastContainer from '../../components/ToastContainer/index.vue';
+import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
+import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
+import { uiSettingsToModelValue } from './utils/settingsConverter';
+import type { ModelValue, SortOrder, JsonNode } from './types';
+import { useJsonStore } from '../../stores/jsonStore';
+import { useThemeStore } from '../../stores/themeStore';
+
+/**
+ * JSON 格式化应用组件
+ * 提供 JSON 格式化、压缩、树形视图等功能
+ * @component
+ */
+defineOptions({
+  name: 'JsonFormatApp'
+});
+
+// ====================================
+// Store 实例
+// ====================================
+
+const jsonStore = useJsonStore();
+const themeStore = useThemeStore();
+
+// ====================================
+// 响应式状态
+// ====================================
+
+/**
+ * JSON 输入内容
+ */
+const jsonInput = ref<string>('');
+
+/**
+ * 是否显示示例数据菜单
+ */
+const showSampleMenu = ref<boolean>(false);
+
+/**
+ * 示例数据菜单引用
+ */
+const sampleMenu = ref<HTMLElement | null>(null);
+
+/**
+ * 是否显示排序菜单
+ */
+const showSortMenu = ref<boolean>(false);
+
+/**
+ * 排序菜单引用
+ */
+const sortMenu = ref<HTMLElement | null>(null);
+
+/**
+ * 当前排序方式
+ */
+const currentSortOrder = ref<SortOrder>('default');
+
+/**
+ * Web Worker 实例
+ */
+const worker = ref<Worker | null>(null);
+
+/**
+ * 解析后的 JSON 数据（运行时状态，不持久化）
+ */
+const parsedData = ref<string | number | boolean | unknown[] | Record<string, unknown> | null>(null);
+
+
+
+/**
+ * 是否正在加载
+ */
+const isLoading = ref<boolean>(false);
+
+/**
+ * 是否显示设置面板
+ */
+const showSettings = ref<boolean>(false);
+
+/**
+ * 是否正在调整大小
+ */
+const isResizing = ref<boolean>(false);
+
+/**
+ * 最后更新时间
+ */
+const lastUpdateTime = ref<string>('');
+
+/**
+ * 选中节点路径显示
+ */
+const selectedPathDisplay = ref<string>('');
+
+/**
+ * 文件大小（格式化后）
+ */
+const formattedFileSize = ref<string>('');
+
+/**
+ * JSON 是否有效
+ */
+const isValidJson = ref<boolean>(false);
+
+/**
+ * 行数
+ */
+const lineCount = ref<number>(0);
+
+/**
+ * 对象数量
+ */
+const objectCount = ref<number>(0);
+
+/**
+ * 数组数量
+ */
+const arrayCount = ref<number>(0);
+
+/**
+ * JSON 设置选项（从 jsonStore 获取）
+ */
+const jsonSettings = computed<ModelValue>(() => uiSettingsToModelValue(jsonStore.settings));
+
+/**
+ * 选中的节点路径
+ */
+const selectedNode = ref<string | null>(null);
+
+/**
+ * 选中的节点数据
+ */
+const selectedNodeData = ref<JsonNode | null>(null);
+
+/**
+ * 是否跳过自动去转义（用于手动操作）
+ */
+const skipAutoUnescape = ref<boolean>(false);
+
+/**
+ * 输入面板头部右侧引用
+ */
+const inputPanelHeaderRightRef = ref<HTMLElement | null>(null);
+
+/**
+ * 文件输入引用
+ */
+const fileInput = ref<HTMLInputElement | null>(null);
+
+/**
+ * Toast 容器引用
+ */
+const toastContainer = ref<InstanceType<typeof ToastContainer> | null>(null);
+
+/**
+ * 是否正在自动格式化（防止递归）
+ */
+const isAutoFormatting = ref<boolean>(false);
+
+/**
+ * 防抖定时器
+ */
+let debounceTimer: number | null = null;
+
+// ====================================
+// 按钮配置
+// ====================================
+
+/**
+ * 输入面板按钮配置
+ */
+const inputPanelButtons = ref<ButtonConfig[]>([]);
+
+/**
+ * 初始化输入面板按钮
+ */
+const initInputPanelButtons = (): void => {
+  inputPanelButtons.value = [
+    {
+      id: 'format',
+      icon: '✨',
+      label: '格式化',
+      title: '格式化',
+      action: formatInput
+    },
+    {
+      id: 'compress',
+      icon: '📦',
+      label: '压缩',
+      title: '压缩',
+      action: compressInput
+    },
+    {
+      id: 'unescape',
+      icon: '🔓',
+      label: '去转义',
+      title: '去掉转义字符',
+      action: unescapeJson
+    },
+    {
+      id: 'escape',
+      icon: '🔒',
+      label: '转义',
+      title: '添加转义字符',
+      action: escapeJson
+    },
+    {
+      id: 'copy',
+      icon: '📋',
+      label: '复制',
+      title: '复制输入',
+      action: copyInput
+    },
+    {
+      id: 'paste',
+      icon: '📋',
+      label: '粘贴',
+      title: '粘贴',
+      action: pasteFromClipboard
+    },
+    {
+      id: 'clear',
+      icon: '🗑️',
+      label: '清空',
+      title: '清空输入',
+      action: clearJson
+    },
+    {
+      id: 'load',
+      icon: '📁',
+      label: '加载文件',
+      title: '从文件加载',
+      action: loadFile
+    }
+  ];
+};
+
+// ====================================
+// 监听器
+// ====================================
+
+/**
+ * 监听 JSON 输入变化，自动格式化
+ */
+watch(
+  jsonInput,
+  (newVal) => {
+    if (isAutoFormatting.value) {
+      return;
+    }
+    
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+    }
+    
+    debounceTimer = window.setTimeout(() => {
+      if (newVal && newVal.trim()) {
+        autoFormat(newVal);
+      }
+    }, 500);
+  }
+);
+
+// ====================================
+// 生命周期钩子
+// ====================================
+
+/**
+ * 组件挂载时执行
+ */
+onMounted(() => {
+  setupEventListeners();
+  initWorker();
+  loadUrlData();
+  calculateVirtualHeight();
+  window.addEventListener('resize', calculateVirtualHeight);
+  initInputPanelButtons();
+});
+
+/**
+ * 组件卸载前执行
+ */
+onBeforeUnmount(() => {
+  if (worker.value) {
+    worker.value.terminate();
+  }
+  document.removeEventListener('mousemove', handleResize);
+  document.removeEventListener('mouseup', stopResize);
+  window.removeEventListener('resize', calculateVirtualHeight);
+});
+
+// ====================================
+// 组件方法
+// ====================================
+
+/**
+ * 从 URL 参数加载 JSON 数据
+ */
+const loadUrlData = (): void => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const dataParam = urlParams.get('data');
+  if (dataParam) {
+    try {
+      const decodedData = decodeURIComponent(dataParam);
+      jsonInput.value = decodedData;
+    } catch (e) {
+      console.log('解析URL参数失败:', e);
+      showError('无法解析URL参数中的JSON数据');
+    }
+  }
+};
+
+/**
+ * 切换设置面板显示状态
+ */
+const toggleSettings = (): void => {
+  showSettings.value = !showSettings.value;
+};
+
+
+
+/**
+ * 检查是否为 URL
+ * @param {any} value - 要检查的值
+ * @returns {boolean} 是否为有效 URL
+ */
+const isUrl = (value: unknown): boolean => {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  
+  if (!value.startsWith('http://') && !value.startsWith('https://')) {
+    return false;
+  }
+
+  try {
+    const url = new URL(value);
+    const isValid = url.protocol === 'http:' || url.protocol === 'https:';
+    return isValid;
+  } catch (error) {
+    console.log('isUrl: 解析失败', error);
+    return false;
+  }
+};
+
+/**
+ * 打开链接
+ * @param {string} url - 链接地址
+ */
+const openLink = (url: string): void => {
+  try {
+    window.open(url, '_blank');
+  } catch (error) {
+    console.error('打开链接失败:', error);
+  }
+};
+
+
+
+/**
+ * 设置事件监听器
+ */
+const setupEventListeners = (): void => {
+  document.addEventListener('click', (e) => {
+    if (sampleMenu.value && !sampleMenu.value.contains(e.target as Node) && 
+        !(e.target as Element).closest('.sample-btn-wrapper')) {
+      showSampleMenu.value = false;
+      showSortMenu.value = false;
+    }
+  });
+};
+
+/**
+ * 初始化 Web Worker
+ */
+const initWorker = (): void => {
+  try {
+    const workerCode = `
+      self.onmessage = function(e) {
+        const { action, data } = e.data;
+        if (action === 'format') {
+          try {
+            const startTime = performance.now();
+            const parsed = JSON.parse(data);
+            const formatted = JSON.stringify(parsed, null, 2);
+            const endTime = performance.now();
+            self.postMessage({
+              success: true,
+              result: formatted,
+              time: endTime - startTime
+            });
+          } catch (error) {
+            self.postMessage({
+              success: false,
+              error: error.message
+            });
+          }
+        }
+      };
+    `;
+    const blob = new Blob([workerCode], { type: 'application/javascript' });
+    worker.value = new Worker(URL.createObjectURL(blob));
+    
+    worker.value.onmessage = (e) => {
+      const { success, result, error, time } = e.data;
+      if (success) {
+        displayJsonResult(result);
+        hideError();
+        console.log('JSON格式化完成，用时：' + time.toFixed(2) + 'ms');
+      } else {
+        showError('JSON格式错误：' + error);
+      }
+    };
+  } catch {
+    console.warn('Web Worker不可用，将使用主线程处理JSON');
+  }
+};
+
+/**
+ * 显示 JSON 结果
+ * @param {string} formatted - 格式化后的 JSON
+ */
+const displayJsonResult = (formatted: string): void => {
+  console.time('渲染JSON树');
+  console.log('开始渲染，数据长度:', formatted.length);
+  
+  isLoading.value = true;
+  
+  try {
+    const parsed = JSON.parse(formatted);
+    console.log('JSON解析完成');
+    
+    parsedData.value = parsed;
+    isValidJson.value = true;
+    
+    const size = formatted.length;
+    const lines = formatted.split('\n').length;
+    lineCount.value = lines;
+    formattedFileSize.value = formatFileSize(size);
+    
+    let objCount = 0, arrCount = 0;
+    const countNodes = (obj: unknown) => {
+      if (typeof obj === 'object' && obj !== null) {
+        if (Array.isArray(obj)) arrCount++;
+        else objCount++;
+        for (let key in obj) countNodes((obj as Record<string, unknown>)[key]);
+      }
+    };
+    countNodes(parsed);
+    objectCount.value = objCount;
+    arrayCount.value = arrCount;
+    
+    updateLastUpdateTime();
+    showSuccess('JSON格式化成功!');
+    
+    nextTick(() => {
+      console.timeEnd('渲染JSON树');
+      console.log('DOM更新完成');
+      isLoading.value = false;
+      calculateVirtualHeight();
+    });
+  } catch (e) {
+    console.error('解析Worker返回的结果失败:', e);
+    showError('解析失败：' + (e as Error).message);
+    isValidJson.value = false;
+    lineCount.value = 0;
+    objectCount.value = 0;
+    arrayCount.value = 0;
+    formattedFileSize.value = '';
+    isLoading.value = false;
+  }
+};
+
+/**
+ * 清空 JSON 数据
+ */
+const clearJson = (): void => {
+  jsonInput.value = '';
+  parsedData.value = null;
+};
+
+/**
+ * 复制结果到剪贴板
+ */
+const copyResult = async (): Promise<void> => {
+  const output = JSON.stringify(parsedData.value, null, 2);
+  if (!output) {
+    showError('没有可复制的内容');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output);
+    showSuccess('复制成功!');
+  } catch (error) {
+    console.log('复制结果失败:', error);
+    showError('复制失败，请手动复制');
+  }
+};
+
+/**
+ * 加载文件
+ */
+const loadFile = (): void => {
+  if (fileInput.value) {
+    fileInput.value.click();
+  }
+};
+
+/**
+ * 处理文件上传
+ * @param {Event} event - 上传事件
+ */
+const handleFileUpload = (event: Event): void => {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+
+  if (!file.name.endsWith('.json')) {
+    showError('请选择JSON文件');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    jsonInput.value = e.target?.result as string;
+    showSuccess('文件加载成功!');
+  };
+  reader.onerror = () => {
+    showError('文件读取失败');
+  };
+  reader.readAsText(file);
+};
+
+/**
+ * 切换示例数据菜单
+ */
+const toggleSampleMenu = (): void => {
+  showSampleMenu.value = !showSampleMenu.value;
+};
+
+/**
+ * 切换排序菜单
+ */
+const toggleSortMenu = (): void => {
+  showSortMenu.value = !showSortMenu.value;
+};
+
+/**
+ * 格式化输入
+ */
+const formatInput = (): void => {
+  try {
+    const input = jsonInput.value.trim();
+    if (!input) {
+      showError('请输入JSON数据');
+      return;
+    }
+    
+    const parsed = JSON.parse(input);
+    jsonInput.value = JSON.stringify(parsed, null, 2);
+    updateLastUpdateTime();
+    showSuccess('JSON格式化成功!');
+  } catch (e) {
+    showError('JSON格式错误：' + (e as Error).message);
+  }
+};
+
+/**
+ * 压缩输入
+ */
+const compressInput = (): void => {
+  try {
+    const input = jsonInput.value.trim();
+    if (!input) {
+      showError('请输入JSON数据');
+      return;
+    }
+    
+    const parsed = JSON.parse(input);
+    jsonInput.value = JSON.stringify(parsed);
+    updateLastUpdateTime();
+    showSuccess('JSON压缩成功!');
+  } catch (e) {
+    showError('JSON格式错误：' + (e as Error).message);
+  }
+};
+
+/**
+ * 去转义
+ */
+const unescapeJson = (): void => {
+  try {
+    const input = jsonInput.value.trim();
+    if (!input) {
+      showError('请输入JSON数据');
+      return;
+    }
+    
+    let parsed;
+    try {
+      parsed = JSON.parse(input);
+    } catch {
+      const unescaped = input
+        .replace(/\\"/g, '"')
+        .replace(/\\\\/g, '\\')
+        .replace(/\\\//g, '/')
+        .replace(/\\b/g, '\b')
+        .replace(/\\f/g, '\f')
+        .replace(/\\n/g, '\n')
+        .replace(/\\r/g, '\r')
+        .replace(/\\t/g, '\t');
+      parsed = JSON.parse(unescaped);
+    }
+    
+    jsonInput.value = JSON.stringify(parsed, null, 2);
+    updateLastUpdateTime();
+    showSuccess('去转义成功!');
+  } catch (e) {
+    showError('去转义失败：' + (e as Error).message);
+  }
+};
+
+/**
+ * 转义
+ */
+const escapeJson = (): void => {
+  try {
+    const input = jsonInput.value.trim();
+    if (!input) {
+      showError('请输入JSON数据');
+      return;
+    }
+    
+    const parsed = JSON.parse(input);
+    const jsonString = JSON.stringify(parsed);
+    const escaped = jsonString.replace(/"/g, '\\"');
+    skipAutoUnescape.value = true;
+    jsonInput.value = escaped;
+    updateLastUpdateTime();
+    showSuccess('转义成功!');
+  } catch (e) {
+    showError('转义失败：' + (e as Error).message);
+  }
+};
+
+/**
+ * 自动格式化
+ * @param {string} input - 输入内容
+ */
+const autoFormat = (input: string): void => {
+  try {
+    let trimmed = input.trim();
+    if (!trimmed) return;
+    
+    if (jsonSettings.value.autoUnescape && !skipAutoUnescape.value) {
+      let parsed;
+      let needsUnescape = false;
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch {
+        needsUnescape = true;
+        const unescaped = trimmed
+          .replace(/\\"/g, '"')
+          .replace(/\\\\/g, '\\')
+          .replace(/\\\//g, '/')
+          .replace(/\\b/g, '\b')
+          .replace(/\\f/g, '\f')
+          .replace(/\\n/g, '\n')
+          .replace(/\\r/g, '\r')
+          .replace(/\\t/g, '\t');
+        parsed = JSON.parse(unescaped);
+      }
+      const formatted = JSON.stringify(parsed, null, 2);
+      if (needsUnescape && formatted !== trimmed) {
+        isAutoFormatting.value = true;
+        jsonInput.value = formatted;
+        nextTick(() => {
+          isAutoFormatting.value = false;
+        });
+      }
+      displayJsonResult(formatted);
+    } else {
+      skipAutoUnescape.value = false;
+      const parsed = JSON.parse(trimmed);
+      const formatted = JSON.stringify(parsed, null, 2);
+      displayJsonResult(formatted);
+    }
+  } catch (e) {
+    console.log('自动格式化失败，输入可能不完整:', (e as Error).message);
+  }
+};
+
+/**
+ * 加载示例数据
+ * @param {string} type - 示例数据类型
+ */
+const loadSampleData = (type: string): void => {
+  console.time('生成示例数据');
+  const sampleData = generateSampleData(type);
+  console.timeEnd('生成示例数据');
+  
+  jsonInput.value = sampleData;
+  showSampleMenu.value = false;
+  showSuccess('示例数据已加载!');
+};
+
+/**
+ * 生成示例数据
+ * @param {string} type - 示例数据类型
+ * @returns {string} 示例 JSON 数据
+ */
+const generateSampleData = (type: string): string => {
+  switch (type) {
+    case 'simple':
+      return JSON.stringify({
+        BigIntSupported: '995815895020119788889',  // bigInt 待支持，数字后面增加 n
+        date: '20180322',
+        url: 'https://www.baidu.com?wd=fehelper',
+        img: 'http://gips0.baidu.com/it/u=1490237218,4115737545&fm=3028&app=3028&f=JPEG&fmt=auto?w=1280&h=720',
+        message: 'Success !',
+        status: 200,
+        city: '北京',
+        count: 632,
+        isActive: true,
+        isAdmin: false,
+        nullable: null,
+        negativeNumber: -123,
+        decimalNumber: 3.14159,
+        emptyArray: [],
+        emptyObject: {},
+        hobbies: ['reading', 'gaming', 'hiking'],
+        specialChars: 'Hello\nWorld\t!@#$%^&*()',
+        longString: 'This is a very long string that demonstrates how JSON tree handles long text content. It should wrap properly and be easy to read.',
+        address: {
+          street: '123 Main St',
+          city: 'New York',
+          country: 'USA',
+          coordinates: {
+            latitude: 40.7128,
+            longitude: -74.0060
+          }
+        }
+      }, null, 2);
+    
+    case 'nested':
+      return JSON.stringify({
+        company: 'Tech Corp',
+        established: 2010,
+        isPublic: true,
+        annualRevenue: 1500000000,
+        negativeRevenue: -1000000,
+        decimalRevenue: 1500000000.50,
+        employees: [
+          {
+            id: 1,
+            name: 'Alice Smith',
+            position: 'Software Engineer',
+            department: 'Engineering',
+            salary: 120000,
+            hourlyRate: 58.67,
+            isFullTime: true,
+            isRemote: false,
+            contact: {
+              email: 'alice@techcorp.com',
+              phone: '555-1234',
+              address: {
+                street: '456 Oak Ave',
+                city: 'San Francisco',
+                country: 'USA',
+                zipCode: '94107',
+                coordinates: {
+                  latitude: 37.7749,
+                  longitude: -122.4194
+                }
+              }
+            },
+            skills: ['JavaScript', 'React', 'Node.js'],
+            certifications: null,
+            emptyCertifications: [],
+            projects: [
+              {
+                name: 'Website Redesign',
+                status: 'completed',
+                budget: 50000,
+                timeline: {
+                  start: '2023-01-01',
+                  end: '2023-03-15'
+                },
+                metadata: {}
+              },
+              {
+                name: 'Mobile App Development',
+                status: 'in-progress',
+                budget: 100000,
+                timeline: {
+                  start: '2023-04-01',
+                  end: '2023-09-30'
+                }
+              }
+            ]
+          }
+        ],
+        departments: ['Engineering', 'Marketing', 'Finance', 'HR'],
+        emptyDepartments: [],
+        headquarters: {
+          location: 'San Francisco',
+          building: 'Tech Tower',
+          floors: 20,
+          capacity: 1500,
+          isHeadquarters: true,
+          address: {
+            street: '100 Market St',
+            city: 'San Francisco',
+            country: 'USA',
+            zipCode: '94105',
+            coordinates: {
+              latitude: 37.7937,
+              longitude: -122.3952
+            }
+          }
+        }
+      }, null, 2);
+    
+    default:
+      return '';
+  }
+};
+
+/**
+ * 开始调整大小
+ */
+const startResize = (): void => {
+  isResizing.value = true;
+  document.addEventListener('mousemove', handleResize);
+  document.addEventListener('mouseup', stopResize);
+};
+
+/**
+ * 处理调整大小
+ * @param {MouseEvent} e - 鼠标事件
+ */
+const handleResize = (e: MouseEvent): void => {
+  if (!isResizing.value) return;
+  
+  const container = document.getElementById('splitView');
+  const leftPanel = document.getElementById('leftPanel');
+  const rightPanel = document.getElementById('rightPanel');
+  
+  if (!container || !leftPanel || !rightPanel) return;
+  
+  const containerRect = container.getBoundingClientRect();
+  const newWidth = e.clientX - containerRect.left;
+  
+  if (newWidth > 200 && newWidth < containerRect.width - 200) {
+    leftPanel.style.flex = `0 0 ${newWidth}px`;
+    rightPanel.style.flex = '1 1 auto';
+  }
+  
+  calculateVirtualHeight();
+};
+
+/**
+ * 停止调整大小
+ */
+const stopResize = (): void => {
+  isResizing.value = false;
+  document.removeEventListener('mousemove', handleResize);
+  document.removeEventListener('mouseup', stopResize);
+};
+
+/**
+ * 计算虚拟滚动高度
+ */
+const calculateVirtualHeight = (): void => {
+  const rightPanel = document.getElementById('rightPanel');
+  const jsonOutput = document.getElementById('jsonOutput');
+  
+  if (rightPanel && jsonOutput) {
+    const panelHeader = jsonOutput.previousElementSibling as HTMLElement;
+    const headerHeight = panelHeader ? panelHeader.offsetHeight : 0;
+    const panelHeight = rightPanel.offsetHeight;
+    const calculatedHeight = Math.max(panelHeight - headerHeight, 200);
+    jsonSettings.value.height = calculatedHeight;
+  }
+};
+
+/**
+ * 显示错误信息
+ * @param {string} message - 错误信息
+ */
+const showError = (message: string): void => {
+  toastContainer.value?.showToast(message, 'error');
+};
+
+/**
+ * 隐藏错误信息
+ */
+const hideError = (): void => {
+};
+
+/**
+ * 显示成功信息
+ * @param {string} message - 成功信息
+ */
+const showSuccess = (message: string): void => {
+  toastContainer.value?.showToast(message, 'success');
+};
+
+/**
+ * 从剪贴板粘贴
+ */
+const pasteFromClipboard = async (): Promise<void> => {
+  try {
+    const text = await navigator.clipboard.readText();
+    jsonInput.value = text;
+    showSuccess('粘贴成功!');
+  } catch (error) {
+    console.log('粘贴失败:', error);
+    showError('粘贴失败，请手动粘贴');
+  }
+};
+
+/**
+ * 对 JSON 进行排序
+ * @param {SortOrder} order - 排序方式：default（默认）、asc（升序）、desc（降序）
+ */
+const sortJson = (order: SortOrder): void => {
+  try {
+    const input = jsonInput.value.trim();
+    if (!input) {
+      showError('没有可排序的内容');
+      return;
+    }
+    
+    const parsed = JSON.parse(input);
+    
+    const sortObject = (obj: unknown): unknown => {
+      if (Array.isArray(obj)) {
+        return obj.map(item => sortObject(item));
+      } else if (obj && typeof obj === 'object') {
+        let sortedObj: Record<string, unknown>;
+        if (order === 'asc') {
+          sortedObj = {};
+          Object.keys(obj).sort().forEach(key => {
+            sortedObj[key] = sortObject((obj as Record<string, unknown>)[key]);
+          });
+        } else if (order === 'desc') {
+          sortedObj = {};
+          Object.keys(obj).sort().reverse().forEach(key => {
+            sortedObj[key] = sortObject((obj as Record<string, unknown>)[key]);
+          });
+        } else {
+          sortedObj = {};
+          Object.keys(obj).forEach(key => {
+            sortedObj[key] = sortObject((obj as Record<string, unknown>)[key]);
+          });
+        }
+        return sortedObj;
+      }
+      return obj;
+    };
+    
+    const sorted = sortObject(parsed);
+    jsonInput.value = JSON.stringify(sorted, null, 2);
+    currentSortOrder.value = order;
+    showSuccess(`排序成功! (${order === 'asc' ? '升序' : order === 'desc' ? '降序' : '默认'})`);
+    showSortMenu.value = false;
+  } catch (error) {
+    showError('排序失败：' + (error as Error).message);
+    showSortMenu.value = false;
+  }
+};
+
+/**
+ * 复制输入框内容
+ */
+const copyInput = async (): Promise<void> => {
+  try {
+    const input = jsonInput.value.trim();
+    if (!input) {
+      showError('没有可复制的内容');
+      return;
+    }
+    await navigator.clipboard.writeText(input);
+    showSuccess('复制成功!');
+  } catch (error) {
+    console.log('复制输入失败:', error);
+    showError('复制失败，请手动复制');
+  }
+};
+
+/**
+ * 处理节点点击
+ * @param {JsonNode} node - 节点数据
+ */
+const handleNodeClick = (node: JsonNode): void => {
+  selectedNode.value = node.path;
+  selectedNodeData.value = node;
+  updateSelectedPathDisplay(node.path);
+};
+
+/**
+ * 更新选中节点路径显示
+ * @param {string} path - 节点路径
+ */
+const updateSelectedPathDisplay = (path: string): void => {
+  if (!path || path === 'root') {
+    selectedPathDisplay.value = '';
+    return;
+  }
+  
+  const pathParts = path.split('.').filter(part => part !== 'root');
+  if (pathParts.length === 0) {
+    selectedPathDisplay.value = '';
+    return;
+  }
+  
+  selectedPathDisplay.value = pathParts.join('.');
+};
+
+/**
+ * 格式化文件大小
+ * @param {number} bytes - 字节数
+ * @returns {string} 格式化后的大小
+ */
+const formatFileSize = (bytes: number): string => {
+  if (bytes === 0) return '0 B';
+  
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+};
+
+/**
+ * 更新最后更新时间
+ */
+const updateLastUpdateTime = (): void => {
+  const now = new Date();
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  lastUpdateTime.value = `${hours}:${minutes}:${seconds}`;
+};
+
+/**
+ * 复制节点 key
+ * @param {JsonNode} node - 节点数据
+ */
+const copyNodeKey = async (node: JsonNode): Promise<void> => {
+  try {
+    await navigator.clipboard.writeText(node.key || '');
+    showSuccess('复制字段名成功!');
+  } catch (error) {
+    console.log('复制字段名失败:', error);
+    showError('复制失败，请手动复制');
+  }
+};
+
+/**
+ * 根据路径获取完整的节点内容
+ * @param {string} path - 节点路径
+ * @returns {unknown} 完整的节点内容
+ */
+const getNodeContentByPath = (path: string): unknown => {
+  if (!path || !parsedData.value) return null;
+  
+  let pathParts = path.split('.').filter(part => part !== 'root');
+  let content = parsedData.value;
+  
+  for (const part of pathParts) {
+    if (content === null || typeof content !== 'object') {
+      return null;
+    }
+    
+    if (part.includes('[')) {
+      const match = part.match(/^(\w+)\[(\d+)\]$/);
+      if (match) {
+        const arrayName = match[1];
+        const index = parseInt(match[2]);
+        content = content[arrayName][index];
+      } else {
+        return null;
+      }
+    } else {
+      content = content[part];
+    }
+  }
+  
+  return content;
+};
+
+/**
+ * 复制节点 value
+ * @param {JsonNode} node - 节点数据
+ */
+const copyNodeValue = async (node: JsonNode): Promise<void> => {
+  try {
+    console.log('node:', node);
+    let valueToCopy: string;
+    
+    if (node.type === 'arrayStart' || node.type === 'objectStart') {
+      const fullContent = getNodeContentByPath(node.path);
+      if (fullContent !== null) {
+        valueToCopy = JSON.stringify(fullContent, null, 2);
+      } else {
+        valueToCopy = String(node.content);
+      }
+    } else if (typeof node.content === 'object' && node.content !== null) {
+      valueToCopy = JSON.stringify(node.content, null, 2);
+    } else {
+      valueToCopy = String(node.content);
+    }
+    
+    await navigator.clipboard.writeText(valueToCopy);
+    showSuccess('复制值成功!');
+  } catch (error) {
+    console.log('复制值失败:', error);
+    showError('复制失败，请手动复制');
+  }
+};
+
+/**
+ * 复制节点路径
+ * @param {JsonNode} node - 节点数据
+ */
+const copyNodePath = async (node: JsonNode): Promise<void> => {
+  try {
+    if (node.path) {
+      await navigator.clipboard.writeText(node.path);
+      showSuccess('复制路径成功!');
+    } else {
+      showError('无法复制路径');
+    }
+  } catch (error) {
+    console.log('复制路径失败:', error);
+    showError('复制失败，请手动复制');
+  }
+};
+
+/**
+ * 删除节点
+ * @param {JsonNode} node - 节点数据
+ */
+const deleteNode = (node: JsonNode): void => {
+  try {
+    if (!node.key || !node.path) {
+      showError('无法删除根节点');
+      return;
+    }
+    
+    const pathParts = node.path.split('.').filter(part => part !== 'root');
+    const keyToDelete = pathParts.pop();
+    
+    let parentPath = 'root';
+    if (pathParts.length > 0) {
+      parentPath = 'root.' + pathParts.join('.');
+    }
+    const parentNode = getNodeContentByPath(parentPath);
+    
+    if (!parentNode) {
+      showError('无法找到父节点');
+      return;
+    }
+    
+    let key: string;
+    let index: number;
+    const arrayMatch = keyToDelete ? keyToDelete.match(/^(\w+)\[(\d+)\]$/) : null;
+    
+    if (arrayMatch && keyToDelete) {
+      key = arrayMatch[1];
+      index = parseInt(arrayMatch[2]);
+      if (Array.isArray(parentNode[key])) {
+        parentNode[key].splice(index, 1);
+      } else {
+        showError('删除失败：不是数组');
+        return;
+      }
+    } else if (keyToDelete) {
+      delete parentNode[keyToDelete];
+    }
+    
+    jsonInput.value = JSON.stringify(parsedData.value, null, 2);
+    showSuccess('删除节点成功!');
+  } catch (error) {
+    showError('删除失败：' + (error as Error).message);
+  }
+};
+</script>
+
+<!--工具样式，不需要 scope-->
+<style lang="scss">
+@use 'JsonFormatApp' as *;
+</style>

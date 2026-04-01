@@ -1,0 +1,122 @@
+// ====================================
+// 主题色
+// ====================================
+$primary-color: #3b82f6 !default;
+$success-color: #10b981 !default;
+$danger-color: #ef4444 !default;
+$warning-color: #f59e0b !default;
+$info-color: #3b82f6 !default;
+
+// ====================================
+// 字体
+// ====================================
+$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif !default;
+$font-family-mono: 'JetBrains Mono', 'Fira Code', monospace !default;
+$font-size-base: 14px !default;
+$font-size-sm: 12px !default;
+$font-size-lg: 16px !default;
+$font-size-xl: 22px !default;
+
+// ====================================
+// 间距
+// ====================================
+$spacing-unit: 4px !default;
+$spacing-xs: $spacing-unit * 2 !default;
+$spacing-sm: $spacing-unit * 3 !default;
+$spacing-md: $spacing-unit * 4 !default;
+$spacing-lg: $spacing-unit * 6 !default;
+$spacing-xl: $spacing-unit * 8 !default;
+
+// ====================================
+// 圆角
+// ====================================
+$radius-sm: 4px !default;
+$radius-md: 8px !default;
+$radius-lg: 12px !default;
+$radius-xl: 16px !default;
+
+// ====================================
+// 阴影
+// ====================================
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03) !default;
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05) !default;
+$shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08) !default;
+
+// ====================================
+// 过渡动画
+// ====================================
+$transition-base: 0.2s !default;
+$transition-fast: 0.1s !default;
+$transition-slow: 0.3s !default;
+
+// ====================================
+// CSS 变量 - 浅色主题（默认）
+// ====================================
+:root {
+  --bg-page: #f4f5f7;
+  --bg-card: #ffffff;
+  --bg-card-gradient: linear-gradient(135deg, rgba(59, 130, 246, 0.03) 0%, rgba(139, 92, 246, 0.03) 100%);
+  --bg-card-gradient-hover: linear-gradient(135deg, rgba(59, 130, 246, 0.06) 0%, rgba(139, 92, 246, 0.06) 100%);
+  --bg-code: #fafbfc;
+  --bg-hover: #f1f5f9;
+  --bg-active: #eef2ff;
+  --text-primary: #1f2d3d;
+  --text-secondary: #5a6c7e;
+  --text-placeholder: #8e9eae;
+  --text-disabled: #b0bfcf;
+  --border-light: #e4e7ed;
+  --border-dark: #d0d7de;
+  --accent: #{$primary-color};
+  --accent-light: #eff6ff;
+  --accent-hover: #2563eb;
+  --accent-active: #1d4ed8;
+  --success: #{$success-color};
+  --success-light: #d1fae5;
+  --danger: #{$danger-color};
+  --danger-light: #fee2e2;
+  --warning: #{$warning-color};
+  --warning-light: #fef3c7;
+  --info: #{$info-color};
+  --info-light: #e0f2fe;
+  --shadow-sm: #{$shadow-sm};
+  --shadow-md: #{$shadow-md};
+  --shadow-lg: #{$shadow-lg};
+  --radius-sm: #{$radius-sm};
+  --radius-md: #{$radius-md};
+  --radius-lg: #{$radius-lg};
+  --radius-xl: #{$radius-xl};
+}
+
+// ====================================
+// CSS 变量 - 深色主题
+// ====================================
+body.dark {
+  --bg-page: #111827;
+  --bg-card: #1f2937;
+  --bg-card-gradient: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+  --bg-card-gradient-hover: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+  --bg-code: #18212f;
+  --bg-hover: #2d3a4b;
+  --bg-active: #1e3a8a;
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --text-placeholder: #6b7280;
+  --text-disabled: #4b5563;
+  --border-light: #2d3a4b;
+  --border-dark: #4b5563;
+  --accent: #60a5fa;
+  --accent-light: #1e293b;
+  --accent-hover: #3b82f6;
+  --accent-active: #2563eb;
+  --success: #6ee7b7;
+  --success-light: #1e3a2f;
+  --danger: #f87171;
+  --danger-light: #3a1e1e;
+  --warning: #fcd34d;
+  --warning-light: #3a2a1a;
+  --info: #60a5fa;
+  --info-light: #1e2a3a;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+}

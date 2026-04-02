@@ -127,8 +127,9 @@
 // JSON 输出区域
 .json-output {
   flex: 1;
-  padding: 12px 0 0 12px;;
-  overflow: auto;
+  padding: 12px 0 0 12px;
+  // 隐藏滚动条，使用对比编辑器自带的滚动条，否则会出现双滚动条
+  overflow: hidden;
   background: var(--bg-card);
 }
 

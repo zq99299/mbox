@@ -37,6 +37,9 @@
           </div>
         </div>
         <div class="btn-group">
+          <button class="btn" title="更新日志" @click="showWhatsNew">
+            📋 更新
+          </button>
           <button class="btn" @click="themeStore.toggleTheme">
             <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
@@ -264,6 +267,8 @@
         </div>
       </div>
     </div>
+
+    <WhatsNew ref="whatsNewRef" :tool-metadata="metadata" />
   </div>
 </template>
 
@@ -275,11 +280,13 @@ import SettingsPanel from './SettingsPanel.vue';
 import HistoryPanel from './HistoryPanel.vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
+import WhatsNew from '../../components/WhatsNew/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { uiSettingsToModelValue } from './utils/settingsConverter';
 import type { ModelValue, SortOrder, JsonNode } from './types';
 import { useJsonStore } from '../../stores/jsonStore';
 import { useThemeStore } from '../../stores/themeStore';
+import { metadata } from './metadata';
 
 /**
  * JSON 格式化应用组件
@@ -296,6 +303,15 @@ defineOptions({
 
 const jsonStore = useJsonStore();
 const themeStore = useThemeStore();
+
+// ====================================
+// 组件引用
+// ====================================
+
+/**
+ * WhatsNew 组件引用
+ */
+const whatsNewRef = ref<InstanceType<typeof WhatsNew> | null>(null);
 
 // ====================================
 // 响应式状态
@@ -618,7 +634,12 @@ const toggleSettings = (): void => {
   showSettings.value = !showSettings.value;
 };
 
-
+/**
+ * 显示更新日志弹窗
+ */
+const showWhatsNew = (): void => {
+  whatsNewRef.value?.show();
+};
 
 /**
  * 检查是否为 URL

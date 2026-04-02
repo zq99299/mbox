@@ -86,7 +86,9 @@
           </div>
         </div>
         <div class="btn-group">
-          <!-- 主题切换按钮 -->
+          <button class="btn" title="更新日志" @click="showWhatsNew">
+            📋 更新
+          </button>
           <button class="btn" @click="themeStore.toggleTheme">
             <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
@@ -205,6 +207,8 @@
 
     <!-- Toast 容器 -->
     <toast-container ref="toastContainer" />
+
+    <WhatsNew ref="whatsNewRef" :tool-metadata="metadata" />
   </div>
 </template>
 
@@ -213,13 +217,24 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, useTemplate
 import { CodeDiff } from 'v-code-diff';
 import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
+import WhatsNew from '../../components/WhatsNew/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { useThemeStore } from '../../stores/themeStore';
 import { useCodeDiffStore } from '../../stores/codeDiffStore';
 import type { LanguageType } from '../../stores/codeDiffStore';
+import { metadata } from './metadata';
 
 const themeStore = useThemeStore();
 const codeDiffStore = useCodeDiffStore();
+
+// ====================================
+// 组件引用
+// ====================================
+
+/**
+ * WhatsNew 组件引用
+ */
+const whatsNewRef = ref<InstanceType<typeof WhatsNew> | null>(null);
 
 /**
  * 活动标签页类型枚举
@@ -565,6 +580,13 @@ const toggleLanguageMenu = (): void => {
 const toggleOutputFormat = (): void => {
   const newFormat = codeDiffStore.outputFormat === 'side-by-side' ? 'line-by-line' : 'side-by-side';
   codeDiffStore.setOutputFormat(newFormat);
+};
+
+/**
+ * 显示更新日志弹窗
+ */
+const showWhatsNew = (): void => {
+  whatsNewRef.value?.show();
 };
 
 /**

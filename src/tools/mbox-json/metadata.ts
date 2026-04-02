@@ -1,0 +1,41 @@
+/**
+ * JSON 格式化工具元数据
+ * 定义工具的基本信息和版本更新日志
+ */
+
+import type { ToolMetadata } from '../types';
+
+/**
+ * JSON 格式化工具元数据
+ */
+export const metadata: ToolMetadata = {
+  id: 'mbox-json',
+  name: 'JSON 格式化',
+  icon: '{ }',
+  path: 'pages/tools/mbox-json.html',
+  description: '格式化、压缩、树形视图、深色模式',
+  version: '1.0.1',
+  changelogs: [
+    {
+      version: '1.0.1',
+      date: '2026-04-02',
+      features: [
+        '新增历史记录与收藏系统',
+        ' 1. 滚动历史记录：自动记录最近格式化的 JSON（智能去重，最多 30 条）',
+        ' 2. 收藏记录：主动收藏重要数据并命名（最多 50 条）',
+        '增加更新日志功能',
+      ],
+      fixes: []
+    },
+    {
+      version: '1.0.0',
+      date: '2026-04-01',
+      features: [
+        '首次发布：JSON 格式化与压缩',
+        '支持树形视图展示',
+        '支持深色模式'
+      ],
+      fixes: []
+    }
+  ]
+};

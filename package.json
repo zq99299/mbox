@@ -11,30 +11,29 @@
     "url": "https://mrcode.cn"
   },
   "dependencies": {
-    "@monaco-editor/loader": "^1.7.0",
-    "@vue/compiler-sfc": "^3.5.30",
-    "css-loader": "^7.1.4",
-    "file-loader": "^6.2.0",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
-    "style-loader": "^4.0.0",
     "v-code-diff": "^1.13.1",
     "vue": "^3.5.30",
-    "vue-json-pretty": "^2.6.0",
-    "vue-loader": "^17.4.2"
+    "vue-json-pretty": "^2.6.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@typescript-eslint/parser": "^8.57.2",
+    "@vue/compiler-sfc": "^3.5.30",
+    "css-loader": "^7.1.4",
     "eslint": "^10.1.0",
     "eslint-plugin-vue": "^10.8.0",
     "extension": "^3.9.3",
+    "file-loader": "^6.2.0",
     "globals": "^17.4.0",
     "sass": "^1.98.0",
     "sass-loader": "^16.0.7",
+    "style-loader": "^4.0.0",
     "typescript": "^5.3.3",
     "typescript-eslint": "^8.57.2",
     "vue-eslint-parser": "^10.4.0",
+    "vue-loader": "^17.4.2",
     "vue-tsc": "^3.2.6"
   },
   "scripts": {

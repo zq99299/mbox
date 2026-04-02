@@ -20,9 +20,11 @@ export const metadata: ToolMetadata = {
       version: '1.0.1',
       date: '2026-04-02',
       features: [
-        '新增 更新日志 功能',
+        '增加 更新日志 功能',
       ],
-      fixes: []
+      fixes: [
+        '优化 Toast 通知，体验更好',
+      ]
     },
     {
       version: '1.0.0',

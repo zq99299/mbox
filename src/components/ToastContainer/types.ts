@@ -22,7 +22,12 @@ export interface ToastConfig {
    */
   type: ToastType;
   /**
-   * Toast 图标
+   * 自动关闭时间（毫秒）
    */
-  icon: string;
+  duration: number;
+  /**
+   * 是否暂停
+   * @description 鼠标悬停时为 true，进度条动画暂停
+   */
+  paused: boolean;
 }

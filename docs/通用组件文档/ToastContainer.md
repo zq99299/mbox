@@ -7,12 +7,14 @@ ToastContainer 是一个全局 Toast 通知系统组件，用于在应用中显�
 ## 功能特性
 
 - ✅ 支持成功（success）和错误（error）两种通知类型
-- ✅ 自动 3 秒后消失
-- ✅ 从右上角滑入动画效果
+- ✅ 可配置自动消失时间（默认 3 秒）
+- ✅ 从左下角滑入动画效果
 - ✅ 支持深色/浅色主题自动切换
-- ✅ 点击通知可手动关闭
+- ✅ 点击关闭按钮可手动关闭
+- ✅ 鼠标悬停时暂停自动关闭倒计时
 - ✅ 支持同时显示多个通知
 - ✅ 使用全局 CSS 变量，样式统一
+- ✅ 现代化的视觉设计（渐变背景、进度条、SVG 图标）
 
 ## 组件位置
 
@@ -28,13 +30,14 @@ src/components/ToastContainer/
 
 ## Methods
 
-### showToast(message, type)
+### showToast(message, type, duration)
 
 显示 Toast 通知。
 
 **参数：**
 - `message` (String) - 通知消息内容
 - `type` (String) - 通知类型，可选值：`'success'`（默认）或 `'error'`
+- `duration` (Number) - 自动关闭时间（毫秒），默认 3000
 
 **返回值：**
 无
@@ -52,7 +55,7 @@ const showSuccess = () => {
 };
 
 const showError = () => {
-  toastContainer.value?.showToast('操作失败', 'error');
+  toastContainer.value?.showToast('操作失败', 'error', 5000);
 };
 </script>
 ```
@@ -112,13 +115,9 @@ const toastContainer = ref<any>(null);
 
 const handleSave = () => {
   try {
-    // 执行保存逻辑
     saveData();
-    
-    // 显示成功通知
     toastContainer.value?.showToast('保存成功', 'success');
   } catch (error) {
-    // 显示错误通知
     toastContainer.value?.showToast('保存失败：' + error.message, 'error');
   }
 };
@@ -130,11 +129,19 @@ const handleSave = () => {
 组件使用全局 CSS 变量，自动适配主题：
 
 - `--bg-card` - 通知卡片背景色
-- `--border-light` - 边框颜色
-- `--text-primary` - 文字颜色
+- `--bg-hover` - 关闭按钮悬停背景色
+- `--text-primary` - 主要文字颜色
+- `--text-secondary` - 次要文字颜色
 - `--success` - 成功状态色（绿色）
 - `--danger` - 错误状态色（红色）
-- `--shadow-lg` - 阴影效果
+
+### 视觉特性
+
+1. **位置**：固定在页面左下角，不随页面滚动
+2. **图标**：使用 SVG 图标，支持渐变背景
+3. **进度条**：底部显示倒计时进度条
+4. **动画**：从左侧滑入，带有缩放效果
+5. **悬停效果**：鼠标悬停时暂停倒计时，卡片轻微上浮
 
 ## 注意事项
 
@@ -148,26 +155,26 @@ const handleSave = () => {
 2. **ref 调用**
    组件方法通过 ref 调用，使用可选链操作符避免错误：
    ```javascript
-   this.$refs.toastContainer?.showToast('消息', 'success');
+   toastContainer.value?.showToast('消息', 'success');
    ```
 
 3. **自动消失**
-   通知会在 3 秒后自动消失，无需手动清除。
+   通知会在指定时间后自动消失，默认 3 秒。
 
 4. **手动关闭**
-   用户可以点击通知来手动关闭。
+   用户可以点击关闭按钮来手动关闭通知。
 
-5. **多个通知**
-   支持同时显示多个通知，会自动堆叠显示。
+5. **暂停倒计时**
+   鼠标悬停在通知上时，会暂停自动关闭倒计时，移开后继续。
 
-6. **位置固定**
-   通知容器固定在页面右上角，不会随页面滚动。
+6. **多个通知**
+   支持同时显示多个通知，会自动从下到上堆叠显示。
 
 ## 最佳实践
 
 1. **成功操作后显示**
    ```javascript
-   this.$refs.toastContainer?.showToast('保存成功', 'success');
+   toastContainer.value?.showToast('保存成功', 'success');
    ```
 
 2. **错误处理时显示**
@@ -175,7 +182,7 @@ const handleSave = () => {
    try {
      // 操作逻辑
    } catch (error) {
-     this.$refs.toastContainer?.showToast('操作失败', 'error');
+     toastContainer.value?.showToast('操作失败', 'error');
    }
    ```
 
@@ -184,11 +191,17 @@ const handleSave = () => {
    async function fetchData() {
      try {
        const data = await api.getData();
-       this.$refs.toastContainer?.showToast('数据加载成功', 'success');
+       toastContainer.value?.showToast('数据加载成功', 'success');
      } catch (error) {
-       this.$refs.toastContainer?.showToast('数据加载失败', 'error');
+       toastContainer.value?.showToast('数据加载失败', 'error');
      }
    }
+   ```
+
+4. **自定义显示时间**
+   ```javascript
+   // 显示 5 秒
+   toastContainer.value?.showToast('重要通知', 'success', 5000);
    ```
 
 ## 相关链接

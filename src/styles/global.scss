@@ -130,6 +130,7 @@ textarea {
 }
 
 // Logo 图标（使用 CSS mask 实现渐变效果）
+// 基础样式，在多个地方使用（首页、工具页面等）
 .logo-icon {
   width: 64px;
   height: 64px;
@@ -146,10 +147,76 @@ textarea {
   }
 }
 
-// 小尺寸 Logo 图标
-.logo-icon-sm {
-  @extend .logo-icon;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+// ====================================
+// 工具页面头部样式
+// ====================================
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 24px 0;
+
+  .title-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    // 小尺寸 Logo 图标（工具页面专用）
+    .logo-icon-sm {
+      @extend .logo-icon;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+    }
+  }
+
+  .title-text {
+    display: flex;
+    flex-direction: column;
+
+    .title-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+      line-height: 1.3;
+
+      .version-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 6px;
+        font-size: 10px;
+        font-weight: 500;
+        font-family: $font-family-mono;
+        color: var(--text-secondary);
+        background: var(--bg-code);
+        border: 1px solid var(--border-light);
+        border-radius: $radius-sm;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        opacity: 0.9;
+        transition: all 0.2s ease;
+
+        &:hover {
+          opacity: 1;
+          background: var(--accent-light);
+          color: var(--accent);
+          border-color: var(--accent);
+          box-shadow: 0 2px 4px rgba(59, 130, 246, 0.15);
+        }
+      }
+    }
+
+    .title-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 0.2px;
+    }
+  }
 }

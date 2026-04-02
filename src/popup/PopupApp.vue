@@ -206,6 +206,7 @@ const openTool = (tool: ToolConfig): void => {
   padding: 32px 20px 24px;
   background: linear-gradient(135deg, var(--accent-light) 0%, rgba(139, 92, 246, 0.1) 100%);
   border-bottom: 1px solid var(--border-light);
+  justify-content: center;
 }
 
 /**

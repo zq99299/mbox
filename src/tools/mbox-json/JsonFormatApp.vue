@@ -6,6 +6,7 @@
         <div class="title-text">
           <div class="title-main">
             JSON Formatter
+            <span class="version-badge">v{{ metadata.version }}</span>
           </div>
           <div class="title-sub">
             格式化 · 压缩 · 树形视图

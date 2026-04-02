@@ -8,6 +8,7 @@
         <div class="title-text">
           <div class="title-main">
             Code Diff
+            <span class="version-badge">v{{ metadata.version }}</span>
           </div>
           <div class="title-sub">
             代码对比 · 语法高亮 · 多语言支持

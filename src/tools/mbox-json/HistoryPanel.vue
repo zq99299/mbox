@@ -56,9 +56,14 @@
               class="record-count"
               :title="`累计使用 ${record.useCount} 次`"
             >
-              · {{ record.useCount }} 次
+              {{ record.useCount }} 次
             </span>
-            <span class="record-size">· {{ formatSize(record.dataSize) }}</span>
+            <span 
+              class="record-size"
+              :title="`数据大小：${record.dataSize} 字节`"
+            >
+              {{ formatSize(record.dataSize) }}
+            </span>
           </div>
           <div class="record-actions">
             <button class="btn" @click.stop="handleRestoreHistory(record)">恢复</button>
@@ -100,9 +105,14 @@
               class="record-count"
               :title="`累计使用 ${record.useCount} 次`"
             >
-              · {{ record.useCount }} 次
+              {{ record.useCount }} 次
             </span>
-            <span class="record-size">· {{ formatSize(record.dataSize) }}</span>
+            <span 
+              class="record-size"
+              :title="`数据大小：${record.dataSize} 字节`"
+            >
+              {{ formatSize(record.dataSize) }}
+            </span>
           </div>
           <div class="record-actions">
             <button class="btn" @click.stop="handleRestoreFavorite(record)">恢复</button>

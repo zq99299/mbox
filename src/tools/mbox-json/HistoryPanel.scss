@@ -141,9 +141,13 @@
 
   .record-header {
     margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
 
     .record-name {
-      display: inline-block;
+      flex: 1;
       font-size: 14px;
       font-weight: 600;
       color: var(--text-primary);
@@ -161,6 +165,14 @@
         }
       }
     }
+
+    .record-created-time {
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--text-secondary);
+      opacity: 0.7;
+      cursor: help;
+    }
   }
 
   .record-preview {
@@ -177,13 +189,19 @@
 
   .record-meta {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     font-size: 11px;
     color: var(--text-secondary);
+    flex-wrap: wrap;
 
     .record-time {
       opacity: 0.8;
+      cursor: help;
+    }
+
+    .record-count {
+      opacity: 0.8;
+      cursor: help;
     }
 
     .record-size {
@@ -191,6 +209,7 @@
       padding: 2px 6px;
       border-radius: $radius-sm;
       font-weight: 500;
+      margin-left: auto;
     }
   }
 

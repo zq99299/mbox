@@ -210,7 +210,7 @@ export interface HistoryRecord {
    */
   name?: string;
   /**
-   * 完整JSON数据
+   * 完整JSON数据（保持原始数据）
    */
   data: string;
   /**
@@ -218,9 +218,21 @@ export interface HistoryRecord {
    */
   preview: string;
   /**
-   * 创建时间戳
+   * 内容哈希（用于去重和更新判断）
    */
-  timestamp: number;
+  contentHash: string;
+  /**
+   * 首次创建时间戳
+   */
+  createdAt: number;
+  /**
+   * 最近使用时间戳
+   */
+  lastUsedAt: number;
+  /**
+   * 使用次数
+   */
+  useCount: number;
   /**
    * 数据大小（字节）
    */
@@ -241,7 +253,7 @@ export interface FavoriteRecord {
    */
   name: string;
   /**
-   * 完整JSON数据
+   * 完整JSON数据（保持原始数据）
    */
   data: string;
   /**
@@ -249,9 +261,21 @@ export interface FavoriteRecord {
    */
   preview: string;
   /**
-   * 创建时间戳
+   * 内容哈希（用于去重和更新判断）
    */
-  timestamp: number;
+  contentHash: string;
+  /**
+   * 首次收藏时间戳
+   */
+  createdAt: number;
+  /**
+   * 最近使用时间戳
+   */
+  lastUsedAt: number;
+  /**
+   * 使用次数
+   */
+  useCount: number;
   /**
    * 数据大小（字节）
    */
@@ -311,4 +335,53 @@ export const generatePreview = (data: string, maxLength: number = 100): string =
  */
 export const generateRecordId = (): string => {
   return `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
+};
+
+/**
+ * 深度排序对象（递归处理嵌套结构）
+ * 仅用于生成哈希，不影响原始数据存储
+ * @param obj - 要排序的对象
+ * @returns 排序后的对象
+ */
+export const deepSort = (obj: unknown): unknown => {
+  if (Array.isArray(obj)) {
+    return obj.map(deepSort).sort((a, b) => {
+      const strA = JSON.stringify(a);
+      const strB = JSON.stringify(b);
+      return strA.localeCompare(strB);
+    });
+  }
+  if (obj !== null && typeof obj === 'object') {
+    const sorted: Record<string, unknown> = {};
+    Object.keys(obj as object)
+      .sort()
+      .forEach(key => {
+        sorted[key] = deepSort((obj as Record<string, unknown>)[key]);
+      });
+    return sorted;
+  }
+  return obj;
+};
+
+/**
+ * 生成内容哈希
+ * 用于唯一标识和去重判断
+ * @param data - JSON数据字符串
+ * @returns 内容哈希字符串
+ */
+export const generateContentHash = (data: string): string => {
+  try {
+    const parsed = JSON.parse(data);
+    const sorted = deepSort(parsed);
+    const normalized = JSON.stringify(sorted);
+    let hash = 0;
+    for (let i = 0; i < normalized.length; i++) {
+      const char = normalized.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    return Math.abs(hash).toString(36);
+  } catch {
+    return `raw_${data.length}_${data.substring(0, 50).length}`;
+  }
 };

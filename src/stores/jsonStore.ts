@@ -13,7 +13,7 @@ import type { PiniaPluginContext } from 'pinia';
 import { createChromeStorageAdapter } from './adapters/chromeStorageAdapter';
 import { getDefaultUiSettings } from '../tools/mbox-json/utils/settingsConverter';
 import type { UiSettings, HistoryRecord, FavoriteRecord } from '../tools/mbox-json/types';
-import { HISTORY_CONFIG, normalizeJson, generatePreview, generateRecordId } from '../tools/mbox-json/types';
+import { HISTORY_CONFIG, generatePreview, generateRecordId, generateContentHash } from '../tools/mbox-json/types';
 
 export const useJsonStore = defineStore('json', () => {
   // ====================================
@@ -75,11 +75,12 @@ export const useJsonStore = defineStore('json', () => {
 
   /**
    * 添加历史记录
-   * 如果数据已存在则更新时间戳并移到最前面，否则创建新记录
+   * 如果数据已存在则更新使用时间和次数并移到最前面，否则创建新记录
+   * 同时同步更新收藏中相同数据的统计信息
    *
    * 性能特征：
    * - 时间复杂度 O(n)，n 为历史记录数量（最多30条）
-   * - 使用 normalizeJson 后字符串比较进行去重，效率高
+   * - 使用 contentHash 进行去重，效率高
    * - 数据量超过 MAX_DATA_SIZE (512KB) 时静默不记录（自动行为，不抛错）
    *
    * 异常数据处理：
@@ -98,21 +99,38 @@ export const useJsonStore = defineStore('json', () => {
       return;
     }
 
-    const normalizedData = normalizeJson(data);
+    const contentHash = generateContentHash(data);
     const existingIndex = historyRecords.value.findIndex(
-      (record) => normalizeJson(record.data) === normalizedData
+      (record) => record.contentHash === contentHash
     );
 
+    const now = Date.now();
+
     if (existingIndex !== -1) {
-      const [existingRecord] = historyRecords.value.splice(existingIndex, 1);
-      existingRecord.timestamp = Date.now();
-      historyRecords.value.unshift(existingRecord);
+      const record = { ...historyRecords.value[existingIndex] };
+      record.lastUsedAt = now;
+      record.useCount++;
+      historyRecords.value.splice(existingIndex, 1);
+      historyRecords.value.unshift(record);
+
+      // 同步更新收藏中相同数据的统计
+      const favoriteIndex = favoriteRecords.value.findIndex(r => r.contentHash === contentHash);
+      if (favoriteIndex !== -1) {
+        const favRecord = { ...favoriteRecords.value[favoriteIndex] };
+        favRecord.lastUsedAt = now;
+        favRecord.useCount++;
+        favoriteRecords.value.splice(favoriteIndex, 1);
+        favoriteRecords.value.unshift(favRecord);
+      }
     } else {
       const newRecord: HistoryRecord = {
         id: generateRecordId(),
         data,
         preview: generatePreview(data),
-        timestamp: Date.now(),
+        contentHash,
+        createdAt: now,
+        lastUsedAt: now,
+        useCount: 1,
         dataSize: new Blob([data]).size,
       };
       historyRecords.value.unshift(newRecord);
@@ -150,7 +168,6 @@ export const useJsonStore = defineStore('json', () => {
     const index = historyRecords.value.findIndex((record) => record.id === id);
     if (index !== -1) {
       historyRecords.value[index].name = newName;
-      historyRecords.value[index].timestamp = Date.now();
     }
   };
 
@@ -190,10 +207,10 @@ export const useJsonStore = defineStore('json', () => {
       return { success: false, isDuplicate: false };
     }
 
-    const normalizedData = normalizeJson(data);
+    const contentHash = generateContentHash(data);
     
     const existingIndex = favoriteRecords.value.findIndex(
-      (record) => normalizeJson(record.data) === normalizedData
+      (record) => record.contentHash === contentHash
     );
 
     if (existingIndex !== -1) {
@@ -204,12 +221,16 @@ export const useJsonStore = defineStore('json', () => {
       };
     }
 
+    const now = Date.now();
     const newRecord: FavoriteRecord = {
       id: generateRecordId(),
       name,
       data,
       preview: generatePreview(data),
-      timestamp: Date.now(),
+      contentHash,
+      createdAt: now,
+      lastUsedAt: now,
+      useCount: 1,
       dataSize: new Blob([data]).size,
     };
     favoriteRecords.value.unshift(newRecord);
@@ -218,21 +239,35 @@ export const useJsonStore = defineStore('json', () => {
 
   /**
    * 更新已存在的收藏记录（用于覆盖重复收藏）
+   * 同时同步更新历史记录中相同数据的统计信息
    * @param name - 新的名称
    * @param data - JSON数据字符串
    */
   const updateExistingFavorite = (name: string, data: string): void => {
-    const normalizedData = normalizeJson(data);
+    const contentHash = generateContentHash(data);
+    const now = Date.now();
     
     const existingIndex = favoriteRecords.value.findIndex(
-      (record) => normalizeJson(record.data) === normalizedData
+      (record) => record.contentHash === contentHash
     );
 
     if (existingIndex !== -1) {
-      favoriteRecords.value[existingIndex].name = name;
-      favoriteRecords.value[existingIndex].timestamp = Date.now();
-      const record = favoriteRecords.value.splice(existingIndex, 1)[0];
+      const record = { ...favoriteRecords.value[existingIndex] };
+      record.name = name;
+      record.lastUsedAt = now;
+      record.useCount++;
+      favoriteRecords.value.splice(existingIndex, 1);
       favoriteRecords.value.unshift(record);
+
+      // 同步更新历史记录中相同数据的统计
+      const historyIndex = historyRecords.value.findIndex(r => r.contentHash === contentHash);
+      if (historyIndex !== -1) {
+        const histRecord = { ...historyRecords.value[historyIndex] };
+        histRecord.lastUsedAt = now;
+        histRecord.useCount++;
+        historyRecords.value.splice(historyIndex, 1);
+        historyRecords.value.unshift(histRecord);
+      }
     }
   };
 
@@ -259,6 +294,44 @@ export const useJsonStore = defineStore('json', () => {
     }
   };
 
+  /**
+   * 增加使用次数
+   * 用于从历史记录或收藏恢复数据时更新使用统计
+   * 同时更新历史记录和收藏中具有相同 contentHash 的记录
+   * @param id - 记录ID
+   * @param type - 记录类型：'history' 或 'favorite'
+   */
+  const incrementUseCount = (id: string, type: 'history' | 'favorite'): void => {
+    const sourceRecords = type === 'history' ? historyRecords.value : favoriteRecords.value;
+    const sourceIndex = sourceRecords.findIndex(r => r.id === id);
+    
+    if (sourceIndex === -1) return;
+    
+    const sourceRecord = sourceRecords[sourceIndex];
+    const contentHash = sourceRecord.contentHash;
+    const now = Date.now();
+
+    // 更新历史记录中匹配的记录
+    const historyIndex = historyRecords.value.findIndex(r => r.contentHash === contentHash);
+    if (historyIndex !== -1) {
+      const record = { ...historyRecords.value[historyIndex] };
+      record.useCount++;
+      record.lastUsedAt = now;
+      historyRecords.value.splice(historyIndex, 1);
+      historyRecords.value.unshift(record);
+    }
+
+    // 更新收藏中匹配的记录
+    const favoriteIndex = favoriteRecords.value.findIndex(r => r.contentHash === contentHash);
+    if (favoriteIndex !== -1) {
+      const record = { ...favoriteRecords.value[favoriteIndex] };
+      record.useCount++;
+      record.lastUsedAt = now;
+      favoriteRecords.value.splice(favoriteIndex, 1);
+      favoriteRecords.value.unshift(record);
+    }
+  };
+
   // ====================================
   // 返回状态和方法
   // ====================================
@@ -278,6 +351,7 @@ export const useJsonStore = defineStore('json', () => {
     updateExistingFavorite,
     removeFavorite,
     renameFavorite,
+    incrementUseCount,
   };
 }, {
   persist: {

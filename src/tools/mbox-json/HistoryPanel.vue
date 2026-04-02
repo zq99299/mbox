@@ -37,11 +37,28 @@
           <div class="record-header">
             <span v-if="record.name" class="record-name">{{ record.name }}</span>
             <span v-else class="record-name unnamed">未命名记录</span>
+            <span 
+              class="record-created-time"
+              :title="`创建于：${formatFullTime(record.createdAt)}`"
+            >
+              {{ formatCreatedTime(record.createdAt) }}
+            </span>
           </div>
           <div class="record-preview">{{ record.preview }}</div>
           <div class="record-meta">
-            <span class="record-time">{{ formatTime(record.timestamp) }}</span>
-            <span class="record-size">{{ formatSize(record.dataSize) }}</span>
+            <span 
+              class="record-time" 
+              :title="`最后一次使用：${formatFullTime(record.lastUsedAt)}`"
+            >
+              {{ formatTime(record.lastUsedAt) }}
+            </span>
+            <span 
+              class="record-count"
+              :title="`累计使用 ${record.useCount} 次`"
+            >
+              · {{ record.useCount }} 次
+            </span>
+            <span class="record-size">· {{ formatSize(record.dataSize) }}</span>
           </div>
           <div class="record-actions">
             <button class="btn" @click.stop="handleRestoreHistory(record)">恢复</button>
@@ -64,11 +81,28 @@
         >
           <div class="record-header">
             <span class="record-name">{{ record.name }}</span>
+            <span 
+              class="record-created-time"
+              :title="`收藏于：${formatFullTime(record.createdAt)}`"
+            >
+              {{ formatCreatedTime(record.createdAt) }}
+            </span>
           </div>
           <div class="record-preview">{{ record.preview }}</div>
           <div class="record-meta">
-            <span class="record-time">{{ formatTime(record.timestamp) }}</span>
-            <span class="record-size">{{ formatSize(record.dataSize) }}</span>
+            <span 
+              class="record-time" 
+              :title="`最后一次使用：${formatFullTime(record.lastUsedAt)}`"
+            >
+              {{ formatTime(record.lastUsedAt) }}
+            </span>
+            <span 
+              class="record-count"
+              :title="`累计使用 ${record.useCount} 次`"
+            >
+              · {{ record.useCount }} 次
+            </span>
+            <span class="record-size">· {{ formatSize(record.dataSize) }}</span>
           </div>
           <div class="record-actions">
             <button class="btn" @click.stop="handleRestoreFavorite(record)">恢复</button>
@@ -106,11 +140,13 @@ const historyRecords = computed(() => jsonStore.historyRecords);
 const favoriteRecords = computed(() => jsonStore.favoriteRecords);
 
 const handleRestoreHistory = (record: HistoryRecord): void => {
+  jsonStore.incrementUseCount(record.id, 'history');
   emit('restore', record.data);
   emit('close');
 };
 
 const handleRestoreFavorite = (record: FavoriteRecord): void => {
+  jsonStore.incrementUseCount(record.id, 'favorite');
   emit('restore', record.data);
   emit('close');
 };
@@ -138,6 +174,43 @@ const handleDeleteHistory = (id: string): void => {
 const handleDeleteFavorite = (id: string): void => {
   if (confirm('确定要删除这条收藏记录吗？')) {
     jsonStore.removeFavorite(id);
+  }
+};
+
+const formatFullTime = (timestamp: number): string => {
+  const date = new Date(timestamp);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const seconds = String(date.getSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+};
+
+const formatCreatedTime = (timestamp: number): string => {
+  const date = new Date(timestamp);
+  const now = new Date();
+
+  const getYMD = (d: Date) => ({
+    year: d.getFullYear(),
+    month: d.getMonth() + 1,
+    day: d.getDate()
+  });
+
+  const recordYMD = getYMD(date);
+  const todayYMD = getYMD(now);
+
+  const timeStr = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+  if (recordYMD.year === todayYMD.year && 
+      recordYMD.month === todayYMD.month && 
+      recordYMD.day === todayYMD.day) {
+    return timeStr;
+  } else if (recordYMD.year === todayYMD.year) {
+    return `${recordYMD.month}-${String(recordYMD.day).padStart(2, '0')} ${timeStr}`;
+  } else {
+    return `${recordYMD.year}-${String(recordYMD.month).padStart(2, '0')}-${String(recordYMD.day).padStart(2, '0')}`;
   }
 };
 

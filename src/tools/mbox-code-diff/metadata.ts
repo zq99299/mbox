@@ -22,9 +22,10 @@ export const metadata: ToolMetadata = {
       features: [
         '增加 更新日志 功能',
       ],
-      fixes: [
+      improvements: [
         '优化 Toast 通知，体验更好',
-      ]
+      ],
+      fixes: []
     },
     {
       version: '1.0.0',

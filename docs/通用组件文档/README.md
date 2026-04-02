@@ -8,6 +8,7 @@
 |---------|---------|---------|
 | ResponsiveButtonGroup | 响应式按钮组组件，自动适配不同屏幕尺寸 | [查看文档](ResponsiveButtonGroup.md) |
 | ToastContainer | 全局 Toast 通知系统，支持多种通知类型 | [查看文档](ToastContainer.md) |
+| WhatsNew | 更新日志弹窗组件，展示版本更新内容 | [查看文档](WhatsNew.md) |
 
 ## 组件使用规范
 
@@ -102,6 +103,31 @@ export default {
     }
   }
 }
+</script>
+```
+
+### WhatsNew
+
+更新日志弹窗组件，用于展示版本更新内容。
+
+**基本用法：**
+
+```vue
+<template>
+  <whats-new ref="whatsNewRef" :tool-metadata="metadata" />
+  <button @click="showChangelog">查看更新日志</button>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import WhatsNew from '../../components/WhatsNew/index.vue';
+import { metadata } from './metadata';
+
+const whatsNewRef = ref(null);
+
+const showChangelog = () => {
+  whatsNewRef.value?.show();
+};
 </script>
 ```
 

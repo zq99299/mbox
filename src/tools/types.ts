@@ -21,9 +21,34 @@ export interface ChangelogItem {
    */
   features: string[];
   /**
-   * 修复问题列表
+   * 问题修复列表
    */
   fixes: string[];
+  /**
+   * 改进优化列表
+   * @description 性能优化、UI 改进、代码重构等
+   */
+  improvements?: string[];
+  /**
+   * 变更列表
+   * @description 可能影响向后兼容性的变更
+   */
+  changes?: string[];
+  /**
+   * 弃用功能列表
+   * @description 即将移除的功能
+   */
+  deprecations?: string[];
+  /**
+   * 移除功能列表
+   * @description 已移除的功能
+   */
+  removals?: string[];
+  /**
+   * 安全更新列表
+   * @description 安全相关的修复和改进
+   */
+  security?: string[];
 }
 
 /**

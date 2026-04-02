@@ -45,6 +45,18 @@
                 </ul>
               </div>
 
+              <div v-if="log.improvements && log.improvements.length > 0" class="changelog-block">
+                <div class="block-title">
+                  <span class="block-icon">⚡</span>
+                  <span>改进优化</span>
+                </div>
+                <ul class="block-list">
+                  <li v-for="(improvement, fIndex) in log.improvements" :key="fIndex">
+                    {{ improvement }}
+                  </li>
+                </ul>
+              </div>
+
               <div v-if="log.fixes.length > 0" class="changelog-block">
                 <div class="block-title">
                   <span class="block-icon">🐛</span>
@@ -53,6 +65,54 @@
                 <ul class="block-list">
                   <li v-for="(fix, fIndex) in log.fixes" :key="fIndex">
                     {{ fix }}
+                  </li>
+                </ul>
+              </div>
+
+              <div v-if="log.changes && log.changes.length > 0" class="changelog-block">
+                <div class="block-title">
+                  <span class="block-icon">🔄</span>
+                  <span>变更</span>
+                </div>
+                <ul class="block-list">
+                  <li v-for="(change, fIndex) in log.changes" :key="fIndex">
+                    {{ change }}
+                  </li>
+                </ul>
+              </div>
+
+              <div v-if="log.deprecations && log.deprecations.length > 0" class="changelog-block">
+                <div class="block-title">
+                  <span class="block-icon">⚠️</span>
+                  <span>弃用功能</span>
+                </div>
+                <ul class="block-list">
+                  <li v-for="(deprecation, fIndex) in log.deprecations" :key="fIndex">
+                    {{ deprecation }}
+                  </li>
+                </ul>
+              </div>
+
+              <div v-if="log.removals && log.removals.length > 0" class="changelog-block">
+                <div class="block-title">
+                  <span class="block-icon">🗑️</span>
+                  <span>移除功能</span>
+                </div>
+                <ul class="block-list">
+                  <li v-for="(removal, fIndex) in log.removals" :key="fIndex">
+                    {{ removal }}
+                  </li>
+                </ul>
+              </div>
+
+              <div v-if="log.security && log.security.length > 0" class="changelog-block">
+                <div class="block-title">
+                  <span class="block-icon">🔒</span>
+                  <span>安全更新</span>
+                </div>
+                <ul class="block-list">
+                  <li v-for="(security, fIndex) in log.security" :key="fIndex">
+                    {{ security }}
                   </li>
                 </ul>
               </div>

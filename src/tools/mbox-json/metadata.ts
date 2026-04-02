@@ -25,9 +25,10 @@ export const metadata: ToolMetadata = {
         ' 2. 收藏记录：主动收藏重要数据并命名（最多 50 条）',
         '增加更新日志功能'
       ],
-      fixes: [
+      improvements: [
         '优化 Toast 通知，体验更好',
-      ]
+      ],
+      fixes: []
     },
     {
       version: '1.0.0',

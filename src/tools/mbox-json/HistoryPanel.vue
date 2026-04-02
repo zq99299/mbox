@@ -143,10 +143,38 @@ const handleDeleteFavorite = (id: string): void => {
 
 const formatTime = (timestamp: number): string => {
   const date = new Date(timestamp);
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  const seconds = String(date.getSeconds()).padStart(2, '0');
-  return `${hours}:${minutes}:${seconds}`;
+  const now = new Date();
+
+  const getYMD = (d: Date) => ({
+    year: d.getFullYear(),
+    month: d.getMonth() + 1,
+    day: d.getDate()
+  });
+
+  const recordYMD = getYMD(date);
+  const todayYMD = getYMD(now);
+
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayYMD = getYMD(yesterday);
+
+  const timeStr = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+
+  const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const weekDay = weekDays[date.getDay()];
+
+  if (recordYMD.year === todayYMD.year && 
+      recordYMD.month === todayYMD.month && 
+      recordYMD.day === todayYMD.day) {
+    return timeStr;
+  } else if (recordYMD.year === yesterdayYMD.year && 
+             recordYMD.month === yesterdayYMD.month && 
+             recordYMD.day === yesterdayYMD.day) {
+    return `昨天 ${timeStr}`;
+  } else {
+    const dateStr = `${recordYMD.year}-${String(recordYMD.month).padStart(2, '0')}-${String(recordYMD.day).padStart(2, '0')}`;
+    return `${weekDay} ${dateStr} ${timeStr}`;
+  }
 };
 
 const formatSize = (bytes: number): string => {

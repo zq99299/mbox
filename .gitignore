@@ -37,3 +37,5 @@ chrome-profile
 # .trae 目录配置（忽略其他内容，但保留 skills 目录）
 .trae/documents/
 .trae/specs/
+
+*.pem

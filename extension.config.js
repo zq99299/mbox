@@ -63,10 +63,6 @@ export default {
         ]
       })
     )
-    if (config.devServer) {
-      config.devServer.hot = false
-      config.devServer.liveReload = false
-    }
     return config
   }
 }

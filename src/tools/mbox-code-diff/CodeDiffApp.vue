@@ -137,7 +137,12 @@
               @change="handleLeftFileUpload"
             >
           </div>
-          <textarea id="old-code-input" v-model="oldCode" placeholder="输入旧代码..." />
+          <MonacoEditor
+            v-model:value="oldCode"
+            :language="codeDiffStore.selectedLanguage"
+            :theme="themeStore.theme === 'dark' ? 'vs-dark' : 'vs'"
+            :options="{ minimap: { enabled: false }, lineNumbers: 'on' }"
+          />
         </div>
         <!-- 右侧面板：新代码 -->
         <div id="rightPanel" class="panel">
@@ -156,44 +161,25 @@
               @change="handleRightFileUpload"
             >
           </div>
-          <textarea id="new-code-input" v-model="newCode" placeholder="输入新代码..." />
+          <MonacoEditor
+            v-model:value="newCode"
+            :language="codeDiffStore.selectedLanguage"
+            :theme="themeStore.theme === 'dark' ? 'vs-dark' : 'vs'"
+            :options="{ minimap: { enabled: false }, lineNumbers: 'on' }"
+          />
         </div>
       </div>
 
       <!-- 对比视图：显示差异结果 -->
       <div v-show="activeTab === 'diff'" class="diff-section-full">
         <div id="diffOutput" class="diff-output">
-          <!-- Code Diff 组件 -->
-          <code-diff
+          <MonacoDiffEditor
             v-if="oldCode || newCode"
-            :old-string="oldCode"
-            :new-string="newCode"
+            :original-value="oldCode"
+            :modified-value="newCode"
             :language="codeDiffStore.selectedLanguage"
-            :output-format="codeDiffStore.outputFormat"
-            :theme="themeStore.theme"
-            :context="context"
-            :diff-style="diffStyle"
-            :max-height="diffMaxHeight"
-          >
-            <!-- 自定义统计信息插槽 -->
-            <template #stat="{ stat }">
-              <div class="custom-stat">
-                <div class="stat-item">
-                  <span class="stat-icon" :class="{ 'has-changes': stat.additionsNum > 0 || stat.deletionsNum > 0 }">
-                    {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '📊' : '✅' }}
-                  </span>
-                  <span class="stat-text">
-                    {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '有差异' : '无差异' }}
-                  </span>
-                </div>
-                <div v-if="stat.additionsNum > 0 || stat.deletionsNum > 0" class="stat-item">
-                  <span class="stat-add">+{{ stat.additionsNum }}</span>
-                  <span class="stat-del">-{{ stat.deletionsNum }}</span>
-                </div>
-              </div>
-            </template>
-          </code-diff>
-          <!-- 空状态：提示用户输入代码 -->
+            :theme="themeStore.theme === 'dark' ? 'vs-dark' : 'vs'"
+          />
           <div v-else class="empty-state">
             <div class="empty-icon">
               📋
@@ -215,10 +201,11 @@
 
 <script lang="ts" setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, useTemplateRef } from 'vue';
-import { CodeDiff } from 'v-code-diff';
 import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import WhatsNew from '../../components/WhatsNew/index.vue';
+import MonacoEditor from '../../components/MonacoEditor/index.vue';
+import MonacoDiffEditor from '../../components/MonacoDiffEditor/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { useThemeStore } from '../../stores/themeStore';
 import { useCodeDiffStore } from '../../stores/codeDiffStore';

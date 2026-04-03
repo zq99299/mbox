@@ -11,6 +11,8 @@
     "url": "https://mrcode.cn"
   },
   "dependencies": {
+    "monaco-editor": "^0.55.1",
+    "monaco-editor-webpack-plugin": "^7.1.1",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
     "v-code-diff": "^1.13.1",

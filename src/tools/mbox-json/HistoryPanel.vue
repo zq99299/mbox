@@ -2,7 +2,9 @@
   <div class="history-panel" :class="{ 'open': isOpen }">
     <div class="panel-header">
       <h3>📚 历史记录</h3>
-      <button class="close-btn" @click="$emit('close')">✕</button>
+      <button class="close-btn" @click="$emit('close')">
+        ✕
+      </button>
     </div>
 
     <div class="tab-bar">
@@ -27,7 +29,9 @@
       <div v-if="activeTab === 'history'" class="record-list">
         <div v-if="historyRecords.length === 0" class="empty-state">
           <p>暂无历史记录</p>
-          <p class="hint">格式化的 JSON 数据会自动保存在这里</p>
+          <p class="hint">
+            格式化的 JSON 数据会自动保存在这里
+          </p>
         </div>
         <div
           v-for="record in historyRecords"
@@ -44,7 +48,9 @@
               {{ formatCreatedTime(record.createdAt) }}
             </span>
           </div>
-          <div class="record-preview">{{ record.preview }}</div>
+          <div class="record-preview">
+            {{ record.preview }}
+          </div>
           <div class="record-meta">
             <span 
               class="record-time" 
@@ -66,9 +72,15 @@
             </span>
           </div>
           <div class="record-actions">
-            <button class="btn" @click.stop="handleRestoreHistory(record)">恢复</button>
-            <button class="btn" @click.stop="handleRenameHistory(record)">重命名</button>
-            <button class="btn" @click.stop="handleDeleteHistory(record.id)">删除</button>
+            <button class="btn" @click.stop="handleRestoreHistory(record)">
+              恢复
+            </button>
+            <button class="btn" @click.stop="handleRenameHistory(record)">
+              重命名
+            </button>
+            <button class="btn" @click.stop="handleDeleteHistory(record.id)">
+              删除
+            </button>
           </div>
         </div>
       </div>
@@ -77,7 +89,9 @@
       <div v-if="activeTab === 'favorite'" class="record-list">
         <div v-if="favoriteRecords.length === 0" class="empty-state">
           <p>暂无收藏记录</p>
-          <p class="hint">点击 ⭐ 按钮收藏重要的 JSON 数据</p>
+          <p class="hint">
+            点击 ⭐ 按钮收藏重要的 JSON 数据
+          </p>
         </div>
         <div
           v-for="record in favoriteRecords"
@@ -93,7 +107,9 @@
               {{ formatCreatedTime(record.createdAt) }}
             </span>
           </div>
-          <div class="record-preview">{{ record.preview }}</div>
+          <div class="record-preview">
+            {{ record.preview }}
+          </div>
           <div class="record-meta">
             <span 
               class="record-time" 
@@ -115,9 +131,15 @@
             </span>
           </div>
           <div class="record-actions">
-            <button class="btn" @click.stop="handleRestoreFavorite(record)">恢复</button>
-            <button class="btn" @click.stop="handleRenameFavorite(record)">重命名</button>
-            <button class="btn" @click.stop="handleDeleteFavorite(record.id)">删除</button>
+            <button class="btn" @click.stop="handleRestoreFavorite(record)">
+              恢复
+            </button>
+            <button class="btn" @click.stop="handleRenameFavorite(record)">
+              重命名
+            </button>
+            <button class="btn" @click.stop="handleDeleteFavorite(record.id)">
+              删除
+            </button>
           </div>
         </div>
       </div>

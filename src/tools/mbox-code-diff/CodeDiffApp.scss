@@ -66,6 +66,44 @@
   opacity: 0.8;
 }
 
+// 工具栏区域
+.toolbar-area {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.toolbar-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+// 编辑器区域
+.editor-area {
+  flex: 1;
+  overflow: hidden;
+  background: var(--bg-card);
+  margin: 0 24px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+}
+
 .split-view {
   display: flex;
   gap: 2px;
@@ -261,6 +299,62 @@ textarea {
   z-index: 1000;
 }
 
+// 语言菜单（支持分组和滚动）
+.language-menu {
+  max-height: 400px;
+  overflow-y: auto;
+  min-width: 200px;
+
+  // 自定义滚动条
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--bg-page);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--border-dark);
+    border-radius: 3px;
+
+    &:hover {
+      background: var(--text-secondary);
+    }
+  }
+}
+
+// 语言搜索框
+.language-search {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  background: var(--bg-card);
+  z-index: 2;
+}
+
+.language-search-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: var(--accent);
+  }
+
+  &::placeholder {
+    color: var(--text-placeholder);
+  }
+}
+
 // 示例菜单头部
 .sample-menu-header {
   padding: 8px 12px;
@@ -268,6 +362,30 @@ textarea {
   font-weight: 500;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-light);
+  background: var(--bg-page);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+
+  // 第一个头部不需要上边框
+  &:first-child {
+    border-top: none;
+  }
+}
+
+// 菜单分隔线
+.sample-menu-divider {
+  height: 1px;
+  background: var(--border-light);
+  margin: 4px 0;
+}
+
+// 空状态提示
+.sample-menu-empty {
+  padding: 16px 12px;
+  text-align: center;
+  color: var(--text-placeholder);
+  font-size: 13px;
 }
 
 .sample-menu-item {

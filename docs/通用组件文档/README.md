@@ -6,6 +6,8 @@
 
 | 组件名称 | 功能描述 | 文档链接 |
 |---------|---------|---------|
+| MonacoDiffEditor | Monaco Diff 编辑器组件，用于代码对比 | 内联文档 |
+| MonacoEditor | Monaco 单编辑器组件，用于代码编辑 | 内联文档 |
 | ResponsiveButtonGroup | 响应式按钮组组件，自动适配不同屏幕尺寸 | [查看文档](ResponsiveButtonGroup.md) |
 | ToastContainer | 全局 Toast 通知系统，支持多种通知类型 | [查看文档](ToastContainer.md) |
 | WhatsNew | 更新日志弹窗组件，展示版本更新内容 | [查看文档](WhatsNew.md) |
@@ -19,12 +21,8 @@
 ### 2. 组件引入
 
 ```vue
-<script>
-import ComponentName from '../../components/ComponentName.vue'
-
-export default {
-  components: { ComponentName }
-}
+<script setup>
+import ComponentName from '../../components/ComponentName/index.vue'
 </script>
 ```
 
@@ -40,8 +38,9 @@ export default {
 
 通过 ref 调用组件方法：
 
-```javascript
-this.$refs.componentRef?.methodName()
+```typescript
+const componentRef = ref(null);
+componentRef.value?.methodName()
 ```
 
 ### 5. 样式规范
@@ -51,6 +50,108 @@ this.$refs.componentRef?.methodName()
 - 自动适配深色/浅色主题
 
 ## 快速使用指南
+
+### MonacoDiffEditor
+
+Monaco Diff 编辑器组件，用于代码对比。
+
+**基本用法：**
+
+```vue
+<template>
+  <MonacoDiffEditor
+    ref="editorRef"
+    v-model:original-value="oldCode"
+    v-model:modified-value="newCode"
+    :language="language"
+    :theme="theme"
+    :options="editorOptions"
+  />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import MonacoDiffEditor from '../../components/MonacoDiffEditor/index.vue';
+
+const editorRef = ref(null);
+const oldCode = ref('');
+const newCode = ref('');
+const language = ref('javascript');
+const theme = ref('vs-dark');
+const editorOptions = ref({
+  fontSize: 14,
+  lineNumbers: 'on',
+  wordWrap: 'on'
+});
+
+const formatOriginal = () => {
+  editorRef.value?.formatOriginal();
+};
+
+const formatModified = () => {
+  editorRef.value?.formatModified();
+};
+</script>
+```
+
+**Props：**
+
+| 属性 | 类型 | 默认值 | 说明 |
+|-----|------|-------|------|
+| originalValue | string | '' | 原始代码内容 |
+| modifiedValue | string | '' | 修改后代码内容 |
+| language | string | 'plaintext' | 编程语言 |
+| theme | string | 'vs' | 主题（'vs' \| 'vs-dark'） |
+| options | object | {} | Monaco 编辑器选项 |
+
+**Methods：**
+
+| 方法 | 说明 |
+|-----|------|
+| formatOriginal() | 格式化原始代码 |
+| formatModified() | 格式化修改后代码 |
+
+### MonacoEditor
+
+Monaco 单编辑器组件，用于代码编辑。
+
+**基本用法：**
+
+```vue
+<template>
+  <MonacoEditor
+    ref="editorRef"
+    v-model="code"
+    :language="language"
+    :theme="theme"
+    :options="editorOptions"
+  />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import MonacoEditor from '../../components/MonacoEditor/index.vue';
+
+const editorRef = ref(null);
+const code = ref('');
+const language = ref('javascript');
+const theme = ref('vs-dark');
+const editorOptions = ref({
+  fontSize: 14,
+  lineNumbers: 'on',
+  minimap: { enabled: false }
+});
+</script>
+```
+
+**Props：**
+
+| 属性 | 类型 | 默认值 | 说明 |
+|-----|------|-------|------|
+| modelValue | string | '' | 代码内容 |
+| language | string | 'plaintext' | 编程语言 |
+| theme | string | 'vs' | 主题（'vs' \| 'vs-dark'） |
+| options | object | {} | Monaco 编辑器选项 |
 
 ### ResponsiveButtonGroup
 
@@ -63,20 +164,14 @@ this.$refs.componentRef?.methodName()
   <responsive-button-group :buttons="buttons" />
 </template>
 
-<script>
-import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup.vue'
+<script setup>
+import { ref } from 'vue';
+import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 
-export default {
-  components: { ResponsiveButtonGroup },
-  data() {
-    return {
-      buttons: [
-        { label: '按钮1', action: () => console.log('按钮1') },
-        { label: '按钮2', action: () => console.log('按钮2') }
-      ]
-    }
-  }
-}
+const buttons = ref([
+  { label: '按钮1', action: () => console.log('按钮1') },
+  { label: '按钮2', action: () => console.log('按钮2') }
+]);
 </script>
 ```
 
@@ -92,17 +187,15 @@ export default {
   <button @click="showToast">显示通知</button>
 </template>
 
-<script>
-import ToastContainer from '../../components/ToastContainer.vue'
+<script setup>
+import { ref } from 'vue';
+import ToastContainer from '../../components/ToastContainer/index.vue';
 
-export default {
-  components: { ToastContainer },
-  methods: {
-    showToast() {
-      this.$refs.toast?.show('操作成功', 'success')
-    }
-  }
-}
+const toast = ref(null);
+
+const showToast = () => {
+  toast.value?.show('操作成功', 'success');
+};
 </script>
 ```
 
@@ -135,7 +228,7 @@ const showChangelog = () => {
 
 当添加新的通用组件时，请：
 
-1. 在 `src/components/` 目录下创建组件文件
+1. 在 `src/components/` 目录下创建组件文件夹
 2. 在 `docs/通用组件文档/` 目录下创建对应的文档
 3. 更新本文档的组件列表
 4. 确保组件包含完整的使用示例和 API 说明
@@ -146,8 +239,9 @@ const showChangelog = () => {
 
 ### 命名规范
 
-- 组件文件使用 PascalCase（如 `ToastContainer.vue`）
-- 组件文档使用 PascalCase.md（如 `ToastContainer.md`）
+- 组件文件夹使用 PascalCase（如 `MonacoDiffEditor/`）
+- 组件入口文件统一为 `index.vue`
+- 组件文档使用 PascalCase.md（如 `MonacoDiffEditor.md`）
 
 ### 组件结构
 
@@ -176,4 +270,4 @@ const showChangelog = () => {
 - [项目开发规范](../项目开发规范.md) - 项目整体开发规范
 - [CSS 开发规范](../CSS开发规范.md) - 样式开发规范
 
-本文档最后更新于：2026-03-23
+本文档最后更新于：2026-04-08

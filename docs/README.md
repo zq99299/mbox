@@ -22,6 +22,7 @@
 - [组件开发规范](通用组件文档/组件开发规范.md) - 组件开发规范
 - [ResponsiveButtonGroup](通用组件文档/ResponsiveButtonGroup.md) - 响应式按钮组组件
 - [ToastContainer](通用组件文档/ToastContainer.md) - Toast 通知组件
+- [WhatsNew](通用组件文档/WhatsNew.md) - 更新日志组件
 
 ## 文档分类
 
@@ -37,12 +38,15 @@
 ### 🔧 工具文档
 各个工具的详细使用文档：
 - **JSON 格式化工具** - JSON 格式化和查看
-- **代码对比工具** - 代码差异对比
+- **代码对比工具** - 基于 Monaco Editor 的代码差异对比
 
 ### 🧩 组件文档
 可复用的通用组件文档：
+- **MonacoDiffEditor** - Monaco Diff 编辑器组件
+- **MonacoEditor** - Monaco 单编辑器组件
 - **ResponsiveButtonGroup** - 响应式按钮组
 - **ToastContainer** - 全局 Toast 通知
+- **WhatsNew** - 更新日志弹窗
 
 ## 常见问题
 
@@ -60,6 +64,6 @@
 
 ## 文档维护
 
-本文档最后更新于：2026-03-23
+本文档最后更新于：2026-04-08
 
 如有文档问题或建议，请提交 Issue 或 Pull Request。

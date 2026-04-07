@@ -1,5 +1,5 @@
 <template>
-  <div ref="editorContainer" class="monaco-editor-container"></div>
+  <div ref="editorContainer" class="monaco-editor-container" />
 </template>
 
 <script lang="ts" setup>

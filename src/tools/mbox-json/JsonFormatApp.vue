@@ -229,31 +229,45 @@
     
     <!-- 历史记录面板 -->
     <HistoryPanel 
-      :isOpen="showHistoryPanel" 
+      :is-open="showHistoryPanel" 
       @close="showHistoryPanel = false"
       @restore="handleRestoreFromHistory"
     />
 
     <!-- 收藏名称输入对话框 -->
-    <div v-if="showFavoriteDialog" class="favorite-dialog-overlay" :class="{ 'open': showFavoriteDialog }" @click="cancelFavorite">
+    <div
+      v-if="showFavoriteDialog"
+      class="favorite-dialog-overlay"
+      :class="{ 'open': showFavoriteDialog }"
+      @click="cancelFavorite"
+    >
       <div class="favorite-dialog" @click.stop>
         <h3>⭐ 收藏 JSON 数据</h3>
         <input 
           v-model="favoriteName" 
           type="text" 
           placeholder="请输入收藏名称..."
-          @keyup.enter="confirmFavorite"
           autofocus
-        />
+          @keyup.enter="confirmFavorite"
+        >
         <div class="dialog-actions">
-          <button class="btn btn-cancel" @click="cancelFavorite">取消</button>
-          <button class="btn btn-confirm" @click="confirmFavorite">确认</button>
+          <button class="btn btn-cancel" @click="cancelFavorite">
+            取消
+          </button>
+          <button class="btn btn-confirm" @click="confirmFavorite">
+            确认
+          </button>
         </div>
       </div>
     </div>
 
     <!-- 重复收藏确认对话框 -->
-    <div v-if="showDuplicateConfirmDialog" class="favorite-dialog-overlay duplicate-confirm-overlay" :class="{ 'open': showDuplicateConfirmDialog }" @click="cancelDuplicateFavorite">
+    <div
+      v-if="showDuplicateConfirmDialog"
+      class="favorite-dialog-overlay duplicate-confirm-overlay"
+      :class="{ 'open': showDuplicateConfirmDialog }"
+      @click="cancelDuplicateFavorite"
+    >
       <div class="favorite-dialog duplicate-confirm-dialog" @click.stop>
         <h3>⚠️ 检测到重复收藏</h3>
         <p class="duplicate-warning-text">
@@ -263,8 +277,12 @@
           是否使用新名称 <strong>"{{ favoriteName }}"</strong> 覆盖旧收藏？
         </p>
         <div class="dialog-actions">
-          <button class="btn btn-cancel" @click="cancelDuplicateFavorite">取消（保留原收藏）</button>
-          <button class="btn btn-confirm btn-confirm-warning" @click="confirmDuplicateFavorite">确认覆盖</button>
+          <button class="btn btn-cancel" @click="cancelDuplicateFavorite">
+            取消（保留原收藏）
+          </button>
+          <button class="btn btn-confirm btn-confirm-warning" @click="confirmDuplicateFavorite">
+            确认覆盖
+          </button>
         </div>
       </div>
     </div>

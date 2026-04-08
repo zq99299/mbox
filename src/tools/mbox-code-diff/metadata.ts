@@ -13,22 +13,21 @@ export const metadata: ToolMetadata = {
   name: '代码对比',
   icon: '⇄',
   path: 'pages/tools/mbox-code-diff.html',
-  description: '代码差异对比工具',
-  version: '2.0.0',
+  description: '代码对比 · 语法高亮 · 多语言支持',
+  version: '2.0.0-beta',
   changelogs: [
     {
-      version: '2.0.0',
+      version: '2.0.0-beta',
       date: '2026-04-08',
       features: [
         '核心重构：核心 diff 组件变更',
         '新增 示例数据功能，内置 15+ 语言示例代码',
         '新增 语言选择菜单，支持搜索和分组显示',
         '新增 设置面板，可配置字体大小、行号、自动换行等',
-        '新增 代码格式化功能',
+        '支持 代码格式化功能',
+        '新增 70+ 语言语法高亮'
       ],
       improvements: [
-        '优化 语言支持，专用语言支持智能提示和语法验证',
-        '优化 Worker 配置，提升编辑器性能'
       ],
       fixes: []
     },

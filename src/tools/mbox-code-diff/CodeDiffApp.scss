@@ -70,10 +70,12 @@
 .toolbar-area {
   display: flex;
   justify-content: space-between;
-  padding: 12px 24px;
+  padding: 12px 16px;
   background: var(--bg-card);
-  border-bottom: 1px solid var(--border-light);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
   flex-shrink: 0;
+  margin: 0 24px 6px;
 }
 
 .toolbar-left,
@@ -81,17 +83,31 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: 1;
 }
 
 .toolbar-label {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
+  min-width: 60px;
+  flex-shrink: 0;
 }
 
+// 工具栏按钮容器：需要填充整个容器剩余宽度，又要让按钮靠右对齐
+// flex: 1 - 容器伸展填充剩余空间，使内部按钮组件能自适应宽度
+// justify-content: flex-end - 按钮在容器内靠右对齐
 .toolbar-buttons {
   display: flex;
   gap: 8px;
+  min-width: 200px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+// 左侧工具栏按钮容器：右侧预留 35px 空白，与右侧工具栏分隔
+.toolbar-left .toolbar-buttons {
+  padding-right: 44px;
 }
 
 // 编辑器区域

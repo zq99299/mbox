@@ -78,12 +78,24 @@
   margin: 0 24px 6px;
 }
 
-.toolbar-left,
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  max-width: calc(50% - 42px);
+}
+
 .toolbar-right {
   display: flex;
   align-items: center;
   gap: 12px;
   flex: 1;
+}
+
+.toolbar-spacer {
+  flex: none;
+  width: 28px;
 }
 
 .toolbar-label {
@@ -103,11 +115,6 @@
   min-width: 200px;
   flex: 1;
   justify-content: flex-end;
-}
-
-// 左侧工具栏按钮容器：右侧预留 35px 空白，与右侧工具栏分隔
-.toolbar-left .toolbar-buttons {
-  padding-right: 44px;
 }
 
 // 编辑器区域

@@ -236,6 +236,16 @@ export const useCodeDiffStore = defineStore('codeDiff', () => {
    */
   const editorSettings = ref<CodeDiffEditorSettings>(getDefaultEditorSettings());
 
+  /**
+   * 左侧面板标题
+   */
+  const leftPanelTitle = ref<string>('旧代码');
+
+  /**
+   * 右侧面板标题
+   */
+  const rightPanelTitle = ref<string>('新代码');
+
   // ====================================
   // 计算属性
   // ====================================
@@ -344,12 +354,32 @@ export const useCodeDiffStore = defineStore('codeDiff', () => {
     selectedLanguage.value = 'json';
     outputFormat.value = 'side-by-side';
     editorSettings.value = getDefaultEditorSettings();
+    leftPanelTitle.value = '旧代码';
+    rightPanelTitle.value = '新代码';
+  };
+
+  /**
+   * 设置左侧面板标题
+   * @param title - 标题文本
+   */
+  const setLeftPanelTitle = (title: string): void => {
+    leftPanelTitle.value = title;
+  };
+
+  /**
+   * 设置右侧面板标题
+   * @param title - 标题文本
+   */
+  const setRightPanelTitle = (title: string): void => {
+    rightPanelTitle.value = title;
   };
 
   return {
     selectedLanguage,
     outputFormat,
     editorSettings,
+    leftPanelTitle,
+    rightPanelTitle,
     languageDisplay,
     currentLanguageConfig,
     isDedicatedWorker,
@@ -361,11 +391,13 @@ export const useCodeDiffStore = defineStore('codeDiff', () => {
     updateEditorSettings,
     resetEditorSettings,
     resetSettings,
+    setLeftPanelTitle,
+    setRightPanelTitle,
   };
 }, {
   persist: {
     key: 'codeDiff',
     storage: createChromeStorageAdapter('local'),
-    pick: ['selectedLanguage', 'outputFormat', 'editorSettings'],
+    pick: ['selectedLanguage', 'outputFormat', 'editorSettings', 'leftPanelTitle', 'rightPanelTitle'],
   },
 });

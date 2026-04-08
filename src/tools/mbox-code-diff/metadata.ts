@@ -28,7 +28,7 @@ export const metadata: ToolMetadata = {
         '新增 70+ 语言语法高亮'
       ],
       improvements: [
-        '优化顶部工具栏'
+        '优化顶部工具栏UI、支持自定义名称'
       ],
       fixes: []
     },

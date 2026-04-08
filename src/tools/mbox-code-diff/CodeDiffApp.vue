@@ -123,6 +123,8 @@
             @change="handleLeftFileUpload"
           >
         </div>
+        <!-- 中间占位：对应编辑器分割条 -->
+        <div class="toolbar-spacer" />
         <!-- 右侧工具栏：新代码操作 -->
         <div class="toolbar-right">
           <div class="toolbar-label">

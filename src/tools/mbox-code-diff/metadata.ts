@@ -14,10 +14,10 @@ export const metadata: ToolMetadata = {
   icon: '⇄',
   path: 'pages/tools/mbox-code-diff.html',
   description: '代码对比 · 语法高亮 · 多语言支持',
-  version: '2.0.0-beta',
+  version: '2.0.1-beta',
   changelogs: [
     {
-      version: '2.0.0-beta',
+      version: '2.0.1-beta',
       date: '2026-04-08',
       features: [
         '核心重构：核心 diff 组件变更',
@@ -28,6 +28,7 @@ export const metadata: ToolMetadata = {
         '新增 70+ 语言语法高亮'
       ],
       improvements: [
+        '优化顶部工具栏'
       ],
       fixes: []
     },

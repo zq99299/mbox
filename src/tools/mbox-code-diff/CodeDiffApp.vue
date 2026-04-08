@@ -109,9 +109,11 @@
       <div class="toolbar-area">
         <!-- 左侧工具栏：旧代码操作 -->
         <div class="toolbar-left">
-          <div class="toolbar-label">
-            旧代码
-          </div>
+          <EditableLabel
+            v-model="codeDiffStore.leftPanelTitle"
+            :min-width="60"
+            :max-width="200"
+          />
           <div ref="leftPanelHeaderRightRef" class="toolbar-buttons">
             <responsive-button-group :buttons="leftPanelButtons" :min-visible-buttons="2" :parent-container-ref="leftPanelHeaderRightRef" />
           </div>
@@ -127,9 +129,11 @@
         <div class="toolbar-spacer" />
         <!-- 右侧工具栏：新代码操作 -->
         <div class="toolbar-right">
-          <div class="toolbar-label">
-            新代码
-          </div>
+          <EditableLabel
+            v-model="codeDiffStore.rightPanelTitle"
+            :min-width="60"
+            :max-width="200"
+          />
           <div ref="rightPanelHeaderRightRef" class="toolbar-buttons">
             <responsive-button-group :buttons="rightPanelButtons" :min-visible-buttons="2" :parent-container-ref="rightPanelHeaderRightRef" />
           </div>
@@ -176,6 +180,7 @@ import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import WhatsNew from '../../components/WhatsNew/index.vue';
 import MonacoDiffEditor from '../../components/MonacoDiffEditor/index.vue';
+import EditableLabel from '../../components/EditableLabel/index.vue';
 import CodeDiffSettingsPanel from './CodeDiffSettingsPanel.vue';
 import SampleDataButton from './components/SampleDataButton.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';

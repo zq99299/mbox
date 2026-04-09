@@ -185,6 +185,11 @@ const defaultOptions = {
 };
 ```
 ## 注意事项
+### 0. worker 处理
+想要使用本组件，需要确保：
+- 已正确引入 Monaco Editor 库
+- 配置了正确的 Worker 路径：extension.config.js，webpack 下使用 monaco-editor-webpack-plugin 对 Worker 进行打包
+- 初始化 worker：src\utils\monaco-env.ts
 ### 1. 性能优化
 - 使用 `automaticLayout: true` 自动适应容器大小
 - 避免频繁更新 `options` 对象

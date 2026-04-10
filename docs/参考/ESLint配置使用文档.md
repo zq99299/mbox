@@ -674,7 +674,7 @@ export default [
 - [TypeScript ESLint](https://typescript-eslint.io/)
 - [Vue ESLint 插件](https://eslint.vuejs.org/)
 - [Flat Config 指南](https://eslint.org/docs/latest/use/configure/configuration-files-new)
-- [项目开发规范](项目开发规范.md)
-- [CSS 开发规范](CSS开发规范.md)
+- [开发指南](../指南/)
+- [CSS开发规范](../指南/CSS开发规范.md)
 
 本文档最后更新于：2026-03-30

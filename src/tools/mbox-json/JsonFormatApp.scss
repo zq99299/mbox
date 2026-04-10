@@ -387,7 +387,7 @@ body.dark {
   margin-top: 8px;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
-  border-radius: 10px;
+  border-radius: $radius-md;
   box-shadow: var(--shadow-lg);
   min-width: 180px;
   z-index: 100;
@@ -506,7 +506,7 @@ body.dark {
 
     &::before {
       content: '⚠️';
-      font-size: 20px;
+      font-size: $font-size-h3;
     }
   }
 

@@ -1,58 +1,208 @@
 // ====================================
-// 主题色
+// MBOX 设计系统变量
+// 遵循 DESIGN_SYSTEM.md 规范
 // ====================================
-$primary-color: #3b82f6 !default;
-$success-color: #10b981 !default;
-$danger-color: #ef4444 !default;
-$warning-color: #f59e0b !default;
-$info-color: #3b82f6 !default;
 
 // ====================================
-// 字体
+// 1. 品牌色
 // ====================================
-$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif !default;
-$font-family-mono: 'JetBrains Mono', 'Fira Code', monospace !default;
-$font-size-base: 14px !default;
-$font-size-sm: 12px !default;
-$font-size-lg: 16px !default;
-$font-size-xl: 22px !default;
+
+// 品牌主色 - 用于 Logo、品牌元素
+$brand-primary: #3b82f6;
+$brand-secondary: #8b5cf6;
+$brand-tertiary: #ec4899;
+
+// 品牌渐变
+$gradient-brand: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 100%);
+$gradient-cta: linear-gradient(135deg, $brand-primary 0%, $brand-secondary 50%, $brand-tertiary 100%);
 
 // ====================================
-// 间距
+// 2. 交互色
 // ====================================
-$spacing-unit: 4px !default;
-$spacing-xs: $spacing-unit * 2 !default;
-$spacing-sm: $spacing-unit * 3 !default;
-$spacing-md: $spacing-unit * 4 !default;
-$spacing-lg: $spacing-unit * 6 !default;
-$spacing-xl: $spacing-unit * 8 !default;
+
+// 交互主色 - 用于按钮、链接、交互元素
+$accent-color: #3b82f6;
+$accent-hover: #2563eb;
+$accent-active: #1d4ed8;
+$accent-light: #eff6ff;
 
 // ====================================
-// 圆角
+// 3. 功能色
 // ====================================
-$radius-sm: 4px !default;
-$radius-md: 8px !default;
-$radius-lg: 12px !default;
-$radius-xl: 16px !default;
+
+// 功能色 - 用于状态提示
+$success-color: #10b981;
+$danger-color: #ef4444;
+$warning-color: #f59e0b;
+$info-color: #06b6d4;
+
+// 兼容性变量（向后兼容）
+$primary-color: $accent-color;
 
 // ====================================
-// 阴影
+// 4. 字体家族
 // ====================================
-$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03) !default;
-$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05) !default;
-$shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08) !default;
+
+// 显示字体 - 用于大标题
+$font-family-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+
+// 正文字体 - 用于正文、按钮、链接
+$font-family-text: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+
+// 等宽字体 - 用于代码
+$font-family-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+// 兼容性变量（向后兼容）
+$font-family-base: $font-family-text;
 
 // ====================================
-// 过渡动画
+// 5. 字号层级
 // ====================================
-$transition-base: 0.2s !default;
-$transition-fast: 0.1s !default;
-$transition-slow: 0.3s !default;
+
+// 标题
+$font-size-hero: 32px;
+$font-size-h1: 26px;
+$font-size-h2: 22px;
+$font-size-h3: 18px;
+
+// 正文
+$font-size-body: 14px;
+$font-size-body-sm: 13px;
+
+// 辅助
+$font-size-button: 14px;
+$font-size-link: 13px;
+$font-size-caption: 12px;
+$font-size-micro: 11px;
+$font-size-nano: 10px;
+
+// 兼容性变量（向后兼容）
+$font-size-base: $font-size-body;
+$font-size-sm: $font-size-caption;
+$font-size-lg: $font-size-body-sm;
+$font-size-xl: $font-size-h2;
 
 // ====================================
-// CSS 变量 - 浅色主题（默认）
+// 6. 字重规范
 // ====================================
+
+$font-weight-light: 300;
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// ====================================
+// 7. 行高规范
+// ====================================
+
+$line-height-tight: 1.2;
+$line-height-normal: 1.4;
+$line-height-relaxed: 1.6;
+$line-height-button: 1.5;
+
+// ====================================
+// 8. 字间距规范
+// ====================================
+
+$letter-spacing-tight: -0.2px;
+$letter-spacing-normal: 0;
+$letter-spacing-wide: 0.5px;
+
+// ====================================
+// 9. 间距系统
+// ====================================
+
+// 基础间距 - 1px 级别微调
+$spacing-1: 1px;
+$spacing-2: 2px;
+$spacing-4: 4px;
+$spacing-6: 6px;
+$spacing-8: 8px;
+$spacing-10: 10px;
+$spacing-12: 12px;
+$spacing-14: 14px;
+$spacing-16: 16px;
+$spacing-17: 17px;
+$spacing-18: 18px;
+$spacing-20: 20px;
+$spacing-24: 24px;
+$spacing-28: 28px;
+$spacing-32: 32px;
+
+// 语义化间距 - 向后兼容
+$spacing-unit: 4px;
+$spacing-xs: $spacing-4;
+$spacing-sm: $spacing-8;
+$spacing-md: $spacing-12;
+$spacing-lg: $spacing-16;
+$spacing-xl: $spacing-24;
+$spacing-2xl: $spacing-32;
+
+// ====================================
+// 10. 边框色
+// ====================================
+
+// 边框色
+$border-light: #e4e7ed;
+$border-dark: #d0d7de;
+
+// ====================================
+// 11. 圆角系统
+// ====================================
+
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-xl: 16px;
+$radius-pill: 999px;
+$radius-circle: 50%;
+
+// ====================================
+// 11. 阴影系统
+// ====================================
+
+// 轻微阴影
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+// 标准阴影
+$shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+// 明显阴影
+$shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+
+// 深度阴影
+$shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.16);
+
+// 卡片专用阴影
+$shadow-card: 0 2px 12px rgba(0, 0, 0, 0.08);
+
+// 悬浮阴影
+$shadow-hover: 0 4px 20px rgba(0, 0, 0, 0.12);
+
+// ====================================
+// 12. 过渡动画
+// ====================================
+
+$transition-base: 0.2s;
+$transition-fast: 0.1s;
+$transition-slow: 0.3s;
+
+// ====================================
+// 13. 响应式断点
+// ====================================
+
+$breakpoint-mobile: 480px;
+$breakpoint-tablet: 834px;
+$breakpoint-desktop: 1070px;
+$breakpoint-large: 1440px;
+
+// ====================================
+// 14. CSS 变量 - 浅色主题（默认）
+// ====================================
+
 :root {
+  // 背景色
   --bg-page: #f4f5f7;
   --bg-card: #ffffff;
   --bg-card-gradient: linear-gradient(135deg, rgba(59, 130, 246, 0.03) 0%, rgba(139, 92, 246, 0.03) 100%);
@@ -60,16 +210,25 @@ $transition-slow: 0.3s !default;
   --bg-code: #fafbfc;
   --bg-hover: #f1f5f9;
   --bg-active: #eef2ff;
+  
+  // 文字色
   --text-primary: #1f2d3d;
   --text-secondary: #5a6c7e;
-  --text-placeholder: #8e9eae;
+  --text-tertiary: #8e9eae;
   --text-disabled: #b0bfcf;
+  --text-placeholder: #8e9eae;
+  
+  // 边框色
   --border-light: #e4e7ed;
   --border-dark: #d0d7de;
-  --accent: #{$primary-color};
-  --accent-light: #eff6ff;
-  --accent-hover: #2563eb;
-  --accent-active: #1d4ed8;
+  
+  // 交互色
+  --accent: #{$accent-color};
+  --accent-light: #{$accent-light};
+  --accent-hover: #{$accent-hover};
+  --accent-active: #{$accent-active};
+  
+  // 功能色
   --success: #{$success-color};
   --success-light: #d1fae5;
   --danger: #{$danger-color};
@@ -78,19 +237,32 @@ $transition-slow: 0.3s !default;
   --warning-light: #fef3c7;
   --info: #{$info-color};
   --info-light: #e0f2fe;
+  
+  // 阴影
   --shadow-sm: #{$shadow-sm};
   --shadow-md: #{$shadow-md};
   --shadow-lg: #{$shadow-lg};
+  --shadow-xl: #{$shadow-xl};
+  --shadow-card: #{$shadow-card};
+  --shadow-hover: #{$shadow-hover};
+  
+  // 圆角
   --radius-sm: #{$radius-sm};
   --radius-md: #{$radius-md};
   --radius-lg: #{$radius-lg};
   --radius-xl: #{$radius-xl};
+  --radius-pill: #{$radius-pill};
+  
+  // 调整器
+  --resizer: #{$border-light};
 }
 
 // ====================================
-// CSS 变量 - 深色主题
+// 15. CSS 变量 - 深色主题
 // ====================================
+
 body.dark {
+  // 背景色
   --bg-page: #111827;
   --bg-card: #1f2937;
   --bg-card-gradient: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
@@ -98,25 +270,42 @@ body.dark {
   --bg-code: #18212f;
   --bg-hover: #2d3a4b;
   --bg-active: #1e3a8a;
+  
+  // 文字色
   --text-primary: #e5e7eb;
   --text-secondary: #9ca3af;
-  --text-placeholder: #6b7280;
+  --text-tertiary: #6b7280;
   --text-disabled: #4b5563;
+  --text-placeholder: #6b7280;
+  
+  // 边框色
   --border-light: #2d3a4b;
   --border-dark: #4b5563;
+  
+  // 交互色
   --accent: #60a5fa;
   --accent-light: #1e293b;
   --accent-hover: #3b82f6;
   --accent-active: #2563eb;
+  
+  // 功能色
   --success: #6ee7b7;
   --success-light: #1e3a2f;
   --danger: #f87171;
   --danger-light: #3a1e1e;
   --warning: #fcd34d;
   --warning-light: #3a2a1a;
-  --info: #60a5fa;
+  --info: #67e8f9;
   --info-light: #1e2a3a;
+  
+  // 阴影
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 4px 20px rgba(0, 0, 0, 0.4);
+  
+  // 调整器
+  --resizer: var(--border-dark);
 }

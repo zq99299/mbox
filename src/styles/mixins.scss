@@ -29,16 +29,16 @@
   overflow: hidden;
 }
 
-// 响应式断点
+// 响应式断点 - 使用新的断点变量
 @mixin respond-to($breakpoint) {
-  @if $breakpoint == sm {
-    @media (min-width: 576px) { @content; }
-  } @else if $breakpoint == md {
-    @media (min-width: 768px) { @content; }
-  } @else if $breakpoint == lg {
-    @media (min-width: 992px) { @content; }
-  } @else if $breakpoint == xl {
-    @media (min-width: 1200px) { @content; }
+  @if $breakpoint == mobile {
+    @media (max-width: $breakpoint-mobile) { @content; }
+  } @else if $breakpoint == tablet {
+    @media (max-width: $breakpoint-tablet) { @content; }
+  } @else if $breakpoint == desktop {
+    @media (max-width: $breakpoint-desktop) { @content; }
+  } @else if $breakpoint == large {
+    @media (min-width: $breakpoint-large) { @content; }
   }
 }
 
@@ -46,29 +46,40 @@
 // 组件相关
 // ====================================
 
-// 卡片基础样式
+// 卡片基础样式 - 使用新的阴影系统
 @mixin card-base {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow $transition-base, border-color $transition-base;
+  border-radius: $radius-lg;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow $transition-base, transform $transition-base;
 
   &:hover {
-    box-shadow: var(--shadow-md);
-    border-color: var(--border-dark);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
   }
+}
+
+// 工具卡片样式
+@mixin tool-card {
+  @include card-base;
+  display: flex;
+  align-items: center;
+  gap: $spacing-16;
+  cursor: pointer;
+  padding: 18px 20px;
 }
 
 // 按钮基础样式
 @mixin btn-base {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: var(--radius-md);
+  gap: $spacing-6;
+  padding: 6px 16px;
+  font-family: $font-family-text;
+  font-size: $font-size-button;
+  font-weight: $font-weight-medium;
+  border-radius: $radius-md;
   cursor: pointer;
   transition: all $transition-base;
   border: 1px solid var(--border-light);
@@ -79,17 +90,70 @@
     background: var(--bg-hover);
     transform: translateY(-1px);
   }
+  
+  &:active {
+    transform: translateY(0);
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
 }
 
-// 按钮变体
+// 按钮尺寸变体
+@mixin btn-sm {
+  padding: 4px 12px;
+  font-size: $font-size-caption;
+  border-radius: $radius-sm;
+}
+
+@mixin btn-lg {
+  padding: 8px 20px;
+  font-size: $font-size-body-sm;
+  border-radius: $radius-md;
+}
+
+// 按钮颜色变体
 @mixin btn-variant($bg-color, $text-color: #fff) {
   background: $bg-color;
   border-color: $bg-color;
   color: $text-color;
 
   &:hover {
-    background: $bg-color;
     opacity: 0.9;
+    transform: translateY(-1px);
+  }
+  
+  &:active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 图标按钮样式
+@mixin icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: $font-size-link;
+  padding: 4px 8px;
+  border-radius: $radius-sm;
+  transition: all $transition-base;
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-6;
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--accent);
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 
@@ -97,37 +161,41 @@
 @mixin input-base {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  padding: 8px 12px;
+  border-radius: $radius-md;
+  padding: $spacing-8 $spacing-12;
   color: var(--text-primary);
-  font-size: 13px;
+  font-family: $font-family-text;
+  font-size: $font-size-body;
   transition: border-color $transition-base, box-shadow $transition-base;
 
   &:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent-light);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  }
+  
+  &::placeholder {
+    color: var(--text-placeholder);
   }
 }
 
 // 滚动条样式
 @mixin scrollbar {
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: $spacing-8;
+    height: $spacing-8;
   }
 
   ::-webkit-scrollbar-track {
-    background: var(--border-light);
-    border-radius: 4px;
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: var(--text-secondary);
-    border-radius: 4px;
+    background: var(--text-tertiary);
+    border-radius: $spacing-4;
 
     &:hover {
-      background: var(--accent);
+      background: var(--text-secondary);
     }
   }
 }
@@ -136,10 +204,11 @@
 @mixin badge-base {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 40px;
+  padding: $spacing-2 $spacing-8;
+  font-family: $font-family-text;
+  font-size: $font-size-caption;
+  font-weight: $font-weight-medium;
+  border-radius: $radius-pill;
   background: var(--bg-hover);
   color: var(--text-secondary);
 }
@@ -153,28 +222,114 @@
 // 面板基础样式
 @mixin panel-base {
   background: var(--bg-card);
-  border-radius: var(--radius-lg);
+  border-radius: $radius-lg;
   border: 1px solid var(--border-light);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-card);
   transition: box-shadow $transition-base;
 
   &:hover {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-hover);
   }
 }
 
 // 面板头部样式
 @mixin panel-header {
-  padding: 14px 18px;
+  padding: $spacing-14 $spacing-17;
   background: var(--bg-code);
   border-bottom: 1px solid var(--border-light);
-  font-weight: 500;
-  font-size: 14px;
+  font-family: $font-family-text;
+  font-size: $font-size-caption;
+  font-weight: $font-weight-semibold;
   color: var(--text-secondary);
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+// 状态栏样式
+@mixin status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-8 $spacing-16;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: $radius-md;
+  font-family: $font-family-text;
+  font-size: $font-size-caption;
+  color: var(--text-secondary);
+}
+
+// Logo 图标样式
+@mixin logo-icon($size: 64px) {
+  width: $size;
+  height: $size;
+  border-radius: if(sass($size <= 48px): $radius-md; else: $radius-xl);
+  background: $gradient-brand;
+  -webkit-mask: url('../images/logo/logo.svg') no-repeat center / contain;
+  mask: url('../images/logo/logo.svg') no-repeat center / contain;
+  filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3));
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    transform: scale(1.1) rotate(5deg);
+    filter: drop-shadow(0 8px 20px rgba(59, 130, 246, 0.4));
+  }
+}
+
+// Focus 环 - 无障碍
+@mixin focus-ring {
+  &:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+// ====================================
+// 文字样式
+// ====================================
+
+// 标题文字样式
+@mixin heading($size: $font-size-h2) {
+  font-family: $font-family-display;
+  font-size: $size;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-tight;
+  letter-spacing: $letter-spacing-tight;
+  color: var(--text-primary);
+}
+
+// 正文文字样式
+@mixin body-text {
+  font-family: $font-family-text;
+  font-size: $font-size-body;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-normal;
+  color: var(--text-primary);
+}
+
+// 链接文字样式
+@mixin link-text {
+  font-family: $font-family-text;
+  font-size: $font-size-link;
+  font-weight: $font-weight-regular;
+  color: var(--accent);
+  text-decoration: none;
+  transition: color $transition-base;
+
+  &:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+}
+
+// 代码文字样式
+@mixin code-text {
+  font-family: $font-family-mono;
+  font-size: $font-size-caption;
+  line-height: $line-height-relaxed;
+  color: var(--text-primary);
 }

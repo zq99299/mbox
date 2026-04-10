@@ -224,6 +224,8 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '../../styles/index' as *;
+
 // ====================================
 // 遮罩层样式
 // ====================================
@@ -283,7 +285,7 @@ onMounted(() => {
 }
 
 .modal-title {
-  font-size: 20px;
+  font-size: $font-size-h3;
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;

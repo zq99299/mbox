@@ -2,7 +2,7 @@
   "private": true,
   "name": "mbox",
   "description": "我的工具箱",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "license": "MIT",
   "type": "module",
   "author": {
@@ -17,7 +17,7 @@
     "pinia-plugin-persistedstate": "^4.7.1",
     "v-code-diff": "^1.13.1",
     "vue": "^3.5.30",
-    "vue-json-pretty": "^2.6.0"
+    "@zhuqiang/vue-json-pretty": "^2.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

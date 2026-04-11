@@ -1481,14 +1481,14 @@ const getExpandCollapseMenuItems = (
   return [
     {
       id: 'expand-level-1',
-      icon: '📂',
+      icon: '🔽',
       label: '展开前1级',
       title: '展开前 1 级子节点',
       action: () => expandToLevel(1)
     },
     {
       id: 'collapse-level-1',
-      icon: '📁',
+      icon: '🔼',
       label: '折叠第1级',
       title: '折叠第 1 级子节点',
       action: () => collapseAll(1, false)
@@ -1500,14 +1500,14 @@ const getExpandCollapseMenuItems = (
     },
     {
       id: 'expand-level-2',
-      icon: '📂',
+      icon: '🔽',
       label: '展开前2级',
       title: '展开前 2 级子节点',
       action: () => expandToLevel(2)
     },
     {
       id: 'collapse-level-2',
-      icon: '📁',
+      icon: '🔼',
       label: '折叠第2级',
       title: '折叠第 2 级子节点',
       action: () => collapseAll(2, false)
@@ -1519,14 +1519,14 @@ const getExpandCollapseMenuItems = (
     },
     {
       id: 'expand-level-3',
-      icon: '📂',
+      icon: '🔽',
       label: '展开前3级',
       title: '展开前 3 级子节点',
       action: () => expandToLevel(3)
     },
     {
       id: 'collapse-level-3',
-      icon: '📁',
+      icon: '🔼',
       label: '折叠第3级',
       title: '折叠第 3 级子节点',
       action: () => collapseAll(3, false)
@@ -1538,14 +1538,14 @@ const getExpandCollapseMenuItems = (
     },
     {
       id: 'expand-all',
-      icon: '📂',
+      icon: '⏬',
       label: '展开所有',
       title: '展开所有子节点',
       action: () => expandAll()
     },
     {
       id: 'collapse-all',
-      icon: '📁',
+      icon: '⏫',
       label: '折叠所有',
       title: '折叠所有子节点',
       action: () => collapseAll()

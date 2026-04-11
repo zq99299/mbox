@@ -39,8 +39,12 @@
                   <span>新增功能</span>
                 </div>
                 <ul class="block-list">
-                  <li v-for="(feature, fIndex) in log.features" :key="fIndex">
-                    {{ feature }}
+                  <li 
+                    v-for="(feature, fIndex) in log.features" 
+                    :key="fIndex"
+                    :class="{ 'sub-item': isSubItem(feature) }"
+                  >
+                    {{ formatItem(feature) }}
                   </li>
                 </ul>
               </div>
@@ -51,8 +55,12 @@
                   <span>改进优化</span>
                 </div>
                 <ul class="block-list">
-                  <li v-for="(improvement, fIndex) in log.improvements" :key="fIndex">
-                    {{ improvement }}
+                  <li 
+                    v-for="(improvement, fIndex) in log.improvements" 
+                    :key="fIndex"
+                    :class="{ 'sub-item': isSubItem(improvement) }"
+                  >
+                    {{ formatItem(improvement) }}
                   </li>
                 </ul>
               </div>
@@ -63,8 +71,12 @@
                   <span>问题修复</span>
                 </div>
                 <ul class="block-list">
-                  <li v-for="(fix, fIndex) in log.fixes" :key="fIndex">
-                    {{ fix }}
+                  <li 
+                    v-for="(fix, fIndex) in log.fixes" 
+                    :key="fIndex"
+                    :class="{ 'sub-item': isSubItem(fix) }"
+                  >
+                    {{ formatItem(fix) }}
                   </li>
                 </ul>
               </div>
@@ -75,8 +87,12 @@
                   <span>变更</span>
                 </div>
                 <ul class="block-list">
-                  <li v-for="(change, fIndex) in log.changes" :key="fIndex">
-                    {{ change }}
+                  <li 
+                    v-for="(change, fIndex) in log.changes" 
+                    :key="fIndex"
+                    :class="{ 'sub-item': isSubItem(change) }"
+                  >
+                    {{ formatItem(change) }}
                   </li>
                 </ul>
               </div>
@@ -87,8 +103,12 @@
                   <span>弃用功能</span>
                 </div>
                 <ul class="block-list">
-                  <li v-for="(deprecation, fIndex) in log.deprecations" :key="fIndex">
-                    {{ deprecation }}
+                  <li 
+                    v-for="(deprecation, fIndex) in log.deprecations" 
+                    :key="fIndex"
+                    :class="{ 'sub-item': isSubItem(deprecation) }"
+                  >
+                    {{ formatItem(deprecation) }}
                   </li>
                 </ul>
               </div>
@@ -99,8 +119,12 @@
                   <span>移除功能</span>
                 </div>
                 <ul class="block-list">
-                  <li v-for="(removal, fIndex) in log.removals" :key="fIndex">
-                    {{ removal }}
+                  <li 
+                    v-for="(removal, fIndex) in log.removals" 
+                    :key="fIndex"
+                    :class="{ 'sub-item': isSubItem(removal) }"
+                  >
+                    {{ formatItem(removal) }}
                   </li>
                 </ul>
               </div>
@@ -111,8 +135,12 @@
                   <span>安全更新</span>
                 </div>
                 <ul class="block-list">
-                  <li v-for="(security, fIndex) in log.security" :key="fIndex">
-                    {{ security }}
+                  <li 
+                    v-for="(security, fIndex) in log.security" 
+                    :key="fIndex"
+                    :class="{ 'sub-item': isSubItem(security) }"
+                  >
+                    {{ formatItem(security) }}
                   </li>
                 </ul>
               </div>
@@ -204,6 +232,27 @@ const handleClose = (): void => {
  */
 const show = (): void => {
   isVisible.value = true;
+};
+
+/**
+ * 判断是否为子项
+ * @param item - 列表项文本
+ * @returns 是否为子项（以 "  - " 开头）
+ */
+const isSubItem = (item: string): boolean => {
+  return item.startsWith('  - ');
+};
+
+/**
+ * 格式化列表项文本
+ * @param item - 列表项文本
+ * @returns 格式化后的文本（移除子项前缀）
+ */
+const formatItem = (item: string): string => {
+  if (item.startsWith('  - ')) {
+    return item.substring(4);
+  }
+  return item;
 };
 
 // ====================================
@@ -405,9 +454,25 @@ onMounted(() => {
 
   li {
     margin-bottom: 4px;
+    position: relative;
 
     &:last-child {
       margin-bottom: 0;
+    }
+
+    // 子项样式
+    &.sub-item {
+      list-style: none;
+      padding-left: 20px;
+      margin-top: 2px;
+      color: var(--text-tertiary);
+      
+      &::before {
+        content: '◦';
+        position: absolute;
+        left: 0;
+        color: var(--text-tertiary);
+      }
     }
   }
 }

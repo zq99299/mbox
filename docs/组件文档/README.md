@@ -1,7 +1,7 @@
 # 通用组件文档
 
 > **创建日期**：2026-04-08
-> **最后更新**：2026-04-08
+> **最后更新**：2026-04-11
 
 本文档汇总了 mbox 项目中所有可复用的通用组件，提供快速导航和基础使用规范。
 
@@ -9,6 +9,7 @@
 
 | 组件名称 | 功能描述 | 文档链接 |
 |---------|---------|---------|
+| DropdownMenu | 下拉菜单组件，支持点击和悬停触发 | [查看文档](DropdownMenu.md) |
 | EditableLabel | 可编辑标签组件，支持跑马灯效果 | [查看文档](EditableLabel.md) |
 | MonacoDiffEditor | Monaco Diff 编辑器组件，用于代码对比 | [查看文档](MonacoDiffEditor.md) |
 | MonacoEditor | Monaco 单编辑器组件，用于代码编辑 | [查看文档](MonacoEditor.md) |
@@ -89,5 +90,6 @@ const handleAction = () => {
 
 | 日期 | 版本 | 更新内容 |
 |------|------|---------|
+| 2026-04-11 | v1.2.0 | 新增 DropdownMenu 组件文档 |
 | 2026-04-08 | v1.1.0 | 重构为索引页面，新增 EditableLabel、MonacoDiffEditor、MonacoEditor 文档 |
 | 2026-04-08 | v1.0.0 | 初始创建 |

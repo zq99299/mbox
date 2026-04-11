@@ -152,6 +152,7 @@
           </div>
           <vue-json-pretty
             v-if="parsedData && !isLoading"
+            ref="jsonPrettyRef"
             :data="parsedData"
             :indent="jsonSettings.indent"
             :show-line="jsonSettings.showLine"
@@ -185,9 +186,10 @@
               </span>
               <span v-else>{{ defaultValue }}</span>
             </template>
-            <template #renderNodeActions="{ node }">
-              <div v-if="selectedNode === node.path" class="node-actions-container">
+            <template #renderNodeActions="{ node, expandAll, collapseAll, expandToLevel }">
+              <div v-if="selectedNode === node.path && shouldShowNodeActions(node)" class="node-actions-container">
                 <div class="btn-group" style="margin-left: 12px;">
+                  <!-- 直接显示的复制按钮 -->
                   <button
                     v-if="node.key"
                     class="icon-btn"
@@ -199,17 +201,28 @@
                   <button class="icon-btn" title="复制值" @click.stop="copyNodeValue(node)">
                     📋 复制值
                   </button>
-                  <button class="icon-btn" title="复制路径" @click.stop="copyNodePath(node)">
-                    📋 复制路径
-                  </button>
-                  <button
-                    v-if="node.key"
-                    class="icon-btn"
-                    title="删除节点"
-                    @click.stop="deleteNode(node)"
-                  >
-                    🗑️ 删除节点
-                  </button>
+                  
+                  <!-- 折叠/展开下拉菜单 -->
+                  <DropdownMenu
+                    v-if="hasCollapsibleChildren(node)"
+                    icon="📂"
+                    label="折叠/展开"
+                    title="折叠或展开子节点"
+                    trigger="hover"
+                    :items="getExpandCollapseMenuItems(node, expandAll, collapseAll, expandToLevel)"
+                  />
+                  
+                  <!-- 分隔符 -->
+                  <div class="btn-divider" />
+                  
+                  <!-- 更多操作下拉菜单 -->
+                  <DropdownMenu
+                    icon="⋯"
+                    label="更多"
+                    title="更多操作"
+                    trigger="hover"
+                    :items="getMoreMenuItems(node)"
+                  />
                 </div>
               </div>
             </template>
@@ -293,12 +306,14 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed } from 'vue';
-import VueJsonPretty from 'vue-json-pretty';
-import 'vue-json-pretty/lib/styles.css';
+import VueJsonPretty from '@zhuqiang/vue-json-pretty';
+import '@zhuqiang/vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
 import HistoryPanel from './HistoryPanel.vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
+import DropdownMenu from '../../components/DropdownMenu/index.vue';
+import type { DropdownMenuItem } from '../../components/DropdownMenu/types';
 import WhatsNew from '../../components/WhatsNew/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { uiSettingsToModelValue } from './utils/settingsConverter';
@@ -458,6 +473,11 @@ const inputPanelHeaderRightRef = ref<HTMLElement | null>(null);
  * 文件输入引用
  */
 const fileInput = ref<HTMLInputElement | null>(null);
+
+/**
+ * VueJsonPretty 组件引用
+ */
+const jsonPrettyRef = ref<InstanceType<typeof VueJsonPretty> | null>(null);
 
 /**
  * Toast 容器引用
@@ -1408,6 +1428,167 @@ const deleteNode = (node: JsonNode): void => {
   } catch (error) {
     showError('删除失败：' + (error as Error).message);
   }
+};
+
+/**
+ * 判断节点是否有可折叠的子节点
+ * @param {JsonNode} node - 节点数据
+ * @returns {boolean} 是否有可折叠的子节点
+ */
+const hasCollapsibleChildren = (node: JsonNode): boolean => {
+  if (node.type !== 'objectStart' && node.type !== 'arrayStart') {
+    return false;
+  }
+  
+  if (!jsonPrettyRef.value) {
+    return false;
+  }
+  
+  try {
+    const component = jsonPrettyRef.value as InstanceType<typeof VueJsonPretty> & {
+      getChildrenPaths: (path: string, depth?: number) => string[];
+    };
+    const childrenPaths = component.getChildrenPaths(node.path, 1) || [];
+    return childrenPaths.length > 0;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * 判断是否应该在当前节点显示操作栏
+ * 只在节点的开始位置显示，不在结束位置显示
+ * @param {JsonNode} node - 节点数据
+ * @returns {boolean} 是否显示操作栏
+ */
+const shouldShowNodeActions = (node: JsonNode): boolean => {
+  if (node.type === 'objectEnd' || node.type === 'arrayEnd') {
+    return false;
+  }
+  
+  return true;
+};
+
+/**
+ * 获取折叠/展开菜单项配置
+ */
+const getExpandCollapseMenuItems = (
+  node: JsonNode,
+  expandAll: (level?: number, cascade?: boolean) => void,
+  collapseAll: (level?: number, cascade?: boolean) => void,
+  expandToLevel: (level: number) => void
+): DropdownMenuItem[] => {
+  return [
+    {
+      id: 'expand-level-1',
+      icon: '📂',
+      label: '展开前1级',
+      title: '展开前 1 级子节点',
+      action: () => expandToLevel(1)
+    },
+    {
+      id: 'collapse-level-1',
+      icon: '📁',
+      label: '折叠第1级',
+      title: '折叠第 1 级子节点',
+      action: () => collapseAll(1, false)
+    },
+    {
+      id: 'divider-1',
+      label: '',
+      divider: true
+    },
+    {
+      id: 'expand-level-2',
+      icon: '📂',
+      label: '展开前2级',
+      title: '展开前 2 级子节点',
+      action: () => expandToLevel(2)
+    },
+    {
+      id: 'collapse-level-2',
+      icon: '📁',
+      label: '折叠第2级',
+      title: '折叠第 2 级子节点',
+      action: () => collapseAll(2, false)
+    },
+    {
+      id: 'divider-2',
+      label: '',
+      divider: true
+    },
+    {
+      id: 'expand-level-3',
+      icon: '📂',
+      label: '展开前3级',
+      title: '展开前 3 级子节点',
+      action: () => expandToLevel(3)
+    },
+    {
+      id: 'collapse-level-3',
+      icon: '📁',
+      label: '折叠第3级',
+      title: '折叠第 3 级子节点',
+      action: () => collapseAll(3, false)
+    },
+    {
+      id: 'divider-3',
+      label: '',
+      divider: true
+    },
+    {
+      id: 'expand-all',
+      icon: '📂',
+      label: '展开所有',
+      title: '展开所有子节点',
+      action: () => expandAll()
+    },
+    {
+      id: 'collapse-all',
+      icon: '📁',
+      label: '折叠所有',
+      title: '折叠所有子节点',
+      action: () => collapseAll()
+    }
+  ];
+};
+
+/**
+ * 获取"更多"菜单项配置
+ */
+const getMoreMenuItems = (node: JsonNode): DropdownMenuItem[] => {
+  const items: DropdownMenuItem[] = [
+    {
+      id: 'copy-path',
+      icon: '📋',
+      label: '复制路径',
+      title: '复制节点的完整路径',
+      visible: true,
+      action: () => copyNodePath(node)
+    }
+  ];
+  
+  if (node.key) {
+    items.push(
+      {
+        id: 'divider',
+        label: '',
+        divider: true,
+        visible: true
+      },
+      {
+        id: 'delete',
+        icon: '🗑️',
+        label: '删除节点',
+        title: '删除当前节点',
+        danger: true,
+        visible: true,
+        action: () => deleteNode(node)
+      }
+    );
+  }
+  
+  return items;
 };
 
 /**

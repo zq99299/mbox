@@ -575,6 +575,7 @@ const handleSampleDataSelect = (data: { oldCode: string; newCode: string; langua
  */
 const formatLeftCode = async (): Promise<void> => {
   const result = await monacoDiffEditorRef.value?.formatOriginal();
+  console.log('[CodeDiffApp] 格式化左侧代码结果:', result);
   if (result?.success) {
     showSuccess('格式化成功!');
     codeErrorConfig.value = null;
@@ -583,14 +584,11 @@ const formatLeftCode = async (): Promise<void> => {
     codeErrorConfig.value = {
       title: '格式化失败',
       message: error.message,
-      location: error.line
-        ? `第 ${error.line} 行${error.column ? `，第 ${error.column} 列` : ''}`
-        : undefined,
-      fullCode: oldCode.value,
       errorLine: error.line,
       errorColumn: error.column,
-      contextLines: 5,
-      hint: error.detail,
+      codeSnippet: error.codeSnippet,
+      suggestion: error.suggestion,
+      rawError: error.rawError,
       action: error.line ? {
         label: '跳转到错误位置',
         onClick: () => {
@@ -620,14 +618,11 @@ const formatRightCode = async (): Promise<void> => {
     codeErrorConfig.value = {
       title: '格式化失败',
       message: error.message,
-      location: error.line
-        ? `第 ${error.line} 行${error.column ? `，第 ${error.column} 列` : ''}`
-        : undefined,
-      fullCode: newCode.value,
       errorLine: error.line,
       errorColumn: error.column,
-      contextLines: 5,
-      hint: error.detail,
+      codeSnippet: error.codeSnippet,
+      suggestion: error.suggestion,
+      rawError: error.rawError,
       action: error.line ? {
         label: '跳转到错误位置',
         onClick: () => {

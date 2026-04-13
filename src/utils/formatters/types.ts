@@ -11,7 +11,8 @@
  */
 export interface FormatError {
   /**
-   * 简短错误描述
+   * 错误信息
+   * 简短的错误描述，如："语法错误"、"意外的符号"、"缺少必要的元素"
    */
   message: string;
   /**
@@ -23,13 +24,20 @@ export interface FormatError {
    */
   column?: number;
   /**
-   * 详细错误信息
-   */
-  detail?: string;
-  /**
-   * 错误代码片段
+   * 代码定位示意图
+   * 已经格式化好的代码片段，包含行号、错误标记等
    */
   codeSnippet?: string;
+  /**
+   * 修复建议
+   * 针对当前错误的具体修复建议
+   */
+  suggestion?: string;
+  /**
+   * 原始错误信息
+   * 格式化工具返回的原始错误信息，可能包含大量细节
+   */
+  rawError?: string;
 }
 
 /**

@@ -22,7 +22,11 @@ export const MONACO_SUPPORTED_LANGUAGES = ['json', 'javascript', 'typescript', '
  * @returns 格式化错误信息
  */
 const parseMonacoError = (error: unknown, code: string): FormatError => {
+  console.log('[Monaco] === 错误解析开始 ===');
+  console.log('[Monaco] 原始错误对象:', error);
+  
   const errorMessage = error instanceof Error ? error.message : String(error);
+  console.log('[Monaco] 错误信息:', errorMessage);
   
   const lineMatch = errorMessage.match(/line (\d+)/i);
   const columnMatch = errorMessage.match(/column (\d+)/i);
@@ -30,11 +34,42 @@ const parseMonacoError = (error: unknown, code: string): FormatError => {
   const line = lineMatch ? parseInt(lineMatch[1], 10) : undefined;
   const column = columnMatch ? parseInt(columnMatch[1], 10) : undefined;
   
-  return {
-    message: errorMessage,
+  console.log('[Monaco] 行号匹配:', lineMatch ? '成功' : '失败');
+  console.log('[Monaco] 列号匹配:', columnMatch ? '成功' : '失败');
+  console.log('[Monaco] 最终解析结果:', { line, column });
+
+  // 生成错误信息
+  let message = 'Monaco 格式化错误';
+  if (errorMessage.toLowerCase().includes('parse error')) {
+    message = '解析错误';
+  } else if (errorMessage.toLowerCase().includes('syntax')) {
+    message = '语法错误';
+  }
+
+  // 生成修复建议
+  let suggestion: string | undefined;
+  if (errorMessage.toLowerCase().includes('parse error') || 
+      errorMessage.toLowerCase().includes('syntax')) {
+    suggestion = '请检查代码语法，确保格式正确';
+  }
+
+  console.log('[Monaco] 错误信息:', message);
+  console.log('[Monaco] 修复建议:', suggestion);
+  
+  console.log('[Monaco] 返回错误信息:', {
+    message,
     line,
     column,
-    detail: 'Monaco Editor 无法格式化此代码，请检查语法错误',
+    suggestion,
+    rawError: errorMessage,
+  });
+  
+  return {
+    message,
+    line,
+    column,
+    suggestion,
+    rawError: errorMessage,
   };
 };
 

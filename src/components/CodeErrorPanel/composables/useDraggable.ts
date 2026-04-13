@@ -53,7 +53,7 @@ export function useDraggable(
    * 当前位置
    */
   const position = ref<PanelPosition>(
-    initialPosition || { x: 20, y: window.innerHeight - 300 }
+    initialPosition || { x: 20, y: Math.max(20, window.innerHeight - 400) }
   );
 
   /**

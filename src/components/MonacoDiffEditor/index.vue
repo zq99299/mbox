@@ -3,15 +3,25 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted, onBeforeUnmount, watch, computed } from 'vue';
-import * as monaco from 'monaco-editor';
-import '../../utils/monaco-env';
-
 /**
  * Monaco Diff Editor 组件
  *
  * 基于 Monaco Editor 的差异对比编辑器组件
  * 支持双侧编辑、实时对比、配置动态更新
+ *
+ * @module components/MonacoDiffEditor
+ * @author mbox
+ */
+import { ref, onMounted, onBeforeUnmount, watch, computed } from 'vue';
+import * as monaco from 'monaco-editor';
+import '../../utils/monaco-env';
+import { formatCode, isLanguageSupported } from '../../utils/formatters';
+import type { FormatResult, FormatError } from '../../utils/formatters';
+import { SUPPORTED_LANGUAGES } from '../../stores/codeDiffStore';
+import type { LanguageConfig } from '../../stores/codeDiffStore';
+
+/**
+ * 组件名称
  */
 defineOptions({
   name: 'MonacoDiffEditor'
@@ -43,6 +53,9 @@ interface Props {
   options?: monaco.editor.IDiffEditorConstructionOptions;
 }
 
+/**
+ * 组件 Props 默认值
+ */
 const props = withDefaults(defineProps<Props>(), {
   language: 'json',
   theme: 'vs-dark',
@@ -61,6 +74,10 @@ interface Emits {
    * 更新修改值事件
    */
   (e: 'update:modifiedValue', value: string): void;
+  /**
+   * 格式化错误事件
+   */
+  (e: 'formatError', error: FormatError): void;
 }
 
 const emit = defineEmits<Emits>();
@@ -75,12 +92,12 @@ const emit = defineEmits<Emits>();
 const editorContainer = ref<HTMLElement | null>(null);
 
 /**
- * Diff 编辑器实例
+ * Diff Editor 实例
  */
 let diffEditor: monaco.editor.IStandaloneDiffEditor | null = null;
 
 // ====================================
-// 配置选项
+// 编辑器配置
 // ====================================
 
 /**
@@ -105,8 +122,7 @@ const defaultOptions: monaco.editor.IDiffEditorConstructionOptions = {
 };
 
 /**
- * 合并后的配置选项
- * 将默认配置和用户配置合并
+ * 合并后的编辑器配置
  */
 const mergedOptions = computed(() => ({
   ...defaultOptions,
@@ -115,43 +131,64 @@ const mergedOptions = computed(() => ({
 }));
 
 // ====================================
+// 语言处理方法
+// ====================================
+
+/**
+ * 获取 Monaco 语言 ID
+ *
+ * 根据语言配置获取 Monaco Editor 使用的语言 ID
+ * 如果语言配置了 monacoLanguage 字段，则使用该字段
+ * 否则使用语言 ID 本身
+ *
+ * @param language - 语言 ID
+ * @returns Monaco 语言 ID
+ */
+const getMonacoLanguage = (language: string): string => {
+  const langConfig = SUPPORTED_LANGUAGES.find(l => l.id === language);
+  return langConfig?.monacoLanguage || language;
+};
+
+// ====================================
 // 生命周期钩子
 // ====================================
 
 /**
- * 组件挂载后初始化编辑器
+ * 组件挂载时初始化编辑器
  */
 onMounted(() => {
   if (editorContainer.value) {
-    // 创建编辑器实例
+    const monacoLang = getMonacoLanguage(props.language);
+
+    // 创建 Diff Editor
     diffEditor = monaco.editor.createDiffEditor(
       editorContainer.value,
       mergedOptions.value
     );
-    
-    // 创建模型
+
+    // 创建原始模型和修改模型
     const originalModel = monaco.editor.createModel(
       props.originalValue,
-      props.language
+      monacoLang
     );
     const modifiedModel = monaco.editor.createModel(
       props.modifiedValue,
-      props.language
+      monacoLang
     );
-    
+
     // 设置模型
     diffEditor.setModel({
       original: originalModel,
       modified: modifiedModel
     });
-    
+
     // 设置内容监听器
     setupContentListeners();
   }
 });
 
 /**
- * 组件卸载前清理资源
+ * 组件卸载前销毁编辑器
  */
 onBeforeUnmount(() => {
   diffEditor?.dispose();
@@ -162,7 +199,7 @@ onBeforeUnmount(() => {
 // ====================================
 
 /**
- * 监听配置变化，动态更新编辑器
+ * 监听配置变化，更新编辑器配置
  */
 watch(
   () => mergedOptions.value,
@@ -217,86 +254,154 @@ watch(
   () => props.language,
   (newLanguage) => {
     if (!diffEditor || !newLanguage) return;
+
+    const monacoLang = getMonacoLanguage(newLanguage);
     const originalModel = diffEditor.getOriginalEditor().getModel();
     const modifiedModel = diffEditor.getModifiedEditor().getModel();
+
     if (originalModel) {
-      monaco.editor.setModelLanguage(originalModel, newLanguage);
+      monaco.editor.setModelLanguage(originalModel, monacoLang);
     }
     if (modifiedModel) {
-      monaco.editor.setModelLanguage(modifiedModel, newLanguage);
+      monaco.editor.setModelLanguage(modifiedModel, monacoLang);
     }
   }
 );
 
 // ====================================
-// 组件方法
+// 内容监听器
 // ====================================
 
 /**
- * 设置内容监听器
- * 监听编辑器内容变化并触发更新事件
+ * 设置内容变化监听器
+ *
+ * 当编辑器内容变化时，触发 update:originalValue 和 update:modifiedValue 事件
  */
 const setupContentListeners = (): void => {
   if (!diffEditor) return;
-  
+
   const originalEditor = diffEditor.getOriginalEditor();
   const modifiedEditor = diffEditor.getModifiedEditor();
-  
+
   // 监听原始编辑器内容变化
   originalEditor.onDidChangeModelContent(() => {
     emit('update:originalValue', originalEditor.getValue());
   });
-  
+
   // 监听修改编辑器内容变化
   modifiedEditor.onDidChangeModelContent(() => {
     emit('update:modifiedValue', modifiedEditor.getValue());
   });
 };
 
+// ====================================
+// 格式化方法
+// ====================================
+
 /**
- * 格式化原始代码（左侧）
- * 利用 Monaco Editor 内置的格式化能力
- * 支持 JSON、JavaScript、TypeScript、HTML、CSS 等语言
- * @returns 是否格式化成功
+ * 格式化原始代码
+ *
+ * 使用格式化服务（Prettier/sql-formatter/Monaco）格式化原始代码
+ *
+ * @returns 格式化结果
  */
-const formatOriginal = (): boolean => {
-  if (!diffEditor) return false;
+const formatOriginal = async (): Promise<{ success: boolean; error?: FormatError }> => {
+  if (!diffEditor) return { success: false, error: { message: '编辑器未初始化' } };
+
   const editor = diffEditor.getOriginalEditor();
-  const action = editor.getAction('editor.action.formatDocument');
-  if (action) {
-    action.run();
-    return true;
+  const code = editor.getValue();
+
+  const result = await formatCode(code, props.language);
+
+  if (result.success && result.code) {
+    editor.setValue(result.code);
+    return { success: true };
+  } else {
+    emit('formatError', result.error);
+    return { success: false, error: result.error };
   }
-  return false;
 };
 
 /**
- * 格式化修改代码（右侧）
- * 利用 Monaco Editor 内置的格式化能力
- * 支持 JSON、JavaScript、TypeScript、HTML、CSS 等语言
- * @returns 是否格式化成功
+ * 格式化修改代码
+ *
+ * 使用格式化服务（Prettier/sql-formatter/Monaco）格式化修改代码
+ *
+ * @returns 格式化结果
  */
-const formatModified = (): boolean => {
-  if (!diffEditor) return false;
+const formatModified = async (): Promise<{ success: boolean; error?: FormatError }> => {
+  if (!diffEditor) return { success: false, error: { message: '编辑器未初始化' } };
+
   const editor = diffEditor.getModifiedEditor();
-  const action = editor.getAction('editor.action.formatDocument');
-  if (action) {
-    action.run();
-    return true;
+  const code = editor.getValue();
+
+  const result = await formatCode(code, props.language);
+
+  if (result.success && result.code) {
+    editor.setValue(result.code);
+    return { success: true };
+  } else {
+    emit('formatError', result.error);
+    return { success: false, error: result.error };
   }
-  return false;
+};
+
+// ====================================
+// 错误定位方法
+// ====================================
+
+/**
+ * 滚动到指定行并居中显示
+ *
+ * @param side - 编辑器侧（left 或 right）
+ * @param line - 行号
+ */
+const revealLineInCenter = (side: 'left' | 'right', line: number): void => {
+  const editor = side === 'left'
+    ? diffEditor?.getOriginalEditor()
+    : diffEditor?.getModifiedEditor();
+  editor?.revealLineInCenter(line);
 };
 
 /**
- * 暴露方法给父组件
+ * 设置选区并聚焦
+ *
+ * @param side - 编辑器侧（left 或 right）
+ * @param line - 行号
+ * @param column - 列号
+ */
+const setSelection = (side: 'left' | 'right', line: number, column: number): void => {
+  const editor = side === 'left'
+    ? diffEditor?.getOriginalEditor()
+    : diffEditor?.getModifiedEditor();
+  editor?.setSelection({
+    startLineNumber: line,
+    startColumn: column,
+    endLineNumber: line,
+    endColumn: column + 10
+  });
+  editor?.focus();
+};
+
+// ====================================
+// 暴露方法
+// ====================================
+
+/**
+ * 暴露给父组件的方法
  */
 defineExpose({
   formatOriginal,
-  formatModified
+  formatModified,
+  revealLineInCenter,
+  setSelection
 });
 </script>
 
 <style lang="scss" scoped>
+/**
+ * Monaco Diff Editor 容器样式
+ */
 .monaco-diff-editor-container {
   width: 100%;
   height: 100%;

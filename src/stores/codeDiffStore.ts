@@ -17,7 +17,7 @@ import { createChromeStorageAdapter } from './adapters/chromeStorageAdapter';
  */
 export interface LanguageConfig {
   /**
-   * 语言 ID
+   * 语言 ID（用于格式化）
    */
   id: string;
   /**
@@ -25,9 +25,17 @@ export interface LanguageConfig {
    */
   name: string;
   /**
+   * Monaco 使用的语言（用于语法高亮）
+   */
+  monacoLanguage: string;
+  /**
    * 是否为专用 Worker（提供完整功能）
    */
   isDedicatedWorker: boolean;
+  /**
+   * 是否支持格式化
+   */
+  supportsFormatting: boolean;
 }
 
 /**
@@ -109,9 +117,11 @@ export interface CodeDiffEditorSettings {
 /**
  * 支持的语言列表
  *
- * 分为两组：
+ * 分为三组：
  * 1. 专用 Worker（isDedicatedWorker: true）：提供完整功能（智能提示、错误检查、自动补全）
- * 2. 其他语言（isDedicatedWorker: false）：使用通用 Worker，仅提供基础语法高亮
+ * 2. Prettier 支持格式化（supportsFormatting: true）：使用 Prettier 格式化
+ * 3. sql-formatter 支持（supportsFormatting: true）：使用 sql-formatter 格式化
+ * 4. 其他语言：使用通用 Worker，仅提供基础语法高亮
  *
  * Monaco Editor 支持 70+ 种语言，这里列出所有支持的语言
  */
@@ -119,77 +129,90 @@ const SUPPORTED_LANGUAGES: LanguageConfig[] = [
   // ========================================
   // 专用 Worker 语言（提供完整功能）
   // ========================================
-  { id: 'json', name: 'JSON', isDedicatedWorker: true },
-  { id: 'javascript', name: 'JavaScript', isDedicatedWorker: true },
-  { id: 'typescript', name: 'TypeScript', isDedicatedWorker: true },
-  { id: 'css', name: 'CSS', isDedicatedWorker: true },
-  { id: 'html', name: 'HTML', isDedicatedWorker: true },
+  { id: 'json', name: 'JSON', monacoLanguage: 'json', isDedicatedWorker: true, supportsFormatting: true },
+  { id: 'javascript', name: 'JavaScript', monacoLanguage: 'javascript', isDedicatedWorker: true, supportsFormatting: true },
+  { id: 'typescript', name: 'TypeScript', monacoLanguage: 'typescript', isDedicatedWorker: true, supportsFormatting: true },
+  { id: 'css', name: 'CSS', monacoLanguage: 'css', isDedicatedWorker: true, supportsFormatting: true },
+  { id: 'html', name: 'HTML', monacoLanguage: 'html', isDedicatedWorker: true, supportsFormatting: true },
 
   // ========================================
-  // 其他语言（使用通用 Worker，仅提供基础语法高亮）
+  // Prettier 支持（使用通用 Worker）
   // ========================================
-  { id: 'python', name: 'Python', isDedicatedWorker: false },
-  { id: 'java', name: 'Java', isDedicatedWorker: false },
-  { id: 'yaml', name: 'YAML', isDedicatedWorker: false },
-  { id: 'xml', name: 'XML', isDedicatedWorker: false },
-  { id: 'markdown', name: 'Markdown', isDedicatedWorker: false },
-  { id: 'sql', name: 'SQL', isDedicatedWorker: false },
-  { id: 'shell', name: 'Shell', isDedicatedWorker: false },
-  { id: 'dockerfile', name: 'Dockerfile', isDedicatedWorker: false },
-  { id: 'c', name: 'C', isDedicatedWorker: false },
-  { id: 'cpp', name: 'C++', isDedicatedWorker: false },
-  { id: 'csharp', name: 'C#', isDedicatedWorker: false },
-  { id: 'go', name: 'Go', isDedicatedWorker: false },
-  { id: 'rust', name: 'Rust', isDedicatedWorker: false },
-  { id: 'php', name: 'PHP', isDedicatedWorker: false },
-  { id: 'ruby', name: 'Ruby', isDedicatedWorker: false },
-  { id: 'swift', name: 'Swift', isDedicatedWorker: false },
-  { id: 'kotlin', name: 'Kotlin', isDedicatedWorker: false },
-  { id: 'scala', name: 'Scala', isDedicatedWorker: false },
-  { id: 'r', name: 'R', isDedicatedWorker: false },
-  { id: 'lua', name: 'Lua', isDedicatedWorker: false },
-  { id: 'perl', name: 'Perl', isDedicatedWorker: false },
-  { id: 'objective-c', name: 'Objective-C', isDedicatedWorker: false },
-  { id: 'vb', name: 'Visual Basic', isDedicatedWorker: false },
-  { id: 'fsharp', name: 'F#', isDedicatedWorker: false },
-  { id: 'dart', name: 'Dart', isDedicatedWorker: false },
-  { id: 'elixir', name: 'Elixir', isDedicatedWorker: false },
-  { id: 'haskell', name: 'Haskell', isDedicatedWorker: false },
-  { id: 'julia', name: 'Julia', isDedicatedWorker: false },
-  { id: 'clojure', name: 'Clojure', isDedicatedWorker: false },
-  { id: 'coffeescript', name: 'CoffeeScript', isDedicatedWorker: false },
-  { id: 'pascal', name: 'Pascal', isDedicatedWorker: false },
-  { id: 'fortran', name: 'Fortran', isDedicatedWorker: false },
-  { id: 'scheme', name: 'Scheme', isDedicatedWorker: false },
-  { id: 'graphql', name: 'GraphQL', isDedicatedWorker: false },
-  { id: 'protobuf', name: 'Protocol Buffers', isDedicatedWorker: false },
-  { id: 'solidity', name: 'Solidity', isDedicatedWorker: false },
-  { id: 'systemverilog', name: 'SystemVerilog', isDedicatedWorker: false },
-  { id: 'verilog', name: 'Verilog', isDedicatedWorker: false },
-  { id: 'vhdl', name: 'VHDL', isDedicatedWorker: false },
-  { id: 'tcl', name: 'Tcl', isDedicatedWorker: false },
-  { id: 'powershell', name: 'PowerShell', isDedicatedWorker: false },
-  { id: 'bat', name: 'Batch', isDedicatedWorker: false },
-  { id: 'scss', name: 'SCSS', isDedicatedWorker: false },
-  { id: 'less', name: 'Less', isDedicatedWorker: false },
-  { id: 'sass', name: 'Sass', isDedicatedWorker: false },
-  { id: 'handlebars', name: 'Handlebars', isDedicatedWorker: false },
-  { id: 'pug', name: 'Pug', isDedicatedWorker: false },
-  { id: 'vue', name: 'Vue', isDedicatedWorker: false },
-  { id: 'svelte', name: 'Svelte', isDedicatedWorker: false },
-  { id: 'razor', name: 'Razor', isDedicatedWorker: false },
-  { id: 'redis', name: 'Redis', isDedicatedWorker: false },
-  { id: 'mysql', name: 'MySQL', isDedicatedWorker: false },
-  { id: 'pgsql', name: 'PostgreSQL', isDedicatedWorker: false },
-  { id: 'redshift', name: 'Redshift', isDedicatedWorker: false },
-  { id: 'azcli', name: 'Azure CLI', isDedicatedWorker: false },
-  { id: 'hcl', name: 'HCL (Terraform)', isDedicatedWorker: false },
-  { id: 'terraform', name: 'Terraform', isDedicatedWorker: false },
-  { id: 'dockercompose', name: 'Docker Compose', isDedicatedWorker: false },
-  { id: 'ini', name: 'INI', isDedicatedWorker: false },
-  { id: 'log', name: 'Log', isDedicatedWorker: false },
-  { id: 'plaintext', name: '纯文本', isDedicatedWorker: false },
+  { id: 'scss', name: 'SCSS', monacoLanguage: 'scss', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'less', name: 'Less', monacoLanguage: 'less', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'yaml', name: 'YAML', monacoLanguage: 'yaml', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'markdown', name: 'Markdown', monacoLanguage: 'markdown', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'mdx', name: 'MDX', monacoLanguage: 'mdx', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'vue', name: 'Vue', monacoLanguage: 'vue', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'graphql', name: 'GraphQL', monacoLanguage: 'graphql', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'json5', name: 'JSON5', monacoLanguage: 'json5', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'jsonc', name: 'JSON with Comments', monacoLanguage: 'jsonc', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'angular', name: 'Angular', monacoLanguage: 'html', isDedicatedWorker: false, supportsFormatting: true },
+
+  // ========================================
+  // sql-formatter 支持（Monaco 使用 sql 语法高亮）
+  // ========================================
+  { id: 'sql', name: 'SQL', monacoLanguage: 'sql', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'mysql', name: 'MySQL', monacoLanguage: 'sql', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'pgsql', name: 'PostgreSQL', monacoLanguage: 'sql', isDedicatedWorker: false, supportsFormatting: true },
+  { id: 'redshift', name: 'Redshift', monacoLanguage: 'sql', isDedicatedWorker: false, supportsFormatting: true },
+
+  // ========================================
+  // 不支持格式化
+  // ========================================
+  { id: 'python', name: 'Python', monacoLanguage: 'python', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'java', name: 'Java', monacoLanguage: 'java', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'xml', name: 'XML', monacoLanguage: 'xml', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'shell', name: 'Shell', monacoLanguage: 'shell', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'dockerfile', name: 'Dockerfile', monacoLanguage: 'dockerfile', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'c', name: 'C', monacoLanguage: 'c', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'cpp', name: 'C++', monacoLanguage: 'cpp', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'csharp', name: 'C#', monacoLanguage: 'csharp', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'go', name: 'Go', monacoLanguage: 'go', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'rust', name: 'Rust', monacoLanguage: 'rust', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'php', name: 'PHP', monacoLanguage: 'php', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'ruby', name: 'Ruby', monacoLanguage: 'ruby', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'swift', name: 'Swift', monacoLanguage: 'swift', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'kotlin', name: 'Kotlin', monacoLanguage: 'kotlin', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'scala', name: 'Scala', monacoLanguage: 'scala', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'r', name: 'R', monacoLanguage: 'r', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'lua', name: 'Lua', monacoLanguage: 'lua', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'perl', name: 'Perl', monacoLanguage: 'perl', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'objective-c', name: 'Objective-C', monacoLanguage: 'objective-c', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'vb', name: 'Visual Basic', monacoLanguage: 'vb', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'fsharp', name: 'F#', monacoLanguage: 'fsharp', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'dart', name: 'Dart', monacoLanguage: 'dart', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'elixir', name: 'Elixir', monacoLanguage: 'elixir', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'haskell', name: 'Haskell', monacoLanguage: 'haskell', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'julia', name: 'Julia', monacoLanguage: 'julia', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'clojure', name: 'Clojure', monacoLanguage: 'clojure', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'coffeescript', name: 'CoffeeScript', monacoLanguage: 'coffeescript', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'pascal', name: 'Pascal', monacoLanguage: 'pascal', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'fortran', name: 'Fortran', monacoLanguage: 'fortran', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'scheme', name: 'Scheme', monacoLanguage: 'scheme', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'protobuf', name: 'Protocol Buffers', monacoLanguage: 'protobuf', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'solidity', name: 'Solidity', monacoLanguage: 'solidity', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'systemverilog', name: 'SystemVerilog', monacoLanguage: 'systemverilog', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'verilog', name: 'Verilog', monacoLanguage: 'verilog', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'vhdl', name: 'VHDL', monacoLanguage: 'vhdl', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'tcl', name: 'Tcl', monacoLanguage: 'tcl', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'powershell', name: 'PowerShell', monacoLanguage: 'powershell', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'bat', name: 'Batch', monacoLanguage: 'bat', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'sass', name: 'Sass', monacoLanguage: 'sass', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'handlebars', name: 'Handlebars', monacoLanguage: 'handlebars', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'pug', name: 'Pug', monacoLanguage: 'pug', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'svelte', name: 'Svelte', monacoLanguage: 'svelte', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'razor', name: 'Razor', monacoLanguage: 'razor', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'redis', name: 'Redis', monacoLanguage: 'redis', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'azcli', name: 'Azure CLI', monacoLanguage: 'azcli', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'hcl', name: 'HCL (Terraform)', monacoLanguage: 'hcl', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'terraform', name: 'Terraform', monacoLanguage: 'terraform', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'dockercompose', name: 'Docker Compose', monacoLanguage: 'yaml', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'ini', name: 'INI', monacoLanguage: 'ini', isDedicatedWorker: false, supportsFormatting: false },
+  { id: 'log', name: 'Log', monacoLanguage: 'log', isDedicatedWorker: false, supportsFormatting: false },
 ];
+
+export { SUPPORTED_LANGUAGES };
 
 /**
  * 获取默认编辑器配置

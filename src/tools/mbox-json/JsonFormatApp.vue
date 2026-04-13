@@ -46,7 +46,7 @@
             <span v-else>🌙 深色</span>
           </button>
           <button class="btn" title="设置" @click="toggleSettings">
-            ⚙️
+            ⚙️ 设置
           </button>
         </div>
       </div>
@@ -99,7 +99,7 @@
             @change="handleFileUpload"
           >
         </div>
-        <textarea id="json-input" v-model="jsonInput" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
+        <textarea id="json-input" ref="jsonTextarea" v-model="jsonInput" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
       </div>
       <div id="resizer" class="resizer" @mousedown="startResize" />
       <div id="rightPanel" class="panel">
@@ -238,7 +238,15 @@
     />
     <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings" />
 
-    <toast-container ref="toastContainer" />
+    <!-- Toast 容器（普通消息） -->
+    <ToastContainer ref="toastContainer" />
+
+    <!-- CodeErrorPanel（格式化错误） -->
+    <CodeErrorPanel
+      v-if="codeErrorConfig"
+      :error="codeErrorConfig"
+      @close="codeErrorConfig = null"
+    />
     
     <!-- 历史记录面板 -->
     <HistoryPanel 
@@ -305,12 +313,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed, useTemplateRef } from 'vue';
 import VueJsonPretty from '@zhuqiang/vue-json-pretty';
 import '@zhuqiang/vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
 import HistoryPanel from './HistoryPanel.vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
+import CodeErrorPanel from '../../components/CodeErrorPanel/index.vue';
+import type { CodeErrorConfig } from '../../components/CodeErrorPanel/types';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import DropdownMenu from '../../components/DropdownMenu/index.vue';
 import type { DropdownMenuItem } from '../../components/DropdownMenu/types';
@@ -322,6 +332,7 @@ import type { ModelValue, SortOrder, JsonNode } from './types';
 import { useJsonStore } from '../../stores/jsonStore';
 import { useThemeStore } from '../../stores/themeStore';
 import { metadata } from './metadata';
+import { formatCode } from '../../utils/formatters';
 
 /**
  * JSON 格式化应用组件
@@ -480,9 +491,19 @@ const fileInput = ref<HTMLInputElement | null>(null);
 const jsonPrettyRef = ref<InstanceType<typeof VueJsonPretty> | null>(null);
 
 /**
- * Toast 容器引用
+ * JSON 输入 textarea 引用
+ */
+const jsonTextarea = useTemplateRef<HTMLTextAreaElement>('jsonTextarea');
+
+/**
+ * Toast 容器引用（普通消息）
  */
 const toastContainer = ref<InstanceType<typeof ToastContainer> | null>(null);
+
+/**
+ * CodeErrorPanel 配置（格式化错误）
+ */
+const codeErrorConfig = ref<CodeErrorConfig | null>(null);
 
 /**
  * 是否显示历史记录面板
@@ -911,8 +932,9 @@ const toggleSortMenu = (): void => {
 
 /**
  * 格式化输入
+ * 使用 Prettier 格式化 JSON，提供更友好的错误信息
  */
-const formatInput = (): void => {
+const formatInput = async (): Promise<void> => {
   try {
     const input = jsonInput.value.trim();
     if (!input) {
@@ -920,13 +942,64 @@ const formatInput = (): void => {
       return;
     }
     
-    const parsed = JSON.parse(input);
-    jsonInput.value = JSON.stringify(parsed, null, 2);
-    updateLastUpdateTime();
-    showSuccess('JSON格式化成功!');
+    const result = await formatCode(input, 'json');
+    
+    if (result.success && result.code) {
+      jsonInput.value = result.code;
+      updateLastUpdateTime();
+      showSuccess('JSON格式化成功!');
+      codeErrorConfig.value = null;
+    } else if (result.error) {
+      const error = result.error;
+      codeErrorConfig.value = {
+        title: 'JSON 格式化失败',
+        message: error.message,
+        location: error.line
+          ? `第 ${error.line} 行${error.column ? `，第 ${error.column} 列` : ''}`
+          : undefined,
+        fullCode: input,
+        errorLine: error.line,
+        errorColumn: error.column,
+        contextLines: 3,
+        hint: error.detail || '请检查 JSON 语法，确保所有字符串都用双引号包裹',
+        action: error.line ? {
+          label: '定位错误',
+          onClick: () => {
+            scrollToErrorLine(error.line!);
+          },
+        } : undefined,
+      };
+    }
   } catch (e) {
     showError('JSON格式错误：' + (e as Error).message);
   }
+};
+
+/**
+ * 滚动到错误行
+ * @param line - 行号
+ */
+const scrollToErrorLine = (line: number): void => {
+  const textarea = jsonTextarea.value;
+  if (!textarea) return;
+
+  const lines = jsonInput.value.split('\n');
+  if (line < 1 || line > lines.length) return;
+
+  // 计算目标行的起始位置
+  let position = 0;
+  for (let i = 0; i < line - 1; i++) {
+    position += lines[i].length + 1; // +1 for newline
+  }
+
+  // 设置选区并聚焦
+  textarea.focus();
+  textarea.setSelectionRange(position, position + lines[line - 1].length);
+
+  // 滚动到可见区域
+  const lineHeight = 20; // 估计的行高
+  const scrollTop = (line - 1) * lineHeight - textarea.clientHeight / 2;
+  textarea.scrollTop = Math.max(0, scrollTop);
 };
 
 /**
@@ -1480,6 +1553,25 @@ const getExpandCollapseMenuItems = (
 ): DropdownMenuItem[] => {
   return [
     {
+      id: 'expand-all',
+      icon: '⏬',
+      label: '展开所有',
+      title: '展开所有子节点',
+      action: () => expandAll()
+    },
+    {
+      id: 'collapse-all',
+      icon: '⏫',
+      label: '折叠所有',
+      title: '折叠所有子节点',
+      action: () => collapseAll()
+    },
+    {
+      id: 'divider-3',
+      label: '',
+      divider: true
+    },
+    {
       id: 'expand-level-1',
       icon: '🔽',
       label: '展开前1级',
@@ -1530,25 +1622,6 @@ const getExpandCollapseMenuItems = (
       label: '折叠第3级',
       title: '折叠第 3 级子节点',
       action: () => collapseAll(3, false)
-    },
-    {
-      id: 'divider-3',
-      label: '',
-      divider: true
-    },
-    {
-      id: 'expand-all',
-      icon: '⏬',
-      label: '展开所有',
-      title: '展开所有子节点',
-      action: () => expandAll()
-    },
-    {
-      id: 'collapse-all',
-      icon: '⏫',
-      label: '折叠所有',
-      title: '折叠所有子节点',
-      action: () => collapseAll()
     }
   ];
 };

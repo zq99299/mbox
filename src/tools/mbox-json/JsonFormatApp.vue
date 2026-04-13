@@ -1480,6 +1480,25 @@ const getExpandCollapseMenuItems = (
 ): DropdownMenuItem[] => {
   return [
     {
+      id: 'expand-all',
+      icon: '⏬',
+      label: '展开所有',
+      title: '展开所有子节点',
+      action: () => expandAll()
+    },
+    {
+      id: 'collapse-all',
+      icon: '⏫',
+      label: '折叠所有',
+      title: '折叠所有子节点',
+      action: () => collapseAll()
+    },
+    {
+      id: 'divider-3',
+      label: '',
+      divider: true
+    },
+    {
       id: 'expand-level-1',
       icon: '🔽',
       label: '展开前1级',
@@ -1530,25 +1549,6 @@ const getExpandCollapseMenuItems = (
       label: '折叠第3级',
       title: '折叠第 3 级子节点',
       action: () => collapseAll(3, false)
-    },
-    {
-      id: 'divider-3',
-      label: '',
-      divider: true
-    },
-    {
-      id: 'expand-all',
-      icon: '⏬',
-      label: '展开所有',
-      title: '展开所有子节点',
-      action: () => expandAll()
-    },
-    {
-      id: 'collapse-all',
-      icon: '⏫',
-      label: '折叠所有',
-      title: '折叠所有子节点',
-      action: () => collapseAll()
     }
   ];
 };

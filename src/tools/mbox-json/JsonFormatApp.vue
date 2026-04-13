@@ -241,8 +241,12 @@
     <!-- Toast 容器（普通消息） -->
     <ToastContainer ref="toastContainer" />
 
-    <!-- RichToast 容器（格式化错误） -->
-    <RichToastManager ref="richToastManager" />
+    <!-- CodeErrorPanel（格式化错误） -->
+    <CodeErrorPanel
+      v-if="codeErrorConfig"
+      :error="codeErrorConfig"
+      @close="codeErrorConfig = null"
+    />
     
     <!-- 历史记录面板 -->
     <HistoryPanel 
@@ -315,7 +319,8 @@ import '@zhuqiang/vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
 import HistoryPanel from './HistoryPanel.vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
-import RichToastManager from '../../components/RichToastManager/index.vue';
+import CodeErrorPanel from '../../components/CodeErrorPanel/index.vue';
+import type { CodeErrorConfig } from '../../components/CodeErrorPanel/types';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import DropdownMenu from '../../components/DropdownMenu/index.vue';
 import type { DropdownMenuItem } from '../../components/DropdownMenu/types';
@@ -496,9 +501,9 @@ const jsonTextarea = useTemplateRef<HTMLTextAreaElement>('jsonTextarea');
 const toastContainer = ref<InstanceType<typeof ToastContainer> | null>(null);
 
 /**
- * RichToastManager 组件引用（格式化错误）
+ * CodeErrorPanel 配置（格式化错误）
  */
-const richToastManager = ref<InstanceType<typeof RichToastManager> | null>(null);
+const codeErrorConfig = ref<CodeErrorConfig | null>(null);
 
 /**
  * 是否显示历史记录面板
@@ -943,24 +948,27 @@ const formatInput = async (): Promise<void> => {
       jsonInput.value = result.code;
       updateLastUpdateTime();
       showSuccess('JSON格式化成功!');
+      codeErrorConfig.value = null;
     } else if (result.error) {
       const error = result.error;
-      richToastManager.value?.showFormatError(
-        {
-          message: error.message,
-          line: error.line,
-          column: error.column,
-          detail: error.detail,
-          codeSnippet: error.codeSnippet,
-        },
-        input,
-        error.line ? {
+      codeErrorConfig.value = {
+        title: 'JSON 格式化失败',
+        message: error.message,
+        location: error.line
+          ? `第 ${error.line} 行${error.column ? `，第 ${error.column} 列` : ''}`
+          : undefined,
+        fullCode: input,
+        errorLine: error.line,
+        errorColumn: error.column,
+        contextLines: 3,
+        hint: error.detail || '请检查 JSON 语法，确保所有字符串都用双引号包裹',
+        action: error.line ? {
           label: '定位错误',
           onClick: () => {
             scrollToErrorLine(error.line!);
           },
-        } : undefined
-      );
+        } : undefined,
+      };
     }
   } catch (e) {
     showError('JSON格式错误：' + (e as Error).message);

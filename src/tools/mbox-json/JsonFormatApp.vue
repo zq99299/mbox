@@ -943,6 +943,7 @@ const formatInput = async (): Promise<void> => {
     }
     
     const result = await formatCode(input, 'json');
+    console.log('格式化结果:', result);
     
     if (result.success && result.code) {
       jsonInput.value = result.code;
@@ -954,14 +955,11 @@ const formatInput = async (): Promise<void> => {
       codeErrorConfig.value = {
         title: 'JSON 格式化失败',
         message: error.message,
-        location: error.line
-          ? `第 ${error.line} 行${error.column ? `，第 ${error.column} 列` : ''}`
-          : undefined,
-        fullCode: input,
         errorLine: error.line,
         errorColumn: error.column,
-        contextLines: 3,
-        hint: error.detail || '请检查 JSON 语法，确保所有字符串都用双引号包裹',
+        codeSnippet: error.codeSnippet,
+        suggestion: error.suggestion,
+        rawError: error.rawError,
         action: error.line ? {
           label: '定位错误',
           onClick: () => {

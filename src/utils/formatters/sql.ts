@@ -22,8 +22,14 @@ export const SQL_SUPPORTED_LANGUAGES = Object.keys(SQL_LANGUAGE_MAP);
  * @returns 格式化错误信息
  */
 const parseSqlError = (error: unknown, code: string): FormatError => {
+  console.log('[SQL] === 错误解析开始 ===');
+  console.log('[SQL] 原始错误对象:', error);
+  
   const errorMessage = error instanceof Error ? error.message : String(error);
   const errorName = error instanceof Error ? error.name : 'Error';
+  
+  console.log('[SQL] 错误名称:', errorName);
+  console.log('[SQL] 错误信息:', errorMessage);
 
   let line: number | undefined;
   let column: number | undefined;
@@ -33,6 +39,7 @@ const parseSqlError = (error: unknown, code: string): FormatError => {
   const lineMatch = errorMessage.match(/line\s*(\d+)/i);
   if (lineMatch) {
     line = parseInt(lineMatch[1], 10);
+    console.log('[SQL] 格式1匹配成功 - line X:', { line });
   }
 
   // 格式2: at position X (计算行号)
@@ -49,38 +56,46 @@ const parseSqlError = (error: unknown, code: string): FormatError => {
       }
       currentPos += lines[i].length + 1; // +1 for newline
     }
+    console.log('[SQL] 格式2匹配成功 - at position:', { line, column });
   }
 
-  // 友好化错误信息
-  let friendlyMessage = errorMessage;
-  let hint: string | undefined;
+  console.log('[SQL] 最终解析结果:', { line, column });
 
-  if (errorMessage.toLowerCase().includes('syntax')) {
-    friendlyMessage = 'SQL 语法错误';
+  // 生成错误信息
+  let message = 'SQL 格式化错误';
+  
+  // 提取意外的符号
+  const unexpectedMatch = errorMessage.match(/Unexpected\s+"([^"]+)"/i);
+  const unexpectedSymbol = unexpectedMatch ? unexpectedMatch[1] : undefined;
 
-    // 尝试提供更具体的提示
-    if (errorMessage.toLowerCase().includes('unexpected')) {
-      hint = '请检查 SQL 语句的语法结构';
+  if (errorMessage.toLowerCase().includes('parse error')) {
+    message = 'SQL 解析错误';
+    if (unexpectedSymbol) {
+      message += `：意外的符号 "${unexpectedSymbol}"`;
     }
+  } else if (errorMessage.toLowerCase().includes('syntax')) {
+    message = 'SQL 语法错误';
   } else if (errorMessage.toLowerCase().includes('unexpected')) {
-    friendlyMessage = '意外的符号';
-    hint = '请检查是否有拼写错误或多余的符号';
+    message = '意外的符号';
   } else if (errorMessage.toLowerCase().includes('missing')) {
-    friendlyMessage = '缺少必要的元素';
-    hint = '请检查 SQL 语句是否完整';
+    message = '缺少必要的元素';
   }
 
-  // 如果错误信息太长，截取关键部分
-  if (friendlyMessage.length > 100) {
-    const colonIndex = friendlyMessage.indexOf(':');
-    if (colonIndex > 0 && colonIndex < 50) {
-      friendlyMessage = friendlyMessage.substring(0, colonIndex + 50);
-    } else {
-      friendlyMessage = friendlyMessage.substring(0, 100) + '...';
-    }
+  // 生成修复建议
+  let suggestion: string | undefined;
+  if (errorMessage.toLowerCase().includes('default') && 
+      errorMessage.toLowerCase().includes('dialect')) {
+    suggestion = '建议使用更具体的 SQL 方言（如 mysql、postgresql 等）以获得更准确的格式化';
+  } else if (errorMessage.toLowerCase().includes('unexpected')) {
+    suggestion = '请检查 SQL 语句的语法结构，确保符号使用正确';
+  } else if (errorMessage.toLowerCase().includes('missing')) {
+    suggestion = '请检查 SQL 语句是否完整';
   }
 
-  // 生成代码片段
+  console.log('[SQL] 错误信息:', message);
+  console.log('[SQL] 修复建议:', suggestion);
+
+  // 生成代码定位示意图
   let codeSnippet: string | undefined;
   if (line && code) {
     const lines = code.split('\n');
@@ -88,26 +103,43 @@ const parseSqlError = (error: unknown, code: string): FormatError => {
       const startLine = Math.max(1, line - 2);
       const endLine = Math.min(lines.length, line + 2);
       const snippetLines = lines.slice(startLine - 1, endLine);
+      const maxLineNum = endLine;
+      const lineNumWidth = String(maxLineNum).length;
+      
       codeSnippet = snippetLines.map((l, i) => {
         const lineNum = startLine + i;
-        const prefix = lineNum === line ? '>>> ' : '    ';
-        return `${prefix}${lineNum}: ${l}`;
+        const isErrorLine = lineNum === line;
+        const lineNumStr = String(lineNum).padStart(lineNumWidth, ' ');
+        const prefix = isErrorLine ? '>>>' : '   ';
+        let lineContent = `${prefix}${lineNumStr}: ${l}`;
+        
+        // 如果是错误行且有列号，添加错误指示符
+        if (isErrorLine && column) {
+          const indicatorSpaces = '   ' + lineNumStr + ': ' + ' '.repeat(column - 1);
+          lineContent += `\n${indicatorSpaces}^`;
+        }
+        
+        return lineContent;
       }).join('\n');
     }
   }
 
-  // 构建详细错误信息
-  let detail = errorMessage;
+  // 构建原始错误信息
+  let rawError = errorMessage;
   if (errorName && errorName !== 'Error' && !errorMessage.startsWith(errorName)) {
-    detail = `${errorName}: ${errorMessage}`;
+    rawError = `${errorName}: ${errorMessage}`;
   }
 
+  console.log('[SQL] 代码片段:', codeSnippet ? '已生成' : '未生成');
+  console.log('[SQL] 原始错误:', rawError ? '已生成' : '未生成');
+
   return {
-    message: friendlyMessage,
+    message,
     line,
     column,
-    detail,
     codeSnippet,
+    suggestion,
+    rawError,
   };
 };
 

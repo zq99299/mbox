@@ -166,8 +166,12 @@
     <!-- Toast 容器（普通消息） -->
     <ToastContainer ref="toastContainer" />
 
-    <!-- RichToast 容器（格式化错误） -->
-    <RichToastManager ref="richToastManager" />
+    <!-- CodeErrorPanel（格式化错误） -->
+    <CodeErrorPanel
+      v-if="codeErrorConfig"
+      :error="codeErrorConfig"
+      @close="codeErrorConfig = null"
+    />
 
     <!-- 更新日志弹窗 -->
     <WhatsNew ref="whatsNewRef" :tool-metadata="metadata" />
@@ -183,7 +187,8 @@
 <script lang="ts" setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, useTemplateRef } from 'vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
-import RichToastManager from '../../components/RichToastManager/index.vue';
+import CodeErrorPanel from '../../components/CodeErrorPanel/index.vue';
+import type { CodeErrorConfig } from '../../components/CodeErrorPanel/types';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import WhatsNew from '../../components/WhatsNew/index.vue';
 import MonacoDiffEditor from '../../components/MonacoDiffEditor/index.vue';
@@ -239,11 +244,6 @@ const whatsNewRef = ref<InstanceType<typeof WhatsNew> | null>(null);
 const toastContainer = useTemplateRef<InstanceType<typeof ToastContainer>>('toastContainer');
 
 /**
- * RichToastManager 组件引用（格式化错误）
- */
-const richToastManager = useTemplateRef<InstanceType<typeof RichToastManager>>('richToastManager');
-
-/**
  * MonacoDiffEditor 组件引用
  */
 const monacoDiffEditorRef = ref<InstanceType<typeof MonacoDiffEditor> | null>(null);
@@ -251,6 +251,11 @@ const monacoDiffEditorRef = ref<InstanceType<typeof MonacoDiffEditor> | null>(nu
 // ====================================
 // 响应式状态
 // ====================================
+
+/**
+ * CodeErrorPanel 配置（格式化错误）
+ */
+const codeErrorConfig = ref<CodeErrorConfig | null>(null);
 
 /**
  * 旧代码内容
@@ -572,18 +577,21 @@ const formatLeftCode = async (): Promise<void> => {
   const result = await monacoDiffEditorRef.value?.formatOriginal();
   if (result?.success) {
     showSuccess('格式化成功!');
+    codeErrorConfig.value = null;
   } else if (result?.error) {
     const error = result.error;
-    richToastManager.value?.showFormatError(
-      {
-        message: error.message,
-        line: error.line,
-        column: error.column,
-        detail: error.detail,
-        codeSnippet: error.codeSnippet,
-      },
-      oldCode.value,
-      error.line ? {
+    codeErrorConfig.value = {
+      title: '格式化失败',
+      message: error.message,
+      location: error.line
+        ? `第 ${error.line} 行${error.column ? `，第 ${error.column} 列` : ''}`
+        : undefined,
+      fullCode: oldCode.value,
+      errorLine: error.line,
+      errorColumn: error.column,
+      contextLines: 5,
+      hint: error.detail,
+      action: error.line ? {
         label: '跳转到错误位置',
         onClick: () => {
           monacoDiffEditorRef.value?.revealLineInCenter('left', error.line!);
@@ -591,8 +599,8 @@ const formatLeftCode = async (): Promise<void> => {
             monacoDiffEditorRef.value?.setSelection('left', error.line!, error.column);
           }
         },
-      } : undefined
-    );
+      } : undefined,
+    };
   } else {
     showError('格式化失败，请检查代码是否有语法错误');
   }
@@ -606,18 +614,21 @@ const formatRightCode = async (): Promise<void> => {
   const result = await monacoDiffEditorRef.value?.formatModified();
   if (result?.success) {
     showSuccess('格式化成功!');
+    codeErrorConfig.value = null;
   } else if (result?.error) {
     const error = result.error;
-    richToastManager.value?.showFormatError(
-      {
-        message: error.message,
-        line: error.line,
-        column: error.column,
-        detail: error.detail,
-        codeSnippet: error.codeSnippet,
-      },
-      newCode.value,
-      error.line ? {
+    codeErrorConfig.value = {
+      title: '格式化失败',
+      message: error.message,
+      location: error.line
+        ? `第 ${error.line} 行${error.column ? `，第 ${error.column} 列` : ''}`
+        : undefined,
+      fullCode: newCode.value,
+      errorLine: error.line,
+      errorColumn: error.column,
+      contextLines: 5,
+      hint: error.detail,
+      action: error.line ? {
         label: '跳转到错误位置',
         onClick: () => {
           monacoDiffEditorRef.value?.revealLineInCenter('right', error.line!);
@@ -625,8 +636,8 @@ const formatRightCode = async (): Promise<void> => {
             monacoDiffEditorRef.value?.setSelection('right', error.line!, error.column);
           }
         },
-      } : undefined
-    );
+      } : undefined,
+    };
   } else {
     showError('格式化失败，请检查代码是否有语法错误');
   }

@@ -21,6 +21,7 @@
           <div class="sample-btn-wrapper">
             <button class="btn" @click="toggleLanguageMenu">
               🌐 {{ codeDiffStore.languageDisplay }}
+              <span v-if="currentLanguageSupportsFormatting" class="format-badge-inline" title="支持格式化">✨</span>
             </button>
             <!-- 语言菜单 -->
             <div v-show="showLanguageMenu" ref="languageMenu" class="sample-menu language-menu">
@@ -42,7 +43,8 @@
                 :class="{ 'active': codeDiffStore.selectedLanguage === lang.id }"
                 @click="selectLanguage(lang.id)"
               >
-                {{ lang.name }}
+                <span class="lang-name">{{ lang.name }}</span>
+                <span v-if="lang.supportsFormatting" class="format-badge" title="支持格式化">✨</span>
               </div>
 
               <!-- 分隔线 -->
@@ -56,7 +58,8 @@
                 :class="{ 'active': codeDiffStore.selectedLanguage === lang.id }"
                 @click="selectLanguage(lang.id)"
               >
-                {{ lang.name }}
+                <span class="lang-name">{{ lang.name }}</span>
+                <span v-if="lang.supportsFormatting" class="format-badge" title="支持格式化">✨</span>
               </div>
 
               <!-- 无搜索结果提示 -->
@@ -71,15 +74,15 @@
           <SampleDataButton @select="handleSampleDataSelect" />
         </div>
         <div class="btn-group">
-          <button class="btn" title="显示设置" @click="showSettingsPanel = true">
-            ⚙️ 设置
-          </button>
           <button class="btn" title="更新日志" @click="showWhatsNew">
             📋 更新
           </button>
           <button class="btn" @click="themeStore.toggleTheme">
             <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
+          </button>
+          <button class="btn" title="显示设置" @click="showSettingsPanel = true">
+            ⚙️ 设置
           </button>
         </div>
       </div>
@@ -160,8 +163,11 @@
       </div>
     </div>
 
-    <!-- Toast 容器 -->
-    <toast-container ref="toastContainer" />
+    <!-- Toast 容器（普通消息） -->
+    <ToastContainer ref="toastContainer" />
+
+    <!-- RichToast 容器（格式化错误） -->
+    <RichToastManager ref="richToastManager" />
 
     <!-- 更新日志弹窗 -->
     <WhatsNew ref="whatsNewRef" :tool-metadata="metadata" />
@@ -177,6 +183,7 @@
 <script lang="ts" setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, useTemplateRef } from 'vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
+import RichToastManager from '../../components/RichToastManager/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import WhatsNew from '../../components/WhatsNew/index.vue';
 import MonacoDiffEditor from '../../components/MonacoDiffEditor/index.vue';
@@ -227,9 +234,14 @@ const codeDiffStore = useCodeDiffStore();
 const whatsNewRef = ref<InstanceType<typeof WhatsNew> | null>(null);
 
 /**
- * Toast 容器引用
+ * Toast 容器引用（普通消息）
  */
 const toastContainer = useTemplateRef<InstanceType<typeof ToastContainer>>('toastContainer');
+
+/**
+ * RichToastManager 组件引用（格式化错误）
+ */
+const richToastManager = useTemplateRef<InstanceType<typeof RichToastManager>>('richToastManager');
 
 /**
  * MonacoDiffEditor 组件引用
@@ -297,6 +309,14 @@ const filteredDedicatedLanguages = computed(() =>
 const filteredOtherLanguages = computed(() =>
   filteredLanguages.value.filter(lang => !lang.isDedicatedWorker)
 );
+
+/**
+ * 当前语言是否支持格式化
+ */
+const currentLanguageSupportsFormatting = computed(() => {
+  const lang = filteredLanguages.value.find(l => l.id === codeDiffStore.selectedLanguage);
+  return lang?.supportsFormatting ?? false;
+});
 
 /**
  * 最后更新时间
@@ -546,13 +566,33 @@ const handleSampleDataSelect = (data: { oldCode: string; newCode: string; langua
 
 /**
  * 格式化左侧代码
- * 利用 Monaco Editor 内置格式化能力
- * 支持 JSON、JavaScript、TypeScript、HTML、CSS 等语言
+ * 使用格式化服务（Prettier/sql-formatter/Monaco）
  */
-const formatLeftCode = (): void => {
-  const success = monacoDiffEditorRef.value?.formatOriginal();
-  if (success) {
+const formatLeftCode = async (): Promise<void> => {
+  const result = await monacoDiffEditorRef.value?.formatOriginal();
+  if (result?.success) {
     showSuccess('格式化成功!');
+  } else if (result?.error) {
+    const error = result.error;
+    richToastManager.value?.showFormatError(
+      {
+        message: error.message,
+        line: error.line,
+        column: error.column,
+        detail: error.detail,
+        codeSnippet: error.codeSnippet,
+      },
+      oldCode.value,
+      error.line ? {
+        label: '跳转到错误位置',
+        onClick: () => {
+          monacoDiffEditorRef.value?.revealLineInCenter('left', error.line!);
+          if (error.column) {
+            monacoDiffEditorRef.value?.setSelection('left', error.line!, error.column);
+          }
+        },
+      } : undefined
+    );
   } else {
     showError('格式化失败，请检查代码是否有语法错误');
   }
@@ -560,13 +600,33 @@ const formatLeftCode = (): void => {
 
 /**
  * 格式化右侧代码
- * 利用 Monaco Editor 内置格式化能力
- * 支持 JSON、JavaScript、TypeScript、HTML、CSS 等语言
+ * 使用格式化服务（Prettier/sql-formatter/Monaco）
  */
-const formatRightCode = (): void => {
-  const success = monacoDiffEditorRef.value?.formatModified();
-  if (success) {
+const formatRightCode = async (): Promise<void> => {
+  const result = await monacoDiffEditorRef.value?.formatModified();
+  if (result?.success) {
     showSuccess('格式化成功!');
+  } else if (result?.error) {
+    const error = result.error;
+    richToastManager.value?.showFormatError(
+      {
+        message: error.message,
+        line: error.line,
+        column: error.column,
+        detail: error.detail,
+        codeSnippet: error.codeSnippet,
+      },
+      newCode.value,
+      error.line ? {
+        label: '跳转到错误位置',
+        onClick: () => {
+          monacoDiffEditorRef.value?.revealLineInCenter('right', error.line!);
+          if (error.column) {
+            monacoDiffEditorRef.value?.setSelection('right', error.line!, error.column);
+          }
+        },
+      } : undefined
+    );
   } else {
     showError('格式化失败，请检查代码是否有语法错误');
   }

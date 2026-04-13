@@ -46,7 +46,7 @@
             <span v-else>🌙 深色</span>
           </button>
           <button class="btn" title="设置" @click="toggleSettings">
-            ⚙️
+            ⚙️ 设置
           </button>
         </div>
       </div>
@@ -99,7 +99,7 @@
             @change="handleFileUpload"
           >
         </div>
-        <textarea id="json-input" v-model="jsonInput" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
+        <textarea id="json-input" ref="jsonTextarea" v-model="jsonInput" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
       </div>
       <div id="resizer" class="resizer" @mousedown="startResize" />
       <div id="rightPanel" class="panel">
@@ -238,7 +238,11 @@
     />
     <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings" />
 
-    <toast-container ref="toastContainer" />
+    <!-- Toast 容器（普通消息） -->
+    <ToastContainer ref="toastContainer" />
+
+    <!-- RichToast 容器（格式化错误） -->
+    <RichToastManager ref="richToastManager" />
     
     <!-- 历史记录面板 -->
     <HistoryPanel 
@@ -305,12 +309,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed, useTemplateRef } from 'vue';
 import VueJsonPretty from '@zhuqiang/vue-json-pretty';
 import '@zhuqiang/vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
 import HistoryPanel from './HistoryPanel.vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
+import RichToastManager from '../../components/RichToastManager/index.vue';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
 import DropdownMenu from '../../components/DropdownMenu/index.vue';
 import type { DropdownMenuItem } from '../../components/DropdownMenu/types';
@@ -322,6 +327,7 @@ import type { ModelValue, SortOrder, JsonNode } from './types';
 import { useJsonStore } from '../../stores/jsonStore';
 import { useThemeStore } from '../../stores/themeStore';
 import { metadata } from './metadata';
+import { formatCode } from '../../utils/formatters';
 
 /**
  * JSON 格式化应用组件
@@ -480,9 +486,19 @@ const fileInput = ref<HTMLInputElement | null>(null);
 const jsonPrettyRef = ref<InstanceType<typeof VueJsonPretty> | null>(null);
 
 /**
- * Toast 容器引用
+ * JSON 输入 textarea 引用
+ */
+const jsonTextarea = useTemplateRef<HTMLTextAreaElement>('jsonTextarea');
+
+/**
+ * Toast 容器引用（普通消息）
  */
 const toastContainer = ref<InstanceType<typeof ToastContainer> | null>(null);
+
+/**
+ * RichToastManager 组件引用（格式化错误）
+ */
+const richToastManager = ref<InstanceType<typeof RichToastManager> | null>(null);
 
 /**
  * 是否显示历史记录面板
@@ -911,8 +927,9 @@ const toggleSortMenu = (): void => {
 
 /**
  * 格式化输入
+ * 使用 Prettier 格式化 JSON，提供更友好的错误信息
  */
-const formatInput = (): void => {
+const formatInput = async (): Promise<void> => {
   try {
     const input = jsonInput.value.trim();
     if (!input) {
@@ -920,13 +937,61 @@ const formatInput = (): void => {
       return;
     }
     
-    const parsed = JSON.parse(input);
-    jsonInput.value = JSON.stringify(parsed, null, 2);
-    updateLastUpdateTime();
-    showSuccess('JSON格式化成功!');
+    const result = await formatCode(input, 'json');
+    
+    if (result.success && result.code) {
+      jsonInput.value = result.code;
+      updateLastUpdateTime();
+      showSuccess('JSON格式化成功!');
+    } else if (result.error) {
+      const error = result.error;
+      richToastManager.value?.showFormatError(
+        {
+          message: error.message,
+          line: error.line,
+          column: error.column,
+          detail: error.detail,
+          codeSnippet: error.codeSnippet,
+        },
+        input,
+        error.line ? {
+          label: '定位错误',
+          onClick: () => {
+            scrollToErrorLine(error.line!);
+          },
+        } : undefined
+      );
+    }
   } catch (e) {
     showError('JSON格式错误：' + (e as Error).message);
   }
+};
+
+/**
+ * 滚动到错误行
+ * @param line - 行号
+ */
+const scrollToErrorLine = (line: number): void => {
+  const textarea = jsonTextarea.value;
+  if (!textarea) return;
+
+  const lines = jsonInput.value.split('\n');
+  if (line < 1 || line > lines.length) return;
+
+  // 计算目标行的起始位置
+  let position = 0;
+  for (let i = 0; i < line - 1; i++) {
+    position += lines[i].length + 1; // +1 for newline
+  }
+
+  // 设置选区并聚焦
+  textarea.focus();
+  textarea.setSelectionRange(position, position + lines[line - 1].length);
+
+  // 滚动到可见区域
+  const lineHeight = 20; // 估计的行高
+  const scrollTop = (line - 1) * lineHeight - textarea.clientHeight / 2;
+  textarea.scrollTop = Math.max(0, scrollTop);
 };
 
 /**

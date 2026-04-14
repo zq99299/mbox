@@ -14,7 +14,7 @@ export const metadata: ToolMetadata = {
   icon: '⇄',
   path: 'pages/tools/mbox-code-diff.html',
   description: '代码对比 · 语法高亮 · 多语言支持',
-  version: '2.0.1-beta',
+  version: '2.1.0-beta',
   changelogs: [
     {
       version: '2.1.0-beta',

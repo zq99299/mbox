@@ -17,6 +17,7 @@
 | 文档 | 说明 |
 |------|------|
 | [CSS开发规范](CSS开发规范.md) | CSS/SCSS 开发规范 |
+| [JSDoc-ESLint规范](JSDoc-ESLint规范.md) | eslint-plugin-jsdoc 使用规范 |
 | [工具开发规范](工具开发规范.md) | 工具开发规范 |
 | [Extension配置规范](Extension配置规范.md) | Extension.js 配置规范 |
 | [Git提交规范](Git提交规范.md) | Git 提交规范 |

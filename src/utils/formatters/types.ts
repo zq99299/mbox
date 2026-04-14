@@ -38,6 +38,11 @@ export interface FormatError {
    * 格式化工具返回的原始错误信息，可能包含大量细节
    */
   rawError?: string;
+  /**
+   * 详细错误信息
+   * 提供更详细的错误描述
+   */
+  detail?: string;
 }
 
 /**
@@ -162,4 +167,6 @@ export const ERROR_MESSAGE_MAP: Record<string, string> = {
   'Missing semicolon': '缺少分号',
   'Missing closing brace': '缺少右括号',
   'Missing closing bracket': '缺少右方括号',
+  'Unterminated string': '字符串未闭合',
+  'Unterminated template': '模板字符串未闭合',
 };

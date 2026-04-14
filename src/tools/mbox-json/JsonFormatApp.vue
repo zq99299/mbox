@@ -99,7 +99,7 @@
             @change="handleFileUpload"
           >
         </div>
-        <textarea id="json-input" ref="jsonTextarea" v-model="jsonInput" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
+        <textarea id="json-input" ref="jsonTextarea" v-model="jsonInput" spellcheck="false" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
       </div>
       <div id="resizer" class="resizer" @mousedown="startResize" />
       <div id="rightPanel" class="panel">

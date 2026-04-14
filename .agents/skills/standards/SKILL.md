@@ -1,7 +1,7 @@
 ---
 name: standards
 description: "Enforces mbox development standards. Invoke BEFORE creating/modifying components, tools, styles, or any code changes to ensure consistency."
-updated: 2026-04-10
+updated: 2026-04-14
 ---
 
 # MBOX 项目开发标准
@@ -38,6 +38,7 @@ src/styles/
 ```
 
 **关键规则：**
+
 - ✅ 始终优先使用全局 CSS 类（`.btn`、`.card`、`.input` 等）
 - ✅ 使用 CSS 变量而非硬编码颜色
 - ✅ 所有工具页面必须导入 `reset.scss` 和 `global.scss`
@@ -48,6 +49,7 @@ src/styles/
 ### 2. 组件开发规范
 
 **目录结构：**
+
 ```
 src/components/
 ├── ComponentName/
@@ -56,6 +58,7 @@ src/components/
 ```
 
 **关键规则：**
+
 - ✅ 组件命名：PascalCase
 - ✅ 使用 `<script setup lang="ts">`
 - ✅ 通用组件必须使用 `<style lang="scss" scoped>`
@@ -66,12 +69,13 @@ src/components/
 
 ### 3. 样式作用域选择
 
-| 组件类型 | scoped | 说明 |
-|---------|--------|------|
-| 通用组件 (`src/components/`) | ✅ 必须 | 确保样式隔离 |
-| 工具页面 (`src/tools/`) | ❌ 不使用 | 独立入口，无需隔离 |
+| 组件类型                     | scoped | 说明        |
+| ------------------------ | ------ | --------- |
+| 通用组件 (`src/components/`) | ✅ 必须   | 确保样式隔离    |
+| 工具页面 (`src/tools/`)      | ❌ 不使用  | 独立入口，无需隔离 |
 
 **深度选择器：**
+
 ```scss
 // scoped 样式中覆盖第三方组件
 :deep(.third-party-class) {
@@ -82,15 +86,17 @@ src/components/
 ### 4. TypeScript 规范
 
 **关键规则：**
+
 - ✅ 使用 `defineProps<T>()` 和 `defineEmits<T>()` 类型定义
 - ✅ 第三方库缺少类型时，在 `src/types/` 创建声明文件
-- ✅ 运行 `npm run typecheck` 检查类型错误
+- ✅ 运行 `npm run check` 检查代码规范和类型错误（包含 lint + typecheck）
 
 **详见：** [TypeScript使用规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/TypeScript使用规范.md)
 
 ### 5. 设计系统
 
 **CSS 变量命名：**
+
 ```scss
 // 背景
 --bg-page, --bg-card, --bg-code, --bg-hover, --bg-active
@@ -119,6 +125,7 @@ src/components/
 ### 6. 代码注释规范
 
 **关键规则：**
+
 - ✅ 文件头必须有模块说明注释
 - ✅ 公共函数/方法使用 JSDoc 注释
 - ✅ 公共接口/类型使用 JSDoc 注释
@@ -142,7 +149,7 @@ src/components/
 - [ ] 组件位于正确的目录（`components/` 或 `tools/`）
 - [ ] 使用 `@use` 而非 `@import` 加载 SCSS 模块
 - [ ] TypeScript 类型定义完整
-- [ ] 运行 `npm run typecheck` 无错误
+- [ ] 运行 `npm run check` 无错误（包含 lint + typecheck）
 - [ ] 文件头有模块说明注释
 - [ ] 公共函数有 JSDoc 注释
 - [ ] 公共类型有 JSDoc 注释
@@ -151,20 +158,21 @@ src/components/
 
 ## 常见错误速查
 
-| 错误 | 正确做法 |
-|------|---------|
-| 硬编码颜色 `#3b82f6` | 使用 `var(--accent)` |
-| 重复定义 `.btn` 样式 | 使用全局 `.btn` 类 |
-| 工具页面未导入全局样式 | 添加 `import '../../styles/reset.scss'` 和 `import '../../styles/global.scss'` |
-| 在 `<script>` 中导入 SCSS | 在 `<style scoped>` 中使用 `@use` |
-| 使用 `@import` | 使用 `@use` |
-| 组件使用 `index.ts` 导出 | 直接导入 `.vue` 文件 |
+| 错误                    | 正确做法                                                                        |
+| --------------------- | --------------------------------------------------------------------------- |
+| 硬编码颜色 `#3b82f6`       | 使用 `var(--accent)`                                                          |
+| 重复定义 `.btn` 样式        | 使用全局 `.btn` 类                                                               |
+| 工具页面未导入全局样式           | 添加 `import '../../styles/reset.scss'` 和 `import '../../styles/global.scss'` |
+| 在 `<script>` 中导入 SCSS | 在 `<style scoped>` 中使用 `@use`                                               |
+| 使用 `@import`          | 使用 `@use`                                                                   |
+| 组件使用 `index.ts` 导出    | 直接导入 `.vue` 文件                                                              |
 
----
+***
 
 ## 详细文档索引
 
 ### 指南文档
+
 - [Vue组件开发规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/Vue组件开发规范.md)
 - [CSS开发规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/CSS开发规范.md)
 - [TypeScript使用规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/TypeScript使用规范.md)
@@ -175,22 +183,26 @@ src/components/
 - [Git提交规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/Git提交规范.md)
 
 ### 参考文档
+
 - [设计系统](file:///Users/mrcode/Documents/trae_projects/mbox/docs/参考/DESIGN_SYSTEM.md)
 - [设计检查清单](file:///Users/mrcode/Documents/trae_projects/mbox/docs/参考/DESIGN_CHECKLIST.md)
 - [ESLint配置使用文档](file:///Users/mrcode/Documents/trae_projects/mbox/docs/参考/ESLint配置使用文档.md)
 - [Pinia使用规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/参考/Pinia使用规范.md)
 
 ### 组件文档
+
 - [组件文档概览](file:///Users/mrcode/Documents/trae_projects/mbox/docs/组件文档/README.md)
 - [组件开发规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/组件文档/组件开发规范.md)
 
 ### 快速开始
+
 - [快速开始指南](file:///Users/mrcode/Documents/trae_projects/mbox/docs/快速开始.md)
 
----
+***
 
 ## 资源目录
 
 - 全局样式：[src/styles/](file:///Users/mrcode/Documents/trae_projects/mbox/src/styles/)
 - 通用组件：[src/components/](file:///Users/mrcode/Documents/trae_projects/mbox/src/components/)
 - 工具目录：[src/tools/](file:///Users/mrcode/Documents/trae_projects/mbox/src/tools/)
+

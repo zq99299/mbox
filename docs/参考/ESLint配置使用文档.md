@@ -338,12 +338,88 @@ function processData(data: any) {
 - **类型安全**：鼓励使用明确类型
 - **剩余参数**：函数剩余参数使用 `any` 是常见做法
 
+### JSDoc 注释规则
+
+#### 规则配置
+
+```javascript
+'jsdoc/require-jsdoc': ['warn', {
+    require: {
+        FunctionDeclaration: true,
+        MethodDefinition: true,
+        ClassDeclaration: true,
+        ArrowFunctionExpression: false,
+    }
+}],
+'jsdoc/require-param': 'warn',
+'jsdoc/require-param-type': 'warn',
+'jsdoc/require-returns': 'warn',
+'jsdoc/require-returns-type': 'warn',
+'jsdoc/check-tag-names': 'warn',
+'jsdoc/check-types': 'warn',
+```
+
+#### 规则说明
+
+| 规则名称 | 级别 | 说明 |
+|---------|------|------|
+| `jsdoc/require-jsdoc` | warn | 要求函数声明、方法定义、类声明有 JSDoc 注释 |
+| `jsdoc/require-param` | warn | 要求 `@param` 标签与函数参数匹配 |
+| `jsdoc/require-param-type` | warn | 要求 `@param` 标签包含类型 |
+| `jsdoc/require-returns` | warn | 要求有返回值的函数有 `@returns` 标签 |
+| `jsdoc/require-returns-type` | warn | 要求 `@returns` 标签包含类型 |
+| `jsdoc/check-tag-names` | warn | 检查 JSDoc 标签名称是否正确 |
+| `jsdoc/check-types` | warn | 检查 JSDoc 类型是否有效 |
+
+#### 使用示例
+
+**符合规则**：
+
+```typescript
+/**
+ * 计算两个数的和
+ *
+ * @param a - 第一个数
+ * @param b - 第二个数
+ * @returns 两数之和
+ */
+const add = (a: number, b: number): number => {
+  return a + b;
+};
+```
+
+**不符合规则**：
+
+```typescript
+// ⚠️ 警告：缺少 JSDoc 注释
+const add = (a: number, b: number): number => {
+  return a + b;
+};
+
+// ⚠️ 警告：缺少 @param 标签
+/**
+ * 计算两个数的和
+ */
+const add = (a: number, b: number): number => {
+  return a + b;
+};
+```
+
+#### 设计原因
+
+- **代码可读性**：强制添加注释，提高代码可读性
+- **IDE 支持**：JSDoc 注释提供更好的智能提示
+- **文档生成**：可用于自动生成 API 文档
+- **箭头函数豁免**：箭头函数常用于简单回调，不强制注释
+
+**详见：** [代码注释规范](../指南/代码注释规范.md)
+
 ## 使用方法
 
 ### 安装依赖
 
 ```bash
-npm install --save-dev eslint typescript-eslint eslint-plugin-vue vue-eslint-parser @typescript-eslint/parser globals
+npm install --save-dev eslint typescript-eslint eslint-plugin-vue vue-eslint-parser @typescript-eslint/parser globals eslint-plugin-jsdoc
 ```
 
 ### 运行检查

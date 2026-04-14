@@ -2,7 +2,7 @@
   "private": true,
   "name": "mbox",
   "description": "我的工具箱",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "license": "MIT",
   "type": "module",
   "author": {

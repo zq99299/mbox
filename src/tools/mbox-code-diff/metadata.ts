@@ -17,6 +17,22 @@ export const metadata: ToolMetadata = {
   version: '2.0.1-beta',
   changelogs: [
     {
+      version: '2.1.0-beta',
+      date: '2026-04-14',
+      features: [
+        '格式化功能新增多种语言，支持格式化的语言在语言选择列表中有图标示意'
+      ],
+      improvements: [
+        '格式化功能完全重构，现在看到格式化失败的时候，能更加方便快速的知道是哪里的问题，支持：',
+        '  - 一键定位错误行功能',
+        '  - 代码定位示意图',
+        '  - 错误简短简述',
+        '  - 修复建议',
+        '  - 查看原始错误信息'
+      ],
+      fixes: []
+    },
+    {
       version: '2.0.1-beta',
       date: '2026-04-08',
       features: [

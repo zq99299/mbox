@@ -14,8 +14,24 @@ export const metadata: ToolMetadata = {
   icon: '{ }',
   path: 'pages/tools/mbox-json.html',
   description: '格式化、压缩、树形视图、深色模式',
-  version: '1.0.2',
+  version: '1.0.3',
   changelogs: [
+    {
+      version: '1.0.3',
+      date: '2026-04-14',
+      features: [
+        '格式化功能焕新'
+      ],
+      improvements: [
+        '格式化功能完全重构，现在看到格式化失败的时候，能更加方便快速的知道是哪里的问题，支持：',
+        '  - 一键定位错误行功能',
+        '  - 代码定位示意图',
+        '  - 错误简短简述',
+        '  - 修复建议',
+        '  - 查看原始错误信息'
+      ],
+      fixes: []
+    },
     {
       version: '1.0.2',
       date: '2026-04-11',

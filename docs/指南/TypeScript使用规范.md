@@ -57,3 +57,4 @@ const data: Data = {}
 
 - [vue-tsc类型检查规范](vue-tsc类型检查规范.md)
 - [Vue组件开发规范](Vue组件开发规范.md)
+- [代码注释规范](代码注释规范.md)

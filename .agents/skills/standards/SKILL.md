@@ -116,6 +116,18 @@ src/components/
 
 **详见：** [设计系统](file:///Users/mrcode/Documents/trae_projects/mbox/docs/参考/DESIGN_SYSTEM.md) | [设计检查清单](file:///Users/mrcode/Documents/trae_projects/mbox/docs/参考/DESIGN_CHECKLIST.md)
 
+### 6. 代码注释规范
+
+**关键规则：**
+- ✅ 文件头必须有模块说明注释
+- ✅ 公共函数/方法使用 JSDoc 注释
+- ✅ 公共接口/类型使用 JSDoc 注释
+- ✅ 复杂逻辑添加行内注释解释原因
+- ✅ 统一使用中文注释
+- ❌ 不要注释显而易见的代码
+
+**详见：** [代码注释规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/代码注释规范.md)
+
 ---
 
 ## 快速检查清单
@@ -131,6 +143,9 @@ src/components/
 - [ ] 使用 `@use` 而非 `@import` 加载 SCSS 模块
 - [ ] TypeScript 类型定义完整
 - [ ] 运行 `npm run typecheck` 无错误
+- [ ] 文件头有模块说明注释
+- [ ] 公共函数有 JSDoc 注释
+- [ ] 公共类型有 JSDoc 注释
 
 ---
 
@@ -153,6 +168,7 @@ src/components/
 - [Vue组件开发规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/Vue组件开发规范.md)
 - [CSS开发规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/CSS开发规范.md)
 - [TypeScript使用规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/TypeScript使用规范.md)
+- [代码注释规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/代码注释规范.md)
 - [vue-tsc类型检查规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/vue-tsc类型检查规范.md)
 - [工具开发规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/工具开发规范.md)
 - [Extension配置规范](file:///Users/mrcode/Documents/trae_projects/mbox/docs/指南/Extension配置规范.md)

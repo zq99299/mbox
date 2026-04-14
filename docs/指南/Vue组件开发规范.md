@@ -188,4 +188,5 @@ const emit = defineEmits<ComponentEmits>();
 
 - [TypeScript使用规范](TypeScript使用规范.md)
 - [CSS开发规范](CSS开发规范.md)
+- [代码注释规范](代码注释规范.md)
 - [组件文档](../组件文档/)

@@ -80,3 +80,20 @@ export interface PanelPosition {
    */
   y: number;
 }
+
+/**
+ * 面板位置预设
+ * @description 预定义的面板初始位置
+ */
+export type PanelPositionPreset =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'center';
+
+/**
+ * 面板初始位置配置
+ * @description 支持预设位置或精确坐标
+ */
+export type PanelInitialPosition = PanelPositionPreset | PanelPosition;

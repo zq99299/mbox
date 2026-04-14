@@ -70,8 +70,9 @@
 
 <script lang="ts" setup>
 import { computed, ref, onMounted, nextTick } from 'vue';
-import type { CodeErrorConfig } from './types';
+import type { CodeErrorConfig, PanelInitialPosition, PanelPosition } from './types';
 import { useDraggable } from './composables/useDraggable';
+import { calculatePanelPosition, isPositionPreset } from './utils/positionCalculator';
 
 /**
  * CodeErrorPanel 组件
@@ -95,10 +96,17 @@ interface Props {
    * @default false
    */
   defaultCollapsed?: boolean;
+  /**
+   * 初始位置
+   * @description 支持预设位置（如 'center'、'top-left'）或精确坐标（如 { x: 100, y: 200 }）
+   * @default 'center'
+   */
+  initialPosition?: PanelInitialPosition;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   defaultCollapsed: false,
+  initialPosition: 'center',
 });
 
 /**
@@ -163,24 +171,30 @@ const panelStyle = computed(() => ({
 // ====================================
 
 /**
- * 组件挂载后调整初始位置
- * 确保面板完全可见，不被裁剪
+ * 组件挂载后计算初始位置
+ * 根据配置计算面板位置，确保完全可见
  */
 onMounted(() => {
   nextTick(() => {
     if (panelRef.value) {
+      const panelWidth = panelRef.value.offsetWidth;
       const panelHeight = panelRef.value.offsetHeight;
-      const viewportHeight = window.innerHeight;
       const margin = 20;
-      
-      // 如果面板底部超出视口，调整位置
-      const maxY = viewportHeight - panelHeight - margin;
-      if (position.value.y > maxY) {
-        updatePosition({
-          x: position.value.x,
-          y: Math.max(margin, maxY),
-        });
+
+      let calculatedPosition: PanelPosition;
+
+      if (isPositionPreset(props.initialPosition)) {
+        calculatedPosition = calculatePanelPosition(
+          props.initialPosition,
+          panelWidth,
+          panelHeight,
+          margin
+        );
+      } else {
+        calculatedPosition = props.initialPosition;
       }
+
+      updatePosition(calculatedPosition);
     }
   });
 });

@@ -53,8 +53,7 @@
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint src --ext .vue,.js,.ts",
     "lint:fix": "eslint src --ext .vue,.js,.ts --fix",
-    "type-check": "vue-tsc --noEmit",
-    "check": "npm run lint && npm run type-check"
+    "check": "npm run lint && npm run typecheck"
   },
   "packageManager": "npm@11.9.0"
 }

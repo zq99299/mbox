@@ -19,7 +19,7 @@ CodeErrorPanel 是一个代码错误面板组件，用于展示代码相关的�
 - ✅ 支持折叠/展开
 - ✅ 支持关闭
 - ✅ 限制在可视区域内
-- ✅ 自动调整初始位置
+- ✅ 支持自定义初始位置（预设位置或精确坐标）
 - ✅ 使用全局 CSS 变量，自动适配深色/浅色主题
 
 ## 组件位置
@@ -28,8 +28,10 @@ CodeErrorPanel 是一个代码错误面板组件，用于展示代码相关的�
 src/components/CodeErrorPanel/
 ├── index.vue              # 组件本体
 ├── types.ts               # 类型定义
-└── composables/
-    └── useDraggable.ts    # 拖动逻辑
+├── composables/
+│   └── useDraggable.ts    # 拖动逻辑
+└── utils/
+    └── positionCalculator.ts  # 位置计算工具
 ```
 
 ## Props
@@ -65,6 +67,32 @@ src/components/CodeErrorPanel/
 - **是否必需**：否
 - **默认值**：`false`
 - **说明**：是否默认折叠
+
+### initialPosition
+
+- **类型**：`PanelInitialPosition`
+- **是否必需**：否
+- **默认值**：`'center'`
+- **说明**：面板初始位置，支持预设位置或精确坐标
+
+**预设位置**：
+
+| 值 | 说明 |
+|------|------|
+| `'center'` | 居中显示（默认） |
+| `'top-left'` | 左上角 |
+| `'top-right'` | 右上角 |
+| `'bottom-left'` | 左下角 |
+| `'bottom-right'` | 右下角 |
+
+**精确坐标**：
+
+```typescript
+interface PanelPosition {
+  x: number;  // X 坐标（像素）
+  y: number;  // Y 坐标（像素）
+}
+```
 
 ## Events
 
@@ -244,6 +272,57 @@ const handleError = () => {
 </script>
 ```
 
+### 指定初始位置
+
+```vue
+<template>
+  <div>
+    <button @click="showErrorAt('top-left')">左上角</button>
+    <button @click="showErrorAt('top-right')">右上角</button>
+    <button @click="showErrorAt('bottom-left')">左下角</button>
+    <button @click="showErrorAt('bottom-right')">右下角</button>
+    <button @click="showErrorAt('center')">居中</button>
+    
+    <CodeErrorPanel
+      v-if="errorConfig"
+      :error="errorConfig"
+      :initial-position="position"
+      @close="errorConfig = null"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import CodeErrorPanel from '../../components/CodeErrorPanel/index.vue';
+import type { CodeErrorConfig, PanelPositionPreset } from '../../components/CodeErrorPanel/types';
+
+const errorConfig = ref<CodeErrorConfig | null>(null);
+const position = ref<PanelPositionPreset>('center');
+
+const showErrorAt = (pos: PanelPositionPreset) => {
+  position.value = pos;
+  errorConfig.value = {
+    title: '错误提示',
+    message: `面板将显示在 ${pos} 位置`,
+  };
+};
+</script>
+```
+
+### 使用精确坐标
+
+```vue
+<template>
+  <CodeErrorPanel
+    v-if="errorConfig"
+    :error="errorConfig"
+    :initial-position="{ x: 100, y: 200 }"
+    @close="errorConfig = null"
+  />
+</template>
+```
+
 ## 样式说明
 
 组件使用全局 CSS 变量，自动适配主题：
@@ -313,7 +392,10 @@ const errorConfig: CodeErrorConfig = {
 
 ### 5. 初始位置
 
-组件挂载后会自动调整初始位置，确保完全可见。
+组件支持通过 `initialPosition` prop 指定初始位置：
+- 默认居中显示
+- 支持 5 种预设位置：`center`、`top-left`、`top-right`、`bottom-left`、`bottom-right`
+- 支持传入精确坐标 `{ x: number, y: number }`
 
 ## 最佳实践
 
@@ -406,4 +488,5 @@ const errorConfig: CodeErrorConfig = {
 
 | 日期 | 版本 | 更新内容 |
 |------|------|---------|
+| 2026-04-14 | v1.1.0 | 新增 `initialPosition` prop，支持自定义初始位置 |
 | 2026-04-14 | v1.0.0 | 初始创建 |

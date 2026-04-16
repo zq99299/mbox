@@ -1,7 +1,7 @@
 ---
 name: standards
-description: "Enforces mbox development standards. Invoke BEFORE creating/modifying components, tools, styles, or any code changes to ensure consistency."
-updated: 2026-04-14
+description: "Enforces mbox development standards. Invoke BEFORE creating/modifying components, tools, styles, or any code changes to ensure consistency. 触发词: 开发规范, 代码规范, standards, 规范检查, 代码审查, 检查代码, 规范验证, dev standards, code review, check standards"
+updated: 2026-04-16
 ---
 
 # MBOX 项目开发标准

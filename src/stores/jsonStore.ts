@@ -10,7 +10,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import type { PiniaPluginContext } from 'pinia';
-import { createChromeStorageAdapter } from './adapters/chromeStorageAdapter';
+import { createChromeStorageAdapter, createStorageSync } from './adapters/chromeStorageAdapter';
 import { getDefaultUiSettings } from '../tools/mbox-json/utils/settingsConverter';
 import type { UiSettings, HistoryRecord, FavoriteRecord } from '../tools/mbox-json/types';
 import { HISTORY_CONFIG, generatePreview, generateRecordId, generateContentHash } from '../tools/mbox-json/types';
@@ -37,6 +37,12 @@ export const useJsonStore = defineStore('json', () => {
    * 存储用户手动收藏的JSON数据
    */
   const favoriteRecords = ref<FavoriteRecord[]>([]);
+
+  /**
+   * 是否已初始化监听器
+   * 用于确保只添加一次 chrome.storage 监听器
+   */
+  let isListenerInitialized = false;
 
   // ====================================
   // 计算属性
@@ -331,6 +337,41 @@ export const useJsonStore = defineStore('json', () => {
       favoriteRecords.value.unshift(record);
     }
   };
+
+  // ====================================
+  // 跨页面同步监听器
+  // ====================================
+
+  /**
+   * 初始化存储同步监听器
+   * 监听 chrome.storage.local 中 'json' 键的变化
+   * 当其他页面修改数据时，自动同步到当前页面
+   */
+  const initializeListeners = (): void => {
+    if (isListenerInitialized) {
+      return;
+    }
+
+    createStorageSync({
+      key: 'json',
+      area: 'local',
+      onSync: (newValue) => {
+        if (newValue && typeof newValue === 'object') {
+          const data = newValue as { historyRecords?: HistoryRecord[]; favoriteRecords?: FavoriteRecord[] };
+          if (data.historyRecords) {
+            historyRecords.value = data.historyRecords;
+          }
+          if (data.favoriteRecords) {
+            favoriteRecords.value = data.favoriteRecords;
+          }
+        }
+      }
+    });
+
+    isListenerInitialized = true;
+  };
+
+  initializeListeners();
 
   // ====================================
   // 返回状态和方法

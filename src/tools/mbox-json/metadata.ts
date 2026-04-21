@@ -14,8 +14,27 @@ export const metadata: ToolMetadata = {
   icon: '{ }',
   path: 'pages/tools/mbox-json.html',
   description: '格式化、压缩、树形视图、深色模式',
-  version: '1.1.0',
+  version: '1.2.0',
   changelogs: [
+    {
+      version: '1.2.0',
+      date: '2026-04-21',
+      features: [
+        '实现多页面状态同步功能',
+        '  - 打开多个 JSON 页面时，历史记录和收藏列表实时同步',
+        '  - 无需刷新页面即可看到最新数据',
+      ],
+      improvements: [
+        '优化右侧 JSON 文本选择体验',
+        '  - 多选时不再包含操作按钮文本',
+        '  - 复制内容更纯净',
+        '优化错误定位功能',
+        '  - 长行数据自动截断显示错误位置附近代码',
+        '  - 精确选中错误位置附近的字符',
+        '  - 代码定位示意图自动滚动到错误标记'
+      ],
+      fixes: []
+    },
     {
       version: '1.1.0',
       date: '2026-04-14',

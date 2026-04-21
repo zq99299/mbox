@@ -39,7 +39,7 @@
       <div class="code-error-panel-message">{{ error.message }}</div>
 
       <!-- 代码定位示意图 -->
-      <div v-if="error.codeSnippet" class="code-error-panel-code">
+      <div v-if="error.codeSnippet" ref="codeSnippetRef" class="code-error-panel-code">
         <pre><code>{{ error.codeSnippet }}</code></pre>
       </div>
 
@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, onMounted, nextTick } from 'vue';
+import { computed, ref, onMounted, nextTick, watch } from 'vue';
 import type { CodeErrorConfig, PanelInitialPosition, PanelPosition } from './types';
 import { useDraggable } from './composables/useDraggable';
 import { calculatePanelPosition, isPositionPreset } from './utils/positionCalculator';
@@ -129,6 +129,11 @@ const emit = defineEmits<Emits>();
  * 面板元素引用
  */
 const panelRef = ref<HTMLElement | null>(null);
+
+/**
+ * 代码片段容器引用
+ */
+const codeSnippetRef = ref<HTMLElement | null>(null);
 
 // ====================================
 // 响应式状态
@@ -196,6 +201,52 @@ onMounted(() => {
 
       updatePosition(calculatedPosition);
     }
+
+    scrollToErrorMarker();
+  });
+});
+
+/**
+ * 滚动代码片段到错误标记位置
+ */
+const scrollToErrorMarker = (): void => {
+  if (!codeSnippetRef.value || !props.error.codeSnippet) return;
+
+  const codeElement = codeSnippetRef.value.querySelector('code');
+  if (!codeElement) return;
+
+  const text = codeElement.textContent || '';
+  const lines = text.split('\n');
+  
+  // 查找错误标记行（包含 ^ 的行）
+  let errorMarkerLineIndex = -1;
+  let errorMarkerColumn = -1;
+  
+  for (let i = 0; i < lines.length; i++) {
+    const caretIndex = lines[i].indexOf('^');
+    if (caretIndex !== -1) {
+      errorMarkerLineIndex = i;
+      errorMarkerColumn = caretIndex;
+      break;
+    }
+  }
+
+  if (errorMarkerColumn === -1) return;
+
+  // 计算字符宽度（使用等宽字体）
+  const charWidth = 7.2; // 12px 字体的平均字符宽度
+  const containerWidth = codeSnippetRef.value.clientWidth;
+  
+  // 计算滚动位置，使错误标记居中显示
+  const scrollLeft = Math.max(0, errorMarkerColumn * charWidth - containerWidth / 2);
+  
+  codeSnippetRef.value.scrollLeft = scrollLeft;
+};
+
+// 监听 codeSnippet 变化，自动滚动到错误标记
+watch(() => props.error.codeSnippet, () => {
+  nextTick(() => {
+    scrollToErrorMarker();
   });
 });
 

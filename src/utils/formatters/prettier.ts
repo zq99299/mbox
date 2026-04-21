@@ -209,10 +209,29 @@ const generateCodeSnippet = (
     const isErrorLine = lineNum === line;
     const lineNumStr = String(lineNum).padStart(lineNumWidth, ' ');
     const prefix = isErrorLine ? '>>>' : '   ';
-    let lineContent = `${prefix}${lineNumStr}: ${l}`;
+    
+    let displayLine = l;
+    let errorColumn = column;
+    
+    // 处理长行，在错误位置附近截断
+    if (isErrorLine && column && l.length > 120) {
+      const contextLength = 40;
+      const startPos = Math.max(0, column - 1 - contextLength);
+      const endPos = Math.min(l.length, column - 1 + contextLength);
+      
+      if (startPos > 0) {
+        displayLine = '...' + l.substring(startPos, endPos) + '...';
+        errorColumn = contextLength + 3; // 3 是 '...' 的长度
+      } else {
+        displayLine = l.substring(0, endPos) + '...';
+        errorColumn = column;
+      }
+    }
+    
+    let lineContent = `${prefix}${lineNumStr}: ${displayLine}`;
 
-    if (isErrorLine && column) {
-      const indicatorSpaces = '   ' + lineNumStr + ': ' + ' '.repeat(column - 1);
+    if (isErrorLine && errorColumn) {
+      const indicatorSpaces = '   ' + lineNumStr + ': ' + ' '.repeat(errorColumn - 1);
       lineContent += `\n${indicatorSpaces}^`;
     }
 

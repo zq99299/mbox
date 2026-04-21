@@ -963,7 +963,7 @@ const formatInput = async (): Promise<void> => {
         action: error.line ? {
           label: '定位错误',
           onClick: () => {
-            scrollToErrorLine(error.line!);
+            scrollToErrorLine(error.line!, error.column);
           },
         } : undefined,
       };
@@ -974,10 +974,11 @@ const formatInput = async (): Promise<void> => {
 };
 
 /**
- * 滚动到错误行
+ * 滚动到错误位置
  * @param line - 行号
+ * @param column - 列号（可选）
  */
-const scrollToErrorLine = (line: number): void => {
+const scrollToErrorLine = (line: number, column?: number): void => {
   const textarea = jsonTextarea.value;
   if (!textarea) return;
 
@@ -985,14 +986,26 @@ const scrollToErrorLine = (line: number): void => {
   if (line < 1 || line > lines.length) return;
 
   // 计算目标行的起始位置
-  let position = 0;
+  let lineStartPosition = 0;
   for (let i = 0; i < line - 1; i++) {
-    position += lines[i].length + 1; // +1 for newline
+    lineStartPosition += lines[i].length + 1; // +1 for newline
   }
 
-  // 设置选区并聚焦
+  const lineContent = lines[line - 1];
   textarea.focus();
-  textarea.setSelectionRange(position, position + lines[line - 1].length);
+
+  // 如果有列号，选中错误位置附近的字符
+  if (column && column > 0) {
+    const selectRange = 20; // 选中错误位置前后各20个字符
+    const errorPosition = lineStartPosition + column - 1;
+    const startSelect = Math.max(lineStartPosition, errorPosition - selectRange);
+    const endSelect = Math.min(lineStartPosition + lineContent.length, errorPosition + selectRange);
+    
+    textarea.setSelectionRange(startSelect, endSelect);
+  } else {
+    // 没有列号时，选中整行
+    textarea.setSelectionRange(lineStartPosition, lineStartPosition + lineContent.length);
+  }
 
   // 滚动到可见区域
   const lineHeight = 20; // 估计的行高

@@ -68,6 +68,8 @@
 
 <script lang="ts" setup>
 import { useThemeStore } from '../stores/themeStore';
+import { metadata as jsonToolMeta } from '../tools/mbox-json/metadata';
+import { metadata as codeDiffToolMeta } from '../tools/mbox-code-diff/metadata';
 
 /**
  * Popup 组件
@@ -125,25 +127,18 @@ interface ToolConfig {
 
 /**
  * 工具列表配置
- * 静态数据，不需要状态管理
+ * 从各工具的 metadata 中获取
  */
 const tools: ToolConfig[] = [
-  {
-    id: 'mbox-json',
-    name: 'JSON 格式化',
-    icon: '{ }',
-    path: 'pages/tools/mbox-json.html',
-    description: '格式化、压缩、树形视图、深色模式'
-  },
-  {
-    id: 'mbox-code-diff',
-    name: '代码对比',
-    icon: '⇄',
-    path: 'pages/tools/mbox-code-diff.html',
-    description: '并排对比差异，高亮变化',
-    comingSoon: false
-  }
-];
+  jsonToolMeta,
+  codeDiffToolMeta
+].map(meta => ({
+  id: meta.id,
+  name: meta.name,
+  icon: meta.icon,
+  path: meta.path,
+  description: meta.description
+}));
 
 // ====================================
 // 工具操作方法
@@ -211,6 +206,7 @@ const openTool = (tool: ToolConfig): void => {
   padding: 32px 20px 24px;
   background: linear-gradient(135deg, var(--accent-light) 0%, rgba(139, 92, 246, 0.1) 100%);
   border-bottom: 1px solid var(--border-light);
+  justify-content: center;
 }
 
 /**

@@ -1,5 +1,4 @@
 <template>
-  <!-- Code Diff 容器 -->
   <div class="code-diff-container">
     <!-- 头部区域：标题和操作按钮 -->
     <div class="header">
@@ -8,6 +7,7 @@
         <div class="title-text">
           <div class="title-main">
             Code Diff
+            <span class="version-badge">v{{ metadata.version }}</span>
           </div>
           <div class="title-sub">
             代码对比 · 语法高亮 · 多语言支持
@@ -17,79 +17,72 @@
       <!-- 操作按钮组 -->
       <div class="actions">
         <div class="btn-group">
-          <!-- 切换视图按钮 -->
-          <button class="btn" title="切换视图" @click="activeTab = activeTab === 'input' ? 'diff' : 'input'">
-            {{ activeTab === 'input' ? '🔍 对比' : '📝 输入' }}
-          </button>
           <!-- 语言选择按钮 -->
           <div class="sample-btn-wrapper">
             <button class="btn" @click="toggleLanguageMenu">
               🌐 {{ codeDiffStore.languageDisplay }}
+              <span v-if="currentLanguageSupportsFormatting" class="format-badge-inline" title="支持格式化">✨</span>
             </button>
             <!-- 语言菜单 -->
-            <div v-show="showLanguageMenu" ref="languageMenu" class="sample-menu">
-              <div class="sample-menu-header">
-                选择语言
+            <div v-show="showLanguageMenu" ref="languageMenu" class="sample-menu language-menu">
+              <!-- 搜索框 -->
+              <div class="language-search">
+                <input
+                  v-model="languageSearchQuery"
+                  type="text"
+                  placeholder="搜索语言..."
+                  class="language-search-input"
+                >
               </div>
-              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'json' }" @click="selectLanguage('json')">
-                JSON
+
+              <!-- 专用 Worker 语言（完整功能） -->
+              <div
+                v-for="lang in filteredDedicatedLanguages"
+                :key="lang.id"
+                class="sample-menu-item"
+                :class="{ 'active': codeDiffStore.selectedLanguage === lang.id }"
+                @click="selectLanguage(lang.id)"
+              >
+                <span class="lang-name">{{ lang.name }}</span>
+                <span v-if="lang.supportsFormatting" class="format-badge" title="支持格式化">✨</span>
               </div>
-              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'javascript' }" @click="selectLanguage('javascript')">
-                JavaScript
+
+              <!-- 分隔线 -->
+              <div v-if="filteredOtherLanguages.length > 0" class="sample-menu-divider" />
+
+              <!-- 其他语言（基础语法高亮） -->
+              <div
+                v-for="lang in filteredOtherLanguages"
+                :key="lang.id"
+                class="sample-menu-item"
+                :class="{ 'active': codeDiffStore.selectedLanguage === lang.id }"
+                @click="selectLanguage(lang.id)"
+              >
+                <span class="lang-name">{{ lang.name }}</span>
+                <span v-if="lang.supportsFormatting" class="format-badge" title="支持格式化">✨</span>
               </div>
-              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'typescript' }" @click="selectLanguage('typescript')">
-                TypeScript
-              </div>
-              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'python' }" @click="selectLanguage('python')">
-                Python
-              </div>
-              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'java' }" @click="selectLanguage('java')">
-                Java
-              </div>
-              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'yaml' }" @click="selectLanguage('yaml')">
-                YAML
-              </div>
-              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'xml' }" @click="selectLanguage('xml')">
-                XML
-              </div>
-              <div class="sample-menu-item" :class="{ 'active': codeDiffStore.selectedLanguage === 'plaintext' }" @click="selectLanguage('plaintext')">
-                纯文本
+
+              <!-- 无搜索结果提示 -->
+              <div v-if="filteredLanguages.length === 0" class="sample-menu-empty">
+                未找到匹配的语言
               </div>
             </div>
           </div>
-          <!-- 输出格式切换按钮 -->
-          <button class="btn" title="切换显示模式" @click="toggleOutputFormat">
-            {{ codeDiffStore.outputFormat === 'side-by-side' ? '📊 并排' : '📝 逐行' }}
-          </button>
         </div>
         <div class="btn-group">
           <!-- 示例数据按钮 -->
-          <div class="sample-btn-wrapper">
-            <button class="btn" @click="toggleSampleMenu">
-              📄 示例数据
-            </button>
-            <!-- 示例数据菜单 -->
-            <div v-show="showSampleMenu" ref="sampleMenu" class="sample-menu">
-              <div class="sample-menu-header">
-                选择示例数据
-              </div>
-              <div class="sample-menu-item" @click="loadSampleData('simple-json')">
-                简单 JSON 对比
-              </div>
-              <div class="sample-menu-item" @click="loadSampleData('complex-json')">
-                复杂 JSON 对比
-              </div>
-              <div class="sample-menu-item" @click="loadSampleData('javascript')">
-                JavaScript 代码对比
-              </div>
-            </div>
-          </div>
+          <SampleDataButton @select="handleSampleDataSelect" />
         </div>
         <div class="btn-group">
-          <!-- 主题切换按钮 -->
+          <button class="btn" title="更新日志" @click="showWhatsNew">
+            📋 更新
+          </button>
           <button class="btn" @click="themeStore.toggleTheme">
             <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
+          </button>
+          <button class="btn" title="显示设置" @click="showSettingsPanel = true">
+            ⚙️ 设置
           </button>
         </div>
       </div>
@@ -102,7 +95,7 @@
           <span class="status-text">语言: {{ codeDiffStore.languageDisplay }}</span>
         </div>
         <div class="status-item">
-          <span class="status-text">模式: {{ codeDiffStore.outputFormat === 'side-by-side' ? '并排' : '逐行' }}</span>
+          <span class="status-text">模式: {{ codeDiffStore.editorSettings.renderSideBySide ? '并排' : '行内' }}</span>
         </div>
       </div>
       <div class="status-right">
@@ -113,241 +106,259 @@
       </div>
     </div>
 
-    <!-- 内容区域：输入和对比 -->
+    <!-- 内容区域：工具栏和编辑器 -->
     <div class="content-area">
-      <!-- 输入视图：左右代码输入 -->
-      <div v-show="activeTab === 'input'" id="splitView" class="split-view">
-        <!-- 左侧面板：旧代码 -->
-        <div id="leftPanel" class="panel">
-          <div class="panel-header">
-            <div class="panel-header-left">
-              <span>📝</span> 旧代码
-            </div>
-            <div ref="leftPanelHeaderRightRef" class="panel-header-right">
-              <responsive-button-group :buttons="leftPanelButtons" :min-visible-buttons="2" :parent-container-ref="leftPanelHeaderRightRef" />
-            </div>
-            <input
-              ref="leftFileInput"
-              type="file"
-              accept=".json,.js,.py,.ts,.yaml,.yml,.xml,.txt"
-              style="display: none;"
-              @change="handleLeftFileUpload"
-            >
+      <!-- 工具栏区域 -->
+      <div class="toolbar-area">
+        <!-- 左侧工具栏：旧代码操作 -->
+        <div class="toolbar-left">
+          <EditableLabel
+            v-model="codeDiffStore.leftPanelTitle"
+            :min-width="60"
+            :max-width="200"
+          />
+          <div ref="leftPanelHeaderRightRef" class="toolbar-buttons">
+            <responsive-button-group :buttons="leftPanelButtons" :min-visible-buttons="2" :parent-container-ref="leftPanelHeaderRightRef" />
           </div>
-          <textarea id="old-code-input" v-model="oldCode" placeholder="输入旧代码..." />
+          <input
+            ref="leftFileInput"
+            type="file"
+            accept=".json,.js,.py,.ts,.yaml,.yml,.xml,.txt"
+            style="display: none;"
+            @change="handleLeftFileUpload"
+          >
         </div>
-        <!-- 右侧面板：新代码 -->
-        <div id="rightPanel" class="panel">
-          <div class="panel-header">
-            <div class="panel-header-left">
-              <span>📝</span> 新代码
-            </div>
-            <div ref="rightPanelHeaderRightRef" class="panel-header-right">
-              <responsive-button-group :buttons="rightPanelButtons" :min-visible-buttons="2" :parent-container-ref="rightPanelHeaderRightRef" />
-            </div>
-            <input
-              ref="rightFileInput"
-              type="file"
-              accept=".json,.js,.py,.ts,.yaml,.yml,.xml,.txt"
-              style="display: none;"
-              @change="handleRightFileUpload"
-            >
+        <!-- 中间占位：对应编辑器分割条 -->
+        <div class="toolbar-spacer" />
+        <!-- 右侧工具栏：新代码操作 -->
+        <div class="toolbar-right">
+          <EditableLabel
+            v-model="codeDiffStore.rightPanelTitle"
+            :min-width="60"
+            :max-width="200"
+          />
+          <div ref="rightPanelHeaderRightRef" class="toolbar-buttons">
+            <responsive-button-group :buttons="rightPanelButtons" :min-visible-buttons="2" :parent-container-ref="rightPanelHeaderRightRef" />
           </div>
-          <textarea id="new-code-input" v-model="newCode" placeholder="输入新代码..." />
+          <input
+            ref="rightFileInput"
+            type="file"
+            accept=".json,.js,.py,.ts,.yaml,.yml,.xml,.txt"
+            style="display: none;"
+            @change="handleRightFileUpload"
+          >
         </div>
       </div>
-
-      <!-- 对比视图：显示差异结果 -->
-      <div v-show="activeTab === 'diff'" class="diff-section-full">
-        <div id="diffOutput" class="diff-output">
-          <!-- Code Diff 组件 -->
-          <code-diff
-            v-if="oldCode || newCode"
-            :old-string="oldCode"
-            :new-string="newCode"
-            :language="codeDiffStore.selectedLanguage"
-            :output-format="codeDiffStore.outputFormat"
-            :theme="themeStore.theme"
-            :context="context"
-            :diff-style="diffStyle"
-            :max-height="diffMaxHeight"
-          >
-            <!-- 自定义统计信息插槽 -->
-            <template #stat="{ stat }">
-              <div class="custom-stat">
-                <div class="stat-item">
-                  <span class="stat-icon" :class="{ 'has-changes': stat.additionsNum > 0 || stat.deletionsNum > 0 }">
-                    {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '📊' : '✅' }}
-                  </span>
-                  <span class="stat-text">
-                    {{ stat.additionsNum > 0 || stat.deletionsNum > 0 ? '有差异' : '无差异' }}
-                  </span>
-                </div>
-                <div v-if="stat.additionsNum > 0 || stat.deletionsNum > 0" class="stat-item">
-                  <span class="stat-add">+{{ stat.additionsNum }}</span>
-                  <span class="stat-del">-{{ stat.deletionsNum }}</span>
-                </div>
-              </div>
-            </template>
-          </code-diff>
-          <!-- 空状态：提示用户输入代码 -->
-          <div v-else class="empty-state">
-            <div class="empty-icon">
-              📋
-            </div>
-            <div class="empty-text">
-              请输入代码以开始对比
-            </div>
-          </div>
-        </div>
+      
+      <!-- 编辑器区域 -->
+      <div class="editor-area">
+        <MonacoDiffEditor
+          ref="monacoDiffEditorRef"
+          v-model:original-value="oldCode"
+          v-model:modified-value="newCode"
+          :language="codeDiffStore.selectedLanguage"
+          :theme="themeStore.theme === 'dark' ? 'vs-dark' : 'vs'"
+          :options="codeDiffStore.editorOptions"
+        />
       </div>
     </div>
 
-    <!-- Toast 容器 -->
-    <toast-container ref="toastContainer" />
+    <!-- Toast 容器（普通消息） -->
+    <ToastContainer ref="toastContainer" />
+
+    <!-- CodeErrorPanel（格式化错误） -->
+    <CodeErrorPanel
+      v-if="codeErrorConfig"
+      :error="codeErrorConfig"
+      @close="codeErrorConfig = null"
+    />
+
+    <!-- 更新日志弹窗 -->
+    <WhatsNew ref="whatsNewRef" :tool-metadata="metadata" />
+
+    <!-- 设置面板 -->
+    <CodeDiffSettingsPanel
+      :is-open="showSettingsPanel"
+      @close="showSettingsPanel = false"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, useTemplateRef } from 'vue';
-import { CodeDiff } from 'v-code-diff';
+import { ref, computed, watch, onMounted, onBeforeUnmount, useTemplateRef } from 'vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
+import CodeErrorPanel from '../../components/CodeErrorPanel/index.vue';
+import type { CodeErrorConfig } from '../../components/CodeErrorPanel/types';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
+import WhatsNew from '../../components/WhatsNew/index.vue';
+import MonacoDiffEditor from '../../components/MonacoDiffEditor/index.vue';
+import EditableLabel from '../../components/EditableLabel/index.vue';
+import CodeDiffSettingsPanel from './CodeDiffSettingsPanel.vue';
+import SampleDataButton from './components/SampleDataButton.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { useThemeStore } from '../../stores/themeStore';
 import { useCodeDiffStore } from '../../stores/codeDiffStore';
 import type { LanguageType } from '../../stores/codeDiffStore';
+import { metadata } from './metadata';
 
+/**
+ * CodeDiff 工具主应用组件
+ *
+ * 提供代码对比功能，支持多种语言、实时对比、配置自定义
+ * 使用 MonacoDiffEditor 实现编辑和对比一体化
+ */
+defineOptions({
+  name: 'CodeDiffApp'
+});
+
+// ====================================
+// Store 引用
+// ====================================
+
+/**
+ * 主题 Store
+ */
 const themeStore = useThemeStore();
+
+/**
+ * CodeDiff Store
+ */
 const codeDiffStore = useCodeDiffStore();
 
-/**
- * 活动标签页类型枚举
- * 定义活动标签页类型
- */
-type ActiveTabType = 'input' | 'diff';
+// ====================================
+// 类型定义
+// ====================================
+
+// ====================================
+// 组件引用
+// ====================================
 
 /**
- * 示例数据类型接口
- * 定义示例数据的结构
+ * WhatsNew 组件引用
  */
-interface SampleData {
-  /**
-   * 旧代码
-   */
-  old: string;
-  /**
-   * 新代码
-   */
-  new: string;
-}
+const whatsNewRef = ref<InstanceType<typeof WhatsNew> | null>(null);
+
+/**
+ * Toast 容器引用（普通消息）
+ */
+const toastContainer = useTemplateRef<InstanceType<typeof ToastContainer>>('toastContainer');
+
+/**
+ * MonacoDiffEditor 组件引用
+ */
+const monacoDiffEditorRef = ref<InstanceType<typeof MonacoDiffEditor> | null>(null);
 
 // ====================================
 // 响应式状态
 // ====================================
 
 /**
- * 活动标签页
- * @type {Ref<ActiveTabType>}
+ * CodeErrorPanel 配置（格式化错误）
  */
-const activeTab = ref<ActiveTabType>('input');
+const codeErrorConfig = ref<CodeErrorConfig | null>(null);
 
 /**
  * 旧代码内容
- * @type {Ref<string>}
  */
 const oldCode = ref<string>('');
 
 /**
  * 新代码内容
- * @type {Ref<string>}
  */
 const newCode = ref<string>('');
 
 /**
- * 对比上下文行数
- * @type {Ref<number>}
- */
-const context = ref<number>(10);
-
-/**
- * 对比样式
- * @type {Ref<'word' | 'char'>}
- */
-const diffStyle = ref<'word' | 'char'>('word');
-
-/**
- * 是否显示示例数据菜单
- * @type {Ref<boolean>}
- */
-const showSampleMenu = ref<boolean>(false);
-
-/**
- * 示例数据菜单引用
- * @type {Ref<HTMLElement | null>}
- */
-const sampleMenu = ref<HTMLElement | null>(null);
-
-/**
  * 是否显示语言菜单
- * @type {Ref<boolean>}
  */
 const showLanguageMenu = ref<boolean>(false);
 
 /**
  * 语言菜单引用
- * @type {Ref<HTMLElement | null>}
  */
 const languageMenu = ref<HTMLElement | null>(null);
 
 /**
+ * 语言搜索关键词
+ */
+const languageSearchQuery = ref<string>('');
+
+// ====================================
+// 计算属性
+// ====================================
+
+/**
+ * 过滤后的语言列表
+ * 根据搜索关键词从所有语言中过滤
+ */
+const filteredLanguages = computed(() => {
+  const query = languageSearchQuery.value.toLowerCase().trim();
+  if (!query) {
+    return codeDiffStore.allLanguages;
+  }
+  return codeDiffStore.allLanguages.filter(lang =>
+    lang.name.toLowerCase().includes(query) ||
+    lang.id.toLowerCase().includes(query)
+  );
+});
+
+/**
+ * 过滤后的专用 Worker 语言
+ */
+const filteredDedicatedLanguages = computed(() =>
+  filteredLanguages.value.filter(lang => lang.isDedicatedWorker)
+);
+
+/**
+ * 过滤后的其他语言
+ */
+const filteredOtherLanguages = computed(() =>
+  filteredLanguages.value.filter(lang => !lang.isDedicatedWorker)
+);
+
+/**
+ * 当前语言是否支持格式化
+ */
+const currentLanguageSupportsFormatting = computed(() => {
+  const lang = filteredLanguages.value.find(l => l.id === codeDiffStore.selectedLanguage);
+  return lang?.supportsFormatting ?? false;
+});
+
+/**
  * 最后更新时间
- * @type {Ref<string>}
  */
 const lastUpdateTime = ref<string>('');
 
 /**
- * Diff 最大高度
- * @type {Ref<string>}
+ * 是否显示设置面板
  */
-const diffMaxHeight = ref<string>('600px');
+const showSettingsPanel = ref<boolean>(false);
 
 /**
  * 左侧面板头部右侧引用
- * @type {Ref<HTMLElement | null>}
  */
 const leftPanelHeaderRightRef = ref<HTMLElement | null>(null);
 
 /**
  * 右侧面板头部右侧引用
- * @type {Ref<HTMLElement | null>}
  */
 const rightPanelHeaderRightRef = ref<HTMLElement | null>(null);
 
 /**
  * 左侧文件输入引用
- * @type {Ref<HTMLInputElement | null>}
  */
 const leftFileInput = ref<HTMLInputElement | null>(null);
 
 /**
  * 右侧文件输入引用
- * @type {Ref<HTMLInputElement | null>}
  */
 const rightFileInput = ref<HTMLInputElement | null>(null);
 
-/**
- * Toast 容器引用
- */
-const toastContainer = useTemplateRef<InstanceType<typeof ToastContainer>>('toastContainer');
-
 // ====================================
-// 左侧面板按钮配置
+// 按钮配置
 // ====================================
 
 /**
  * 左侧面板按钮列表
- * @type {ComputedRef<ButtonConfig[]>}
  */
 const leftPanelButtons = computed<ButtonConfig[]>(() => [
   {
@@ -387,13 +398,8 @@ const leftPanelButtons = computed<ButtonConfig[]>(() => [
   }
 ]);
 
-// ====================================
-// 右侧面板按钮配置
-// ====================================
-
 /**
  * 右侧面板按钮列表
- * @type {ComputedRef<ButtonConfig[]>}
  */
 const rightPanelButtons = computed<ButtonConfig[]>(() => [
   {
@@ -439,7 +445,6 @@ const rightPanelButtons = computed<ButtonConfig[]>(() => [
 
 /**
  * 监听旧代码变化
- * @description 旧代码变化时更新最后更新时间
  */
 watch(oldCode, () => {
   updateLastUpdateTime();
@@ -447,22 +452,9 @@ watch(oldCode, () => {
 
 /**
  * 监听新代码变化
- * @description 新代码变化时更新最后更新时间
  */
 watch(newCode, () => {
   updateLastUpdateTime();
-});
-
-/**
- * 监听活动标签页变化
- * @description 切换到对比视图时更新 Diff 最大高度
- */
-watch(activeTab, (newVal) => {
-  if (newVal === 'diff') {
-    nextTick(() => {
-      updateDiffMaxHeight();
-    });
-  }
 });
 
 // ====================================
@@ -471,21 +463,17 @@ watch(activeTab, (newVal) => {
 
 /**
  * 组件挂载后初始化
- * @description 设置事件监听器、URL 数据和 Diff 高度
  */
 onMounted(() => {
   setupEventListeners();
   loadUrlData();
-  updateDiffMaxHeight();
-  window.addEventListener('resize', updateDiffMaxHeight);
 });
 
 /**
  * 组件卸载前清理
- * @description 移除窗口 resize 事件监听器
  */
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateDiffMaxHeight);
+  document.removeEventListener('click', handleDocumentClick);
 });
 
 // ====================================
@@ -494,20 +482,21 @@ onBeforeUnmount(() => {
 
 /**
  * 设置事件监听器
- * @description 监听全局点击事件，关闭菜单
  */
 const setupEventListeners = (): void => {
-  document.addEventListener('click', (e: Event) => {
-    const target = e.target as Node;
-    if (showSampleMenu.value && sampleMenu.value && !sampleMenu.value.contains(target) && 
-        !(e.target as Element).closest('.sample-btn-wrapper')) {
-      showSampleMenu.value = false;
-    }
-    if (showLanguageMenu.value && languageMenu.value && !languageMenu.value.contains(target) && 
-        !(e.target as Element).closest('.sample-btn-wrapper')) {
-      showLanguageMenu.value = false;
-    }
-  });
+  document.addEventListener('click', handleDocumentClick);
+};
+
+/**
+ * 处理文档点击事件
+ * @param e - 点击事件
+ */
+const handleDocumentClick = (e: Event): void => {
+  const target = e.target as Node;
+  if (showLanguageMenu.value && languageMenu.value && !languageMenu.value.contains(target) && 
+      !(e.target as Element).closest('.sample-btn-wrapper')) {
+    showLanguageMenu.value = false;
+  }
 };
 
 // ====================================
@@ -516,7 +505,7 @@ const setupEventListeners = (): void => {
 
 /**
  * 加载 URL 数据
- * @description 从 URL 参数中加载旧代码和新代码
+ * 从 URL 参数中加载旧代码和新代码
  */
 const loadUrlData = (): void => {
   const urlParams = new URLSearchParams(window.location.search);
@@ -543,123 +532,37 @@ const loadUrlData = (): void => {
 // ====================================
 
 /**
- * 切换示例数据菜单
- * @description 切换示例数据菜单的显示/隐藏状态
- */
-const toggleSampleMenu = (): void => {
-  showSampleMenu.value = !showSampleMenu.value;
-};
-
-/**
  * 切换语言菜单
- * @description 切换语言菜单的显示/隐藏状态
  */
 const toggleLanguageMenu = (): void => {
   showLanguageMenu.value = !showLanguageMenu.value;
 };
 
 /**
- * 切换输出格式
- * @description 在并排和逐行格式之间切换
+ * 显示更新日志弹窗
  */
-const toggleOutputFormat = (): void => {
-  const newFormat = codeDiffStore.outputFormat === 'side-by-side' ? 'line-by-line' : 'side-by-side';
-  codeDiffStore.setOutputFormat(newFormat);
+const showWhatsNew = (): void => {
+  whatsNewRef.value?.show();
 };
 
 /**
  * 选择语言
- * @description 选择指定的语言并关闭菜单
- * @param language - 要选择的语言类型
+ * @param language - 语言类型
  */
 const selectLanguage = (language: LanguageType): void => {
   codeDiffStore.setLanguage(language);
   showLanguageMenu.value = false;
 };
 
-
-// ====================================
-// 示例数据方法
-// ====================================
-
 /**
- * 加载示例数据
- * @description 加载指定类型的示例数据并填充到输入框
- * @param {string} type - 示例数据类型
+ * 处理示例数据选择
+ * @param data - 示例数据
  */
-const loadSampleData = (type: string): void => {
-  const sampleData = generateSampleData(type);
-  if (sampleData) {
-    oldCode.value = sampleData.old;
-    newCode.value = sampleData.new;
-    showSampleMenu.value = false;
-    showSuccess('示例数据已加载!');
-  }
-};
-
-/**
- * 生成示例数据
- * @description 根据类型生成示例数据
- * @param {string} type - 示例数据类型
- * @returns {SampleData | null} 示例数据对象
- */
-const generateSampleData = (type: string): SampleData | null => {
-  switch (type) {
-    case 'simple-json':
-      return {
-        old: JSON.stringify({
-          name: 'John',
-          age: 30,
-          city: 'New York'
-        }, null, 2),
-        new: JSON.stringify({
-          name: 'John',
-          age: 31,
-          city: 'Los Angeles',
-          country: 'USA'
-        }, null, 2)
-      };
-    case 'complex-json':
-      return {
-        old: JSON.stringify({
-          users: [
-            { id: 1, name: 'Alice', role: 'admin' },
-            { id: 2, name: 'Bob', role: 'user' }
-          ],
-          settings: {
-            theme: 'light',
-            notifications: true
-          }
-        }, null, 2),
-        new: JSON.stringify({
-          users: [
-            { id: 1, name: 'Alice', role: 'super-admin' },
-            { id: 2, name: 'Bob', role: 'user' },
-            { id: 3, name: 'Charlie', role: 'user' }
-          ],
-          settings: {
-            theme: 'dark',
-            notifications: true,
-            language: 'en'
-          }
-        }, null, 2)
-      };
-    case 'javascript':
-      return {
-        old: `function greet(name) {
-  return 'Hello, ' + name;
-}
-const user = 'Alice';
-console.log(greet(user));`,
-        new: `function greet(name, greeting = 'Hello') {
-  return greeting + ', ' + name;
-}
-const user = 'Bob';
-console.log(greet(user, 'Hi'));`
-      };
-    default:
-      return null;
-  }
+const handleSampleDataSelect = (data: { oldCode: string; newCode: string; language: string }): void => {
+  oldCode.value = data.oldCode;
+  newCode.value = data.newCode;
+  codeDiffStore.setLanguage(data.language);
+  showSuccess('示例数据已加载!');
 };
 
 // ====================================
@@ -668,51 +571,70 @@ console.log(greet(user, 'Hi'));`
 
 /**
  * 格式化左侧代码
- * @description 格式化左侧的 JSON 代码
+ * 使用格式化服务（Prettier/sql-formatter/Monaco）
  */
-const formatLeftCode = (): void => {
-  if (codeDiffStore.selectedLanguage === 'json') {
-    formatJson('left');
+const formatLeftCode = async (): Promise<void> => {
+  const result = await monacoDiffEditorRef.value?.formatOriginal();
+  console.log('[CodeDiffApp] 格式化左侧代码结果:', result);
+  if (result?.success) {
+    showSuccess('格式化成功!');
+    codeErrorConfig.value = null;
+  } else if (result?.error) {
+    const error = result.error;
+    codeErrorConfig.value = {
+      title: '格式化失败',
+      message: error.message,
+      errorLine: error.line,
+      errorColumn: error.column,
+      codeSnippet: error.codeSnippet,
+      suggestion: error.suggestion,
+      rawError: error.rawError,
+      action: error.line ? {
+        label: '跳转到错误位置',
+        onClick: () => {
+          monacoDiffEditorRef.value?.revealLineInCenter('left', error.line!);
+          if (error.column) {
+            monacoDiffEditorRef.value?.setSelection('left', error.line!, error.column);
+          }
+        },
+      } : undefined,
+    };
   } else {
-    showSuccess('格式化功能仅支持 JSON');
+    showError('格式化失败，请检查代码是否有语法错误');
   }
 };
 
 /**
  * 格式化右侧代码
- * @description 格式化右侧的 JSON 代码
+ * 使用格式化服务（Prettier/sql-formatter/Monaco）
  */
-const formatRightCode = (): void => {
-  if (codeDiffStore.selectedLanguage === 'json') {
-    formatJson('right');
+const formatRightCode = async (): Promise<void> => {
+  const result = await monacoDiffEditorRef.value?.formatModified();
+  if (result?.success) {
+    showSuccess('格式化成功!');
+    codeErrorConfig.value = null;
+  } else if (result?.error) {
+    const error = result.error;
+    codeErrorConfig.value = {
+      title: '格式化失败',
+      message: error.message,
+      errorLine: error.line,
+      errorColumn: error.column,
+      codeSnippet: error.codeSnippet,
+      suggestion: error.suggestion,
+      rawError: error.rawError,
+      action: error.line ? {
+        label: '跳转到错误位置',
+        onClick: () => {
+          monacoDiffEditorRef.value?.revealLineInCenter('right', error.line!);
+          if (error.column) {
+            monacoDiffEditorRef.value?.setSelection('right', error.line!, error.column);
+          }
+        },
+      } : undefined,
+    };
   } else {
-    showSuccess('格式化功能仅支持 JSON');
-  }
-};
-
-/**
- * 格式化 JSON
- * @description 格式化指定侧的 JSON 代码
- * @param {'left' | 'right'} side - 要格式化的一侧
- */
-const formatJson = (side: 'left' | 'right'): void => {
-  const code = side === 'left' ? oldCode.value : newCode.value;
-  try {
-    const trimmed = code.trim();
-    if (!trimmed) {
-      showError('没有可格式化的内容');
-      return;
-    }
-    const parsed = JSON.parse(trimmed);
-    const formatted = JSON.stringify(parsed, null, 2);
-    if (side === 'left') {
-      oldCode.value = formatted;
-    } else {
-      newCode.value = formatted;
-    }
-    showSuccess('JSON 格式化成功!');
-  } catch (e) {
-    showError('JSON 格式错误：' + (e as Error).message);
+    showError('格式化失败，请检查代码是否有语法错误');
   }
 };
 
@@ -722,7 +644,6 @@ const formatJson = (side: 'left' | 'right'): void => {
 
 /**
  * 复制左侧代码
- * @description 将左侧代码复制到剪贴板
  */
 const copyLeftCode = (): void => {
   copyToClipboard(oldCode.value);
@@ -730,7 +651,6 @@ const copyLeftCode = (): void => {
 
 /**
  * 复制右侧代码
- * @description 将右侧代码复制到剪贴板
  */
 const copyRightCode = (): void => {
   copyToClipboard(newCode.value);
@@ -738,8 +658,7 @@ const copyRightCode = (): void => {
 
 /**
  * 复制到剪贴板
- * @description 将文本复制到剪贴板
- * @param {string} text - 要复制的文本
+ * @param text - 要复制的文本
  */
 const copyToClipboard = async (text: string): Promise<void> => {
   try {
@@ -756,7 +675,6 @@ const copyToClipboard = async (text: string): Promise<void> => {
 
 /**
  * 粘贴到左侧
- * @description 从剪贴板读取文本并填充到左侧输入框
  */
 const pasteToLeft = async (): Promise<void> => {
   try {
@@ -770,7 +688,6 @@ const pasteToLeft = async (): Promise<void> => {
 
 /**
  * 粘贴到右侧
- * @description 从剪贴板读取文本并填充到右侧输入框
  */
 const pasteToRight = async (): Promise<void> => {
   try {
@@ -788,7 +705,6 @@ const pasteToRight = async (): Promise<void> => {
 
 /**
  * 清空左侧代码
- * @description 清空左侧输入框
  */
 const clearLeftCode = (): void => {
   oldCode.value = '';
@@ -796,7 +712,6 @@ const clearLeftCode = (): void => {
 
 /**
  * 清空右侧代码
- * @description 清空右侧输入框
  */
 const clearRightCode = (): void => {
   newCode.value = '';
@@ -808,7 +723,6 @@ const clearRightCode = (): void => {
 
 /**
  * 加载左侧文件
- * @description 触发左侧文件输入点击
  */
 const loadLeftFile = (): void => {
   leftFileInput.value?.click();
@@ -816,7 +730,6 @@ const loadLeftFile = (): void => {
 
 /**
  * 加载右侧文件
- * @description 触发右侧文件输入点击
  */
 const loadRightFile = (): void => {
   rightFileInput.value?.click();
@@ -824,8 +737,7 @@ const loadRightFile = (): void => {
 
 /**
  * 处理左侧文件上传
- * @description 读取上传的文件并填充到左侧输入框
- * @param {Event} event - 文件上传事件
+ * @param event - 文件上传事件
  */
 const handleLeftFileUpload = (event: Event): void => {
   handleFileUpload(event, 'left');
@@ -833,8 +745,7 @@ const handleLeftFileUpload = (event: Event): void => {
 
 /**
  * 处理右侧文件上传
- * @description 读取上传的文件并填充到右侧输入框
- * @param {Event} event - 文件上传事件
+ * @param event - 文件上传事件
  */
 const handleRightFileUpload = (event: Event): void => {
   handleFileUpload(event, 'right');
@@ -842,9 +753,8 @@ const handleRightFileUpload = (event: Event): void => {
 
 /**
  * 处理文件上传
- * @description 读取上传的文件并填充到指定侧的输入框
- * @param {Event} event - 文件上传事件
- * @param {'left' | 'right'} side - 要填充的一侧
+ * @param event - 文件上传事件
+ * @param side - 要填充的一侧
  */
 const handleFileUpload = (event: Event, side: 'left' | 'right'): void => {
   const target = event.target as HTMLInputElement;
@@ -873,7 +783,6 @@ const handleFileUpload = (event: Event, side: 'left' | 'right'): void => {
 
 /**
  * 更新最后更新时间
- * @description 更新最后更新时间为当前时间
  */
 const updateLastUpdateTime = (): void => {
   const now = new Date();
@@ -883,45 +792,27 @@ const updateLastUpdateTime = (): void => {
   lastUpdateTime.value = `${hours}:${minutes}:${seconds}`;
 };
 
-/**
- * 更新 Diff 最大高度
- * @description 根据可用空间计算并更新 Diff 区域的最大高度
- */
-const updateDiffMaxHeight = (): void => {
-  nextTick(() => {
-    const diffSection = document.querySelector('.diff-section-full');
-    if (diffSection) {
-      const headerHeight = 50;
-      const availableHeight = diffSection.clientHeight - headerHeight;
-      diffMaxHeight.value = Math.max(availableHeight, 200) + 'px';
-    }
-  });
-};
-
 // ====================================
 // Toast 方法
 // ====================================
 
 /**
  * 显示错误消息
- * @description 显示错误类型的 Toast
- * @param {string} message - 错误消息
+ * @param message - 错误消息
  */
 const showError = (message: string): void => {
-  console.log(toastContainer.value);
   toastContainer.value?.showToast(message, 'error');
 };
 
 /**
  * 显示成功消息
- * @description 显示成功类型的 Toast
- * @param {string} message - 成功消息
+ * @param message - 成功消息
  */
 const showSuccess = (message: string): void => {
-  console.log(toastContainer);
   toastContainer.value?.showToast(message, 'success');
 };
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
+@use 'CodeDiffApp' as *;
 </style>

@@ -10,9 +10,10 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import type { PiniaPluginContext } from 'pinia';
-import { createChromeStorageAdapter } from './adapters/chromeStorageAdapter';
+import { createChromeStorageAdapter, createStorageSync } from './adapters/chromeStorageAdapter';
 import { getDefaultUiSettings } from '../tools/mbox-json/utils/settingsConverter';
-import type { UiSettings } from '../tools/mbox-json/types';
+import type { UiSettings, HistoryRecord, FavoriteRecord } from '../tools/mbox-json/types';
+import { HISTORY_CONFIG, generatePreview, generateRecordId, generateContentHash } from '../tools/mbox-json/types';
 
 export const useJsonStore = defineStore('json', () => {
   // ====================================
@@ -24,6 +25,24 @@ export const useJsonStore = defineStore('json', () => {
    * 使用 UiSettings 接口，不包含 Infinity 值
    */
   const settings = ref<UiSettings>(getDefaultUiSettings());
+
+  /**
+   * 历史记录列表
+   * 存储用户最近查看或编辑的JSON数据
+   */
+  const historyRecords = ref<HistoryRecord[]>([]);
+
+  /**
+   * 收藏记录列表
+   * 存储用户手动收藏的JSON数据
+   */
+  const favoriteRecords = ref<FavoriteRecord[]>([]);
+
+  /**
+   * 是否已初始化监听器
+   * 用于确保只添加一次 chrome.storage 监听器
+   */
+  let isListenerInitialized = false;
 
   // ====================================
   // 计算属性
@@ -57,14 +76,323 @@ export const useJsonStore = defineStore('json', () => {
   };
 
   // ====================================
+  // 历史记录管理方法
+  // ====================================
+
+  /**
+   * 添加历史记录
+   * 如果数据已存在则更新使用时间和次数并移到最前面，否则创建新记录
+   * 同时同步更新收藏中相同数据的统计信息
+   *
+   * 性能特征：
+   * - 时间复杂度 O(n)，n 为历史记录数量（最多30条）
+   * - 使用 contentHash 进行去重，效率高
+   * - 数据量超过 MAX_DATA_SIZE (512KB) 时静默不记录（自动行为，不抛错）
+   *
+   * 异常数据处理：
+   * - 空数据或只有空白字符 → 不记录
+   * - 非标准 JSON → 仍然可以保存原始字符串
+   * - 包含特殊字符 → 正常存储
+   *
+   * @param data - JSON数据字符串
+   */
+  const addHistoryRecord = (data: string): void => {
+    if (!data || !data.trim()) {
+      return;
+    }
+
+    if (new Blob([data]).size > HISTORY_CONFIG.MAX_DATA_SIZE) {
+      return;
+    }
+
+    const contentHash = generateContentHash(data);
+    const existingIndex = historyRecords.value.findIndex(
+      (record) => record.contentHash === contentHash
+    );
+
+    const now = Date.now();
+
+    if (existingIndex !== -1) {
+      const record = { ...historyRecords.value[existingIndex] };
+      record.lastUsedAt = now;
+      record.useCount++;
+      historyRecords.value.splice(existingIndex, 1);
+      historyRecords.value.unshift(record);
+
+      // 同步更新收藏中相同数据的统计
+      const favoriteIndex = favoriteRecords.value.findIndex(r => r.contentHash === contentHash);
+      if (favoriteIndex !== -1) {
+        const favRecord = { ...favoriteRecords.value[favoriteIndex] };
+        favRecord.lastUsedAt = now;
+        favRecord.useCount++;
+        favoriteRecords.value.splice(favoriteIndex, 1);
+        favoriteRecords.value.unshift(favRecord);
+      }
+    } else {
+      const newRecord: HistoryRecord = {
+        id: generateRecordId(),
+        data,
+        preview: generatePreview(data),
+        contentHash,
+        createdAt: now,
+        lastUsedAt: now,
+        useCount: 1,
+        dataSize: new Blob([data]).size,
+      };
+      historyRecords.value.unshift(newRecord);
+
+      if (historyRecords.value.length > HISTORY_CONFIG.MAX_HISTORY_RECORDS) {
+        historyRecords.value.pop();
+      }
+    }
+  };
+
+  /**
+   * 删除历史记录
+   * @param id - 要删除的记录ID
+   */
+  const removeHistoryRecord = (id: string): void => {
+    const index = historyRecords.value.findIndex((record) => record.id === id);
+    if (index !== -1) {
+      historyRecords.value.splice(index, 1);
+    }
+  };
+
+  /**
+   * 清空所有历史记录
+   */
+  const clearHistory = (): void => {
+    historyRecords.value = [];
+  };
+
+  /**
+   * 重命名历史记录
+   * @param id - 要重命名的记录ID
+   * @param newName - 新的名称
+   */
+  const renameHistoryRecord = (id: string, newName: string): void => {
+    const index = historyRecords.value.findIndex((record) => record.id === id);
+    if (index !== -1) {
+      historyRecords.value[index].name = newName;
+    }
+  };
+
+  // ====================================
+  // 收藏记录管理方法
+  // ====================================
+
+  /**
+   * 添加收藏记录
+   * 支持去重检测，如果相同数据已收藏过则返回重复信息
+   *
+   * @param name - 用户自定义名称
+   * @param data - JSON数据字符串
+   * @returns 添加结果对象
+   *   - success: 是否成功
+   *   - isDuplicate: 是否为重复数据
+   *   - duplicateName: 重复时的旧名称（仅 isDuplicate=true 时有值）
+   */
+  const addFavorite = (name: string, data: string): { 
+    success: boolean; 
+    isDuplicate: boolean; 
+    duplicateName?: string 
+  } => {
+    if (!data || !data.trim()) {
+      return { success: false, isDuplicate: false };
+    }
+
+    if (!name || !name.trim()) {
+      return { success: false, isDuplicate: false };
+    }
+
+    if (new Blob([data]).size > HISTORY_CONFIG.MAX_DATA_SIZE) {
+      return { success: false, isDuplicate: false };
+    }
+
+    if (favoriteRecords.value.length >= HISTORY_CONFIG.MAX_FAVORITE_RECORDS) {
+      return { success: false, isDuplicate: false };
+    }
+
+    const contentHash = generateContentHash(data);
+    
+    const existingIndex = favoriteRecords.value.findIndex(
+      (record) => record.contentHash === contentHash
+    );
+
+    if (existingIndex !== -1) {
+      return { 
+        success: true, 
+        isDuplicate: true, 
+        duplicateName: favoriteRecords.value[existingIndex].name 
+      };
+    }
+
+    const now = Date.now();
+    const newRecord: FavoriteRecord = {
+      id: generateRecordId(),
+      name,
+      data,
+      preview: generatePreview(data),
+      contentHash,
+      createdAt: now,
+      lastUsedAt: now,
+      useCount: 1,
+      dataSize: new Blob([data]).size,
+    };
+    favoriteRecords.value.unshift(newRecord);
+    return { success: true, isDuplicate: false };
+  };
+
+  /**
+   * 更新已存在的收藏记录（用于覆盖重复收藏）
+   * 同时同步更新历史记录中相同数据的统计信息
+   * @param name - 新的名称
+   * @param data - JSON数据字符串
+   */
+  const updateExistingFavorite = (name: string, data: string): void => {
+    const contentHash = generateContentHash(data);
+    const now = Date.now();
+    
+    const existingIndex = favoriteRecords.value.findIndex(
+      (record) => record.contentHash === contentHash
+    );
+
+    if (existingIndex !== -1) {
+      const record = { ...favoriteRecords.value[existingIndex] };
+      record.name = name;
+      record.lastUsedAt = now;
+      record.useCount++;
+      favoriteRecords.value.splice(existingIndex, 1);
+      favoriteRecords.value.unshift(record);
+
+      // 同步更新历史记录中相同数据的统计
+      const historyIndex = historyRecords.value.findIndex(r => r.contentHash === contentHash);
+      if (historyIndex !== -1) {
+        const histRecord = { ...historyRecords.value[historyIndex] };
+        histRecord.lastUsedAt = now;
+        histRecord.useCount++;
+        historyRecords.value.splice(historyIndex, 1);
+        historyRecords.value.unshift(histRecord);
+      }
+    }
+  };
+
+  /**
+   * 删除收藏记录
+   * @param id - 要删除的记录ID
+   */
+  const removeFavorite = (id: string): void => {
+    const index = favoriteRecords.value.findIndex((record) => record.id === id);
+    if (index !== -1) {
+      favoriteRecords.value.splice(index, 1);
+    }
+  };
+
+  /**
+   * 重命名收藏记录
+   * @param id - 要重命名的记录ID
+   * @param newName - 新名称
+   */
+  const renameFavorite = (id: string, newName: string): void => {
+    const record = favoriteRecords.value.find((record) => record.id === id);
+    if (record) {
+      record.name = newName;
+    }
+  };
+
+  /**
+   * 增加使用次数
+   * 用于从历史记录或收藏恢复数据时更新使用统计
+   * 同时更新历史记录和收藏中具有相同 contentHash 的记录
+   * @param id - 记录ID
+   * @param type - 记录类型：'history' 或 'favorite'
+   */
+  const incrementUseCount = (id: string, type: 'history' | 'favorite'): void => {
+    const sourceRecords = type === 'history' ? historyRecords.value : favoriteRecords.value;
+    const sourceIndex = sourceRecords.findIndex(r => r.id === id);
+    
+    if (sourceIndex === -1) return;
+    
+    const sourceRecord = sourceRecords[sourceIndex];
+    const contentHash = sourceRecord.contentHash;
+    const now = Date.now();
+
+    // 更新历史记录中匹配的记录
+    const historyIndex = historyRecords.value.findIndex(r => r.contentHash === contentHash);
+    if (historyIndex !== -1) {
+      const record = { ...historyRecords.value[historyIndex] };
+      record.useCount++;
+      record.lastUsedAt = now;
+      historyRecords.value.splice(historyIndex, 1);
+      historyRecords.value.unshift(record);
+    }
+
+    // 更新收藏中匹配的记录
+    const favoriteIndex = favoriteRecords.value.findIndex(r => r.contentHash === contentHash);
+    if (favoriteIndex !== -1) {
+      const record = { ...favoriteRecords.value[favoriteIndex] };
+      record.useCount++;
+      record.lastUsedAt = now;
+      favoriteRecords.value.splice(favoriteIndex, 1);
+      favoriteRecords.value.unshift(record);
+    }
+  };
+
+  // ====================================
+  // 跨页面同步监听器
+  // ====================================
+
+  /**
+   * 初始化存储同步监听器
+   * 监听 chrome.storage.local 中 'json' 键的变化
+   * 当其他页面修改数据时，自动同步到当前页面
+   */
+  const initializeListeners = (): void => {
+    if (isListenerInitialized) {
+      return;
+    }
+
+    createStorageSync({
+      key: 'json',
+      area: 'local',
+      onSync: (newValue) => {
+        if (newValue && typeof newValue === 'object') {
+          const data = newValue as { historyRecords?: HistoryRecord[]; favoriteRecords?: FavoriteRecord[] };
+          if (data.historyRecords) {
+            historyRecords.value = data.historyRecords;
+          }
+          if (data.favoriteRecords) {
+            favoriteRecords.value = data.favoriteRecords;
+          }
+        }
+      }
+    });
+
+    isListenerInitialized = true;
+  };
+
+  initializeListeners();
+
+  // ====================================
   // 返回状态和方法
   // ====================================
 
   return {
     settings,
+    historyRecords,
+    favoriteRecords,
     deepDisplay,
     collapsedNodeLengthDisplay,
     resetSettings,
+    addHistoryRecord,
+    removeHistoryRecord,
+    renameHistoryRecord,
+    clearHistory,
+    addFavorite,
+    updateExistingFavorite,
+    removeFavorite,
+    renameFavorite,
+    incrementUseCount,
   };
 }, {
   persist: {
@@ -81,9 +409,9 @@ export const useJsonStore = defineStore('json', () => {
 
     /**
      * 选择性持久化
-     * 只持久化 settings 字段
+     * 持久化 settings、historyRecords、favoriteRecords 字段
      */
-    pick: ['settings'],
+    pick: ['settings', 'historyRecords', 'favoriteRecords'],
     /**
      * 持久化后钩子
      * ctx 参数是 PiniaPluginContext 对象，包含 pinia、app、store、options

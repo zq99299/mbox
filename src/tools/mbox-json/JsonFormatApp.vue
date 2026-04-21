@@ -6,6 +6,7 @@
         <div class="title-text">
           <div class="title-main">
             JSON Formatter
+            <span class="version-badge">v{{ metadata.version }}</span>
           </div>
           <div class="title-sub">
             格式化 · 压缩 · 树形视图
@@ -13,6 +14,11 @@
         </div>
       </div>
       <div class="actions">
+        <div class="btn-group">
+          <button class="btn" @click="toggleHistoryPanel">
+            📚 历史
+          </button>
+        </div>
         <div class="btn-group">
           <div class="sample-btn-wrapper">
             <button class="btn" @click="toggleSampleMenu">
@@ -32,12 +38,15 @@
           </div>
         </div>
         <div class="btn-group">
+          <button class="btn" title="更新日志" @click="showWhatsNew">
+            📋 更新
+          </button>
           <button class="btn" @click="themeStore.toggleTheme">
             <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
           </button>
           <button class="btn" title="设置" @click="toggleSettings">
-            ⚙️
+            ⚙️ 设置
           </button>
         </div>
       </div>
@@ -90,7 +99,7 @@
             @change="handleFileUpload"
           >
         </div>
-        <textarea id="json-input" v-model="jsonInput" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
+        <textarea id="json-input" ref="jsonTextarea" v-model="jsonInput" spellcheck="false" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
       </div>
       <div id="resizer" class="resizer" @mousedown="startResize" />
       <div id="rightPanel" class="panel">
@@ -124,6 +133,14 @@
             <button class="icon-btn" title="复制树形为JSON" @click="copyResult">
               📋 复制JSON
             </button>
+            <button 
+              v-if="isValidJson && jsonInput.trim()" 
+              class="icon-btn" 
+              title="收藏当前数据"
+              @click="showFavoriteInputDialog"
+            >
+              ⭐ 收藏
+            </button>
           </div>
         </div>
         <div id="jsonOutput" class="json-output">
@@ -135,6 +152,7 @@
           </div>
           <vue-json-pretty
             v-if="parsedData && !isLoading"
+            ref="jsonPrettyRef"
             :data="parsedData"
             :indent="jsonSettings.indent"
             :show-line="jsonSettings.showLine"
@@ -168,9 +186,10 @@
               </span>
               <span v-else>{{ defaultValue }}</span>
             </template>
-            <template #renderNodeActions="{ node }">
-              <div v-if="selectedNode === node.path" class="node-actions-container">
+            <template #renderNodeActions="{ node, expandAll, collapseAll, expandToLevel }">
+              <div v-if="selectedNode === node.path && shouldShowNodeActions(node)" class="node-actions-container">
                 <div class="btn-group" style="margin-left: 12px;">
+                  <!-- 直接显示的复制按钮 -->
                   <button
                     v-if="node.key"
                     class="icon-btn"
@@ -182,17 +201,28 @@
                   <button class="icon-btn" title="复制值" @click.stop="copyNodeValue(node)">
                     📋 复制值
                   </button>
-                  <button class="icon-btn" title="复制路径" @click.stop="copyNodePath(node)">
-                    📋 复制路径
-                  </button>
-                  <button
-                    v-if="node.key"
-                    class="icon-btn"
-                    title="删除节点"
-                    @click.stop="deleteNode(node)"
-                  >
-                    🗑️ 删除节点
-                  </button>
+                  
+                  <!-- 折叠/展开下拉菜单 -->
+                  <DropdownMenu
+                    v-if="hasCollapsibleChildren(node)"
+                    icon="📂"
+                    label="折叠/展开"
+                    title="折叠或展开子节点"
+                    trigger="hover"
+                    :items="getExpandCollapseMenuItems(node, expandAll, collapseAll, expandToLevel)"
+                  />
+                  
+                  <!-- 分隔符 -->
+                  <div class="btn-divider" />
+                  
+                  <!-- 更多操作下拉菜单 -->
+                  <DropdownMenu
+                    icon="⋯"
+                    label="更多"
+                    title="更多操作"
+                    trigger="hover"
+                    :items="getMoreMenuItems(node)"
+                  />
                 </div>
               </div>
             </template>
@@ -208,22 +238,101 @@
     />
     <div class="settings-overlay" :class="{ 'open': showSettings }" @click="toggleSettings" />
 
-    <toast-container ref="toastContainer" />
+    <!-- Toast 容器（普通消息） -->
+    <ToastContainer ref="toastContainer" />
+
+    <!-- CodeErrorPanel（格式化错误） -->
+    <CodeErrorPanel
+      v-if="codeErrorConfig"
+      :error="codeErrorConfig"
+      @close="codeErrorConfig = null"
+    />
+    
+    <!-- 历史记录面板 -->
+    <HistoryPanel 
+      :is-open="showHistoryPanel" 
+      @close="showHistoryPanel = false"
+      @restore="handleRestoreFromHistory"
+    />
+
+    <!-- 收藏名称输入对话框 -->
+    <div
+      v-if="showFavoriteDialog"
+      class="favorite-dialog-overlay"
+      :class="{ 'open': showFavoriteDialog }"
+      @click="cancelFavorite"
+    >
+      <div class="favorite-dialog" @click.stop>
+        <h3>⭐ 收藏 JSON 数据</h3>
+        <input 
+          v-model="favoriteName" 
+          type="text" 
+          placeholder="请输入收藏名称..."
+          autofocus
+          @keyup.enter="confirmFavorite"
+        >
+        <div class="dialog-actions">
+          <button class="btn btn-cancel" @click="cancelFavorite">
+            取消
+          </button>
+          <button class="btn btn-confirm" @click="confirmFavorite">
+            确认
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 重复收藏确认对话框 -->
+    <div
+      v-if="showDuplicateConfirmDialog"
+      class="favorite-dialog-overlay duplicate-confirm-overlay"
+      :class="{ 'open': showDuplicateConfirmDialog }"
+      @click="cancelDuplicateFavorite"
+    >
+      <div class="favorite-dialog duplicate-confirm-dialog" @click.stop>
+        <h3>⚠️ 检测到重复收藏</h3>
+        <p class="duplicate-warning-text">
+          该数据已收藏过，旧名称为：<strong>"{{ duplicateOldName }}"</strong>
+        </p>
+        <p class="duplicate-question-text">
+          是否使用新名称 <strong>"{{ favoriteName }}"</strong> 覆盖旧收藏？
+        </p>
+        <div class="dialog-actions">
+          <button class="btn btn-cancel" @click="cancelDuplicateFavorite">
+            取消（保留原收藏）
+          </button>
+          <button class="btn btn-confirm btn-confirm-warning" @click="confirmDuplicateFavorite">
+            确认覆盖
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <WhatsNew ref="whatsNewRef" :tool-metadata="metadata" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed } from 'vue';
-import VueJsonPretty from 'vue-json-pretty';
-import 'vue-json-pretty/lib/styles.css';
+import { ref, watch, onMounted, onBeforeUnmount, nextTick, computed, useTemplateRef } from 'vue';
+import VueJsonPretty from '@zhuqiang/vue-json-pretty';
+import '@zhuqiang/vue-json-pretty/lib/styles.css';
 import SettingsPanel from './SettingsPanel.vue';
+import HistoryPanel from './HistoryPanel.vue';
 import ToastContainer from '../../components/ToastContainer/index.vue';
+import CodeErrorPanel from '../../components/CodeErrorPanel/index.vue';
+import type { CodeErrorConfig } from '../../components/CodeErrorPanel/types';
 import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.vue';
+import DropdownMenu from '../../components/DropdownMenu/index.vue';
+import type { DropdownMenuItem } from '../../components/DropdownMenu/types';
+import WhatsNew from '../../components/WhatsNew/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { uiSettingsToModelValue } from './utils/settingsConverter';
+import { generateSampleData } from './utils/sampleDataGenerator';
 import type { ModelValue, SortOrder, JsonNode } from './types';
 import { useJsonStore } from '../../stores/jsonStore';
 import { useThemeStore } from '../../stores/themeStore';
+import { metadata } from './metadata';
+import { formatCode } from '../../utils/formatters';
 
 /**
  * JSON 格式化应用组件
@@ -240,6 +349,15 @@ defineOptions({
 
 const jsonStore = useJsonStore();
 const themeStore = useThemeStore();
+
+// ====================================
+// 组件引用
+// ====================================
+
+/**
+ * WhatsNew 组件引用
+ */
+const whatsNewRef = ref<InstanceType<typeof WhatsNew> | null>(null);
 
 // ====================================
 // 响应式状态
@@ -368,9 +486,49 @@ const inputPanelHeaderRightRef = ref<HTMLElement | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null);
 
 /**
- * Toast 容器引用
+ * VueJsonPretty 组件引用
+ */
+const jsonPrettyRef = ref<InstanceType<typeof VueJsonPretty> | null>(null);
+
+/**
+ * JSON 输入 textarea 引用
+ */
+const jsonTextarea = useTemplateRef<HTMLTextAreaElement>('jsonTextarea');
+
+/**
+ * Toast 容器引用（普通消息）
  */
 const toastContainer = ref<InstanceType<typeof ToastContainer> | null>(null);
+
+/**
+ * CodeErrorPanel 配置（格式化错误）
+ */
+const codeErrorConfig = ref<CodeErrorConfig | null>(null);
+
+/**
+ * 是否显示历史记录面板
+ */
+const showHistoryPanel = ref<boolean>(false);
+
+/**
+ * 是否显示收藏名称输入对话框
+ */
+const showFavoriteDialog = ref<boolean>(false);
+
+/**
+ * 收藏名称输入
+ */
+const favoriteName = ref<string>('');
+
+/**
+ * 是否显示重复收藏确认对话框
+ */
+const showDuplicateConfirmDialog = ref<boolean>(false);
+
+/**
+ * 重复收藏的旧名称（用于提示用户）
+ */
+const duplicateOldName = ref<string>('');
 
 /**
  * 是否正在自动格式化（防止递归）
@@ -537,7 +695,12 @@ const toggleSettings = (): void => {
   showSettings.value = !showSettings.value;
 };
 
-
+/**
+ * 显示更新日志弹窗
+ */
+const showWhatsNew = (): void => {
+  whatsNewRef.value?.show();
+};
 
 /**
  * 检查是否为 URL
@@ -671,6 +834,7 @@ const displayJsonResult = (formatted: string): void => {
     arrayCount.value = arrCount;
     
     updateLastUpdateTime();
+    jsonStore.addHistoryRecord(formatted);
     showSuccess('JSON格式化成功!');
     
     nextTick(() => {
@@ -768,8 +932,9 @@ const toggleSortMenu = (): void => {
 
 /**
  * 格式化输入
+ * 使用 Prettier 格式化 JSON，提供更友好的错误信息
  */
-const formatInput = (): void => {
+const formatInput = async (): Promise<void> => {
   try {
     const input = jsonInput.value.trim();
     if (!input) {
@@ -777,13 +942,75 @@ const formatInput = (): void => {
       return;
     }
     
-    const parsed = JSON.parse(input);
-    jsonInput.value = JSON.stringify(parsed, null, 2);
-    updateLastUpdateTime();
-    showSuccess('JSON格式化成功!');
+    const result = await formatCode(input, 'json');
+    console.log('格式化结果:', result);
+    
+    if (result.success && result.code) {
+      jsonInput.value = result.code;
+      updateLastUpdateTime();
+      showSuccess('JSON格式化成功!');
+      codeErrorConfig.value = null;
+    } else if (result.error) {
+      const error = result.error;
+      codeErrorConfig.value = {
+        title: 'JSON 格式化失败',
+        message: error.message,
+        errorLine: error.line,
+        errorColumn: error.column,
+        codeSnippet: error.codeSnippet,
+        suggestion: error.suggestion,
+        rawError: error.rawError,
+        action: error.line ? {
+          label: '定位错误',
+          onClick: () => {
+            scrollToErrorLine(error.line!, error.column);
+          },
+        } : undefined,
+      };
+    }
   } catch (e) {
     showError('JSON格式错误：' + (e as Error).message);
   }
+};
+
+/**
+ * 滚动到错误位置
+ * @param line - 行号
+ * @param column - 列号（可选）
+ */
+const scrollToErrorLine = (line: number, column?: number): void => {
+  const textarea = jsonTextarea.value;
+  if (!textarea) return;
+
+  const lines = jsonInput.value.split('\n');
+  if (line < 1 || line > lines.length) return;
+
+  // 计算目标行的起始位置
+  let lineStartPosition = 0;
+  for (let i = 0; i < line - 1; i++) {
+    lineStartPosition += lines[i].length + 1; // +1 for newline
+  }
+
+  const lineContent = lines[line - 1];
+  textarea.focus();
+
+  // 如果有列号，选中错误位置附近的字符
+  if (column && column > 0) {
+    const selectRange = 20; // 选中错误位置前后各20个字符
+    const errorPosition = lineStartPosition + column - 1;
+    const startSelect = Math.max(lineStartPosition, errorPosition - selectRange);
+    const endSelect = Math.min(lineStartPosition + lineContent.length, errorPosition + selectRange);
+    
+    textarea.setSelectionRange(startSelect, endSelect);
+  } else {
+    // 没有列号时，选中整行
+    textarea.setSelectionRange(lineStartPosition, lineStartPosition + lineContent.length);
+  }
+
+  // 滚动到可见区域
+  const lineHeight = 20; // 估计的行高
+  const scrollTop = (line - 1) * lineHeight - textarea.clientHeight / 2;
+  textarea.scrollTop = Math.max(0, scrollTop);
 };
 
 /**
@@ -923,128 +1150,6 @@ const loadSampleData = (type: string): void => {
   jsonInput.value = sampleData;
   showSampleMenu.value = false;
   showSuccess('示例数据已加载!');
-};
-
-/**
- * 生成示例数据
- * @param {string} type - 示例数据类型
- * @returns {string} 示例 JSON 数据
- */
-const generateSampleData = (type: string): string => {
-  switch (type) {
-    case 'simple':
-      return JSON.stringify({
-        BigIntSupported: '995815895020119788889',  // bigInt 待支持，数字后面增加 n
-        date: '20180322',
-        url: 'https://www.baidu.com?wd=fehelper',
-        img: 'http://gips0.baidu.com/it/u=1490237218,4115737545&fm=3028&app=3028&f=JPEG&fmt=auto?w=1280&h=720',
-        message: 'Success !',
-        status: 200,
-        city: '北京',
-        count: 632,
-        isActive: true,
-        isAdmin: false,
-        nullable: null,
-        negativeNumber: -123,
-        decimalNumber: 3.14159,
-        emptyArray: [],
-        emptyObject: {},
-        hobbies: ['reading', 'gaming', 'hiking'],
-        specialChars: 'Hello\nWorld\t!@#$%^&*()',
-        longString: 'This is a very long string that demonstrates how JSON tree handles long text content. It should wrap properly and be easy to read.',
-        address: {
-          street: '123 Main St',
-          city: 'New York',
-          country: 'USA',
-          coordinates: {
-            latitude: 40.7128,
-            longitude: -74.0060
-          }
-        }
-      }, null, 2);
-    
-    case 'nested':
-      return JSON.stringify({
-        company: 'Tech Corp',
-        established: 2010,
-        isPublic: true,
-        annualRevenue: 1500000000,
-        negativeRevenue: -1000000,
-        decimalRevenue: 1500000000.50,
-        employees: [
-          {
-            id: 1,
-            name: 'Alice Smith',
-            position: 'Software Engineer',
-            department: 'Engineering',
-            salary: 120000,
-            hourlyRate: 58.67,
-            isFullTime: true,
-            isRemote: false,
-            contact: {
-              email: 'alice@techcorp.com',
-              phone: '555-1234',
-              address: {
-                street: '456 Oak Ave',
-                city: 'San Francisco',
-                country: 'USA',
-                zipCode: '94107',
-                coordinates: {
-                  latitude: 37.7749,
-                  longitude: -122.4194
-                }
-              }
-            },
-            skills: ['JavaScript', 'React', 'Node.js'],
-            certifications: null,
-            emptyCertifications: [],
-            projects: [
-              {
-                name: 'Website Redesign',
-                status: 'completed',
-                budget: 50000,
-                timeline: {
-                  start: '2023-01-01',
-                  end: '2023-03-15'
-                },
-                metadata: {}
-              },
-              {
-                name: 'Mobile App Development',
-                status: 'in-progress',
-                budget: 100000,
-                timeline: {
-                  start: '2023-04-01',
-                  end: '2023-09-30'
-                }
-              }
-            ]
-          }
-        ],
-        departments: ['Engineering', 'Marketing', 'Finance', 'HR'],
-        emptyDepartments: [],
-        headquarters: {
-          location: 'San Francisco',
-          building: 'Tech Tower',
-          floors: 20,
-          capacity: 1500,
-          isHeadquarters: true,
-          address: {
-            street: '100 Market St',
-            city: 'San Francisco',
-            country: 'USA',
-            zipCode: '94105',
-            coordinates: {
-              latitude: 37.7937,
-              longitude: -122.3952
-            }
-          }
-        }
-      }, null, 2);
-    
-    default:
-      return '';
-  }
 };
 
 /**
@@ -1407,6 +1512,274 @@ const deleteNode = (node: JsonNode): void => {
   } catch (error) {
     showError('删除失败：' + (error as Error).message);
   }
+};
+
+/**
+ * 判断节点是否有可折叠的子节点
+ * @param {JsonNode} node - 节点数据
+ * @returns {boolean} 是否有可折叠的子节点
+ */
+const hasCollapsibleChildren = (node: JsonNode): boolean => {
+  if (node.type !== 'objectStart' && node.type !== 'arrayStart') {
+    return false;
+  }
+  
+  if (!jsonPrettyRef.value) {
+    return false;
+  }
+  
+  try {
+    const component = jsonPrettyRef.value as InstanceType<typeof VueJsonPretty> & {
+      getChildrenPaths: (path: string, depth?: number) => string[];
+    };
+    const childrenPaths = component.getChildrenPaths(node.path, 1) || [];
+    return childrenPaths.length > 0;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * 判断是否应该在当前节点显示操作栏
+ * 只在节点的开始位置显示，不在结束位置显示
+ * @param {JsonNode} node - 节点数据
+ * @returns {boolean} 是否显示操作栏
+ */
+const shouldShowNodeActions = (node: JsonNode): boolean => {
+  if (node.type === 'objectEnd' || node.type === 'arrayEnd') {
+    return false;
+  }
+  
+  return true;
+};
+
+/**
+ * 获取折叠/展开菜单项配置
+ */
+const getExpandCollapseMenuItems = (
+  node: JsonNode,
+  expandAll: (level?: number, cascade?: boolean) => void,
+  collapseAll: (level?: number, cascade?: boolean) => void,
+  expandToLevel: (level: number) => void
+): DropdownMenuItem[] => {
+  return [
+    {
+      id: 'expand-all',
+      icon: '⏬',
+      label: '展开所有',
+      title: '展开所有子节点',
+      action: () => expandAll()
+    },
+    {
+      id: 'collapse-all',
+      icon: '⏫',
+      label: '折叠所有',
+      title: '折叠所有子节点',
+      action: () => collapseAll()
+    },
+    {
+      id: 'divider-3',
+      label: '',
+      divider: true
+    },
+    {
+      id: 'expand-level-1',
+      icon: '🔽',
+      label: '展开前1级',
+      title: '展开前 1 级子节点',
+      action: () => expandToLevel(1)
+    },
+    {
+      id: 'collapse-level-1',
+      icon: '🔼',
+      label: '折叠第1级',
+      title: '折叠第 1 级子节点',
+      action: () => collapseAll(1, false)
+    },
+    {
+      id: 'divider-1',
+      label: '',
+      divider: true
+    },
+    {
+      id: 'expand-level-2',
+      icon: '🔽',
+      label: '展开前2级',
+      title: '展开前 2 级子节点',
+      action: () => expandToLevel(2)
+    },
+    {
+      id: 'collapse-level-2',
+      icon: '🔼',
+      label: '折叠第2级',
+      title: '折叠第 2 级子节点',
+      action: () => collapseAll(2, false)
+    },
+    {
+      id: 'divider-2',
+      label: '',
+      divider: true
+    },
+    {
+      id: 'expand-level-3',
+      icon: '🔽',
+      label: '展开前3级',
+      title: '展开前 3 级子节点',
+      action: () => expandToLevel(3)
+    },
+    {
+      id: 'collapse-level-3',
+      icon: '🔼',
+      label: '折叠第3级',
+      title: '折叠第 3 级子节点',
+      action: () => collapseAll(3, false)
+    }
+  ];
+};
+
+/**
+ * 获取"更多"菜单项配置
+ */
+const getMoreMenuItems = (node: JsonNode): DropdownMenuItem[] => {
+  const items: DropdownMenuItem[] = [
+    {
+      id: 'copy-path',
+      icon: '📋',
+      label: '复制路径',
+      title: '复制节点的完整路径',
+      visible: true,
+      action: () => copyNodePath(node)
+    }
+  ];
+  
+  if (node.key) {
+    items.push(
+      {
+        id: 'divider',
+        label: '',
+        divider: true,
+        visible: true
+      },
+      {
+        id: 'delete',
+        icon: '🗑️',
+        label: '删除节点',
+        title: '删除当前节点',
+        danger: true,
+        visible: true,
+        action: () => deleteNode(node)
+      }
+    );
+  }
+  
+  return items;
+};
+
+/**
+ * 切换历史记录面板
+ */
+const toggleHistoryPanel = (): void => {
+  showHistoryPanel.value = !showHistoryPanel.value;
+};
+
+/**
+ * 显示收藏对话框
+ */
+const showFavoriteInputDialog = (): void => {
+  if (!isValidJson.value || !jsonInput.value.trim()) {
+    showError('没有可收藏的 JSON 数据');
+    return;
+  }
+  favoriteName.value = '';
+  showFavoriteDialog.value = true;
+};
+
+/**
+ * 确认收藏
+ * 根据不同失败原因显示具体的错误提示
+ * 支持重复收藏检测和二次确认
+ */
+const confirmFavorite = (): void => {
+  if (!favoriteName.value.trim()) {
+    showError('请输入收藏名称');
+    return;
+  }
+
+  const data = jsonInput.value;
+
+  if (!data || !data.trim()) {
+    showError('收藏失败：没有可收藏的数据');
+    return;
+  }
+
+  const dataSize = new Blob([data]).size;
+  if (dataSize > 512 * 1024) {
+    showError(`收藏失败：数据过大（${(dataSize / 1024).toFixed(1)} KB），超过上限（512 KB）`);
+    return;
+  }
+
+  if (jsonStore.favoriteRecords.length >= 50) {
+    showError('收藏失败：收藏数量已达上限（50条），请删除部分收藏后重试');
+    return;
+  }
+
+  const result = jsonStore.addFavorite(favoriteName.value.trim(), data);
+  
+  if (!result.success) {
+    showError('收藏失败：请检查输入数据');
+    return;
+  }
+
+  if (result.isDuplicate) {
+    duplicateOldName.value = result.duplicateName || '';
+    showFavoriteDialog.value = false;
+    showDuplicateConfirmDialog.value = true;
+  } else {
+    showSuccess('收藏成功!');
+    showFavoriteDialog.value = false;
+  }
+};
+
+/**
+ * 确认覆盖重复收藏
+ * 使用新名称更新已存在的收藏记录
+ */
+const confirmDuplicateFavorite = (): void => {
+  const data = jsonInput.value;
+  
+  if (data && favoriteName.value.trim()) {
+    jsonStore.updateExistingFavorite(favoriteName.value.trim(), data);
+    showSuccess(`收藏已更新！旧名称："${duplicateOldName.value}" → 新名称："${favoriteName.value.trim()}"`);
+  }
+  
+  showDuplicateConfirmDialog.value = false;
+  duplicateOldName.value = '';
+  favoriteName.value = '';
+};
+
+/**
+ * 取消覆盖重复收藏
+ * 保持原有的收藏不变
+ */
+const cancelDuplicateFavorite = (): void => {
+  showDuplicateConfirmDialog.value = false;
+  duplicateOldName.value = '';
+};
+
+/**
+ * 取消收藏
+ */
+const cancelFavorite = (): void => {
+  showFavoriteDialog.value = false;
+  favoriteName.value = '';
+};
+
+/**
+ * 从历史记录恢复数据
+ */
+const handleRestoreFromHistory = (data: string): void => {
+  jsonInput.value = data;
+  showHistoryPanel.value = false;
 };
 </script>
 

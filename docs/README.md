@@ -4,62 +4,86 @@
 
 ## 快速导航
 
-### 新手入门
+### 🚀 快速入门
+
 - [快速开始](快速开始.md) - 安装、配置和开发指南
-- [项目开发规范](项目开发规范.md) - 开发规范和最佳实践
+- [文档编写规范](文档编写规范.md) - 文档编写规范和最佳实践
 
-### 开发指南
-- [ESLint 配置使用文档](ESLint配置使用文档.md) - ESLint 配置说明和使用方法
-- [CSS 开发规范](CSS开发规范.md) - Sass 样式开发规范
+### 📚 开发指南
 
-### 工具文档
+- [Vue组件开发规范](指南/Vue组件开发规范.md) - Vue 组件开发规范
+- [TypeScript使用规范](指南/TypeScript使用规范.md) - TypeScript 使用规范
+- [vue-tsc类型检查规范](指南/vue-tsc类型检查规范.md) - vue-tsc 类型检查规范
+- [CSS开发规范](指南/CSS开发规范.md) - CSS/SCSS 开发规范
+- [工具开发规范](指南/工具开发规范.md) - 工具开发规范
+- [Extension配置规范](指南/Extension配置规范.md) - Extension.js 配置规范
+- [Git提交规范](指南/Git提交规范.md) - Git 提交规范
+
+### 📖 参考文档
+
+- [设计规范](参考/DESIGN_SYSTEM.md) - UI 设计规范
+- [设计规范检查清单](参考/DESIGN_CHECKLIST.md) - 设计规范检查清单
+- [ESLint配置使用文档](参考/ESLint配置使用文档.md) - ESLint 配置说明
+- [Pinia使用规范](参考/Pinia使用规范.md) - Pinia 状态管理规范
+
+### 🧩 组件文档
+
+- [组件文档概览](组件文档/README.md) - 所有组件的列表和概览
+- [组件开发规范](组件文档/组件开发规范.md) - 组件开发规范
+- [EditableLabel](组件文档/EditableLabel.md) - 可编辑标签组件
+- [MonacoEditor](组件文档/MonacoEditor.md) - Monaco 编辑器组件
+- [MonacoDiffEditor](组件文档/MonacoDiffEditor.md) - Monaco Diff 编辑器组件
+- [ResponsiveButtonGroup](组件文档/ResponsiveButtonGroup.md) - 响应式按钮组组件
+- [ToastContainer](组件文档/ToastContainer.md) - Toast 通知组件
+- [WhatsNew](组件文档/WhatsNew.md) - 更新日志组件
+
+### 🔧 工具文档
+
 - [工具文档概览](工具文档/README.md) - 所有工具的列表和概览
 - [JSON 格式化工具](工具文档/json格式化工具.md) - JSON 格式化工具详细文档
 - [代码对比工具](工具文档/代码对比工具.md) - 代码对比工具详细文档
 
-### 组件文档
-- [通用组件概览](通用组件文档/README.md) - 所有组件的列表和概览
-- [组件开发规范](通用组件文档/组件开发规范.md) - 组件开发规范
-- [ResponsiveButtonGroup](通用组件文档/ResponsiveButtonGroup.md) - 响应式按钮组组件
-- [ToastContainer](通用组件文档/ToastContainer.md) - Toast 通知组件
+### 📝 个人记录
+
+- [Trae使用记录](记录/Trae使用记录.md) - Trae 相关使用记录
 
 ## 文档分类
 
-### 📚 基础文档
-这些文档帮助您快速了解和开始使用 mbox：
-- **快速开始** - 从零开始的完整指南
-- **项目开发规范** - 了解项目的开发规范和结构
+### 按类型分类
 
-### 🎨 样式文档
-关于样式开发的详细规范：
-- **CSS 开发规范** - Sass 模块化样式开发指南
+| 类型 | 目录 | 说明 |
+|------|------|------|
+| Getting Started | 根目录 | 快速入门文档 |
+| Guides | 指南/ | 开发指南文档 |
+| Reference | 参考/ | 参考文档 |
+| Component Docs | 组件文档/ | 组件使用文档 |
+| Tool Docs | 工具文档/ | 工具使用文档 |
+| Personal Notes | 记录/ | 个人记录 |
 
-### 🔧 工具文档
-各个工具的详细使用文档：
-- **JSON 格式化工具** - JSON 格式化和查看
-- **代码对比工具** - 代码差异对比
+### 按读者分类
 
-### 🧩 组件文档
-可复用的通用组件文档：
-- **ResponsiveButtonGroup** - 响应式按钮组
-- **ToastContainer** - 全局 Toast 通知
+| 读者 | 推荐文档 |
+|------|---------|
+| 新手 | [快速开始](快速开始.md) → [Vue组件开发规范](指南/Vue组件开发规范.md) |
+| 开发者 | [开发指南](指南/) → [参考文档](参考/) |
+| 设计师 | [设计规范](参考/DESIGN_SYSTEM.md) |
 
 ## 常见问题
 
 ### 如何开始开发？
-请阅读 [快速开始](快速开始.md) 文档，它包含了完整的安装和开发流程。
+请阅读 [快速开始](快速开始.md) 文档。
 
 ### 如何添加新工具？
-请参考 [项目开发规范](项目开发规范.md) 中的工具开发部分。
+请参考 [工具开发规范](指南/工具开发规范.md)。
 
 ### 如何使用全局样式？
-请阅读 [CSS 开发规范](CSS开发规范.md) 了解全局样式的使用方法。
+请阅读 [CSS开发规范](指南/CSS开发规范.md)。
 
 ### 如何使用通用组件？
-请查看 [通用组件概览](通用组件文档/README.md) 了解所有可用的组件。
+请查看 [组件文档概览](组件文档/README.md)。
 
 ## 文档维护
 
-本文档最后更新于：2026-03-23
+本文档最后更新于：2026-04-10
 
 如有文档问题或建议，请提交 Issue 或 Pull Request。

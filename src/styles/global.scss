@@ -2,36 +2,44 @@
 
 // ====================================
 // 全局通用样式
+// 遵循 DESIGN_SYSTEM.md 规范
 // ====================================
 
+// ====================================
 // 标题样式
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  color: var(--text-primary);
-  font-weight: 600;
-  line-height: 1.3;
-}
+// ====================================
 
 h1 {
-  font-size: 26px;
+  @include heading($font-size-h1);
+  margin: 0;
 }
 
 h2 {
-  font-size: $font-size-xl;
+  @include heading($font-size-h2);
+  margin: 0;
 }
 
 h3 {
-  font-size: 18px;
+  @include heading($font-size-h3);
+  margin: 0;
 }
 
+h4, h5, h6 {
+  @include heading($font-size-body);
+  margin: 0;
+}
+
+// ====================================
 // 卡片组件
+// ====================================
+
 .card {
   @include card-base;
 }
+
+// ====================================
+// 按钮组件
+// ====================================
 
 // 按钮基础样式
 .btn {
@@ -53,14 +61,34 @@ h3 {
   @include btn-variant(var(--danger), #fff);
 }
 
+// 警告按钮
+.btn-warning {
+  @include btn-variant(var(--warning), #fff);
+}
+
+// 信息按钮
+.btn-info {
+  @include btn-variant(var(--info), #fff);
+}
+
+// 小按钮
+.btn-sm {
+  @include btn-sm;
+}
+
+// 大按钮
+.btn-lg {
+  @include btn-lg;
+}
+
 // 按钮组
 .btn-group {
   display: flex;
-  gap: 4px;
+  gap: $spacing-4;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
-  border-radius: 10px;
-  padding: 2px;
+  border-radius: $radius-lg;
+  padding: $spacing-2;
 
   .btn {
     border: none;
@@ -68,7 +96,7 @@ h3 {
     transition: background $transition-base;
 
     &:hover {
-      background: var(--border-light);
+      background: var(--bg-hover);
       color: var(--accent);
       transform: none;
     }
@@ -86,28 +114,23 @@ h3 {
 
 // 图标按钮
 .icon-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--text-secondary);
-  font-size: 13px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  transition: all $transition-base;
-
-  &:hover {
-    background: var(--border-light);
-    color: var(--accent);
-  }
+  @include icon-btn;
 }
 
+// ====================================
 // 输入框和文本域
+// ====================================
+
 .input,
 textarea {
   @include input-base;
   width: 100%;
-  font-family: $font-family-base;
+  font-family: $font-family-text;
 }
+
+// ====================================
+// 徽章组件
+// ====================================
 
 // 徽章基础样式
 .badge {
@@ -129,27 +152,116 @@ textarea {
   @include badge-variant(var(--warning-light), var(--warning));
 }
 
-// Logo 图标（使用 CSS mask 实现渐变效果）
-.logo-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
-  -webkit-mask: url('../images/logo/logo.svg') no-repeat center / contain;
-  mask: url('../images/logo/logo.svg') no-repeat center / contain;
-  filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3));
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+// 信息徽章
+.badge-info {
+  @include badge-variant(var(--info-light), var(--info));
+}
 
-  &:hover {
-    transform: scale(1.1) rotate(5deg);
-    filter: drop-shadow(0 8px 20px rgba(59, 130, 246, 0.4));
+// ====================================
+// Logo 图标
+// ====================================
+
+.logo-icon {
+  @include logo-icon(64px);
+}
+
+// ====================================
+// 工具页面头部样式
+// ====================================
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-12;
+  gap: $spacing-16;
+  flex-wrap: wrap;
+  padding: $spacing-12 $spacing-24 0;
+
+  .title-section {
+    display: flex;
+    align-items: center;
+    gap: $spacing-12;
+
+    // 小尺寸 Logo 图标（工具页面专用）
+    .logo-icon-sm {
+      @include logo-icon(48px);
+    }
+  }
+
+  .title-text {
+    display: flex;
+    flex-direction: column;
+
+    .title-main {
+      display: flex;
+      align-items: center;
+      gap: $spacing-8;
+      font-family: $font-family-display;
+      font-size: $font-size-h2;
+      font-weight: $font-weight-semibold;
+      line-height: $line-height-tight;
+      letter-spacing: $letter-spacing-tight;
+      color: var(--text-primary);
+
+      .version-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: $spacing-2 $spacing-6;
+        font-size: $font-size-nano;
+        font-weight: $font-weight-medium;
+        font-family: $font-family-mono;
+        color: var(--text-secondary);
+        background: var(--bg-code);
+        border: 1px solid var(--border-light);
+        border-radius: $radius-sm;
+        box-shadow: $shadow-sm;
+        opacity: 0.9;
+        transition: all $transition-base;
+
+        &:hover {
+          opacity: 1;
+          background: var(--accent-light);
+          color: var(--accent);
+          border-color: var(--accent);
+          box-shadow: 0 2px 4px rgba(59, 130, 246, 0.15);
+        }
+      }
+    }
+
+    .title-sub {
+      font-family: $font-family-text;
+      font-size: $font-size-micro;
+      font-weight: $font-weight-regular;
+      line-height: $line-height-normal;
+      letter-spacing: $letter-spacing-normal;
+      color: var(--text-secondary);
+    }
   }
 }
 
-// 小尺寸 Logo 图标
-.logo-icon-sm {
-  @extend .logo-icon;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+// ====================================
+// 状态栏样式
+// ====================================
+
+.status-bar {
+  @include status-bar;
 }
+
+// ====================================
+// 面板样式
+// ====================================
+
+.panel {
+  @include panel-base;
+}
+
+.panel-header {
+  @include panel-header;
+}
+
+// ====================================
+// 滚动条样式
+// ====================================
+
+@include scrollbar;

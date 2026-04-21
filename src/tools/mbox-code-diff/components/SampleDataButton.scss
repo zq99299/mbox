@@ -1,0 +1,103 @@
+@use '../../../styles/index' as *;
+
+/**
+ * 搜索框容器
+ */
+.sample-menu-search {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+/**
+ * 搜索输入框
+ */
+.sample-menu-search-input {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s ease;
+
+  &:focus {
+    border-color: var(--primary-color);
+  }
+
+  &::placeholder {
+    color: var(--text-tertiary);
+  }
+}
+
+/**
+ * 列表容器（支持滚动）
+ */
+.sample-menu-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/**
+ * 菜单项
+ */
+.sample-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+}
+
+/**
+ * 语言标签
+ */
+.sample-menu-item-lang {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--primary-color);
+  background: var(--primary-color-light);
+  border-radius: 3px;
+}
+
+/**
+ * 示例名称
+ */
+.sample-menu-item-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/**
+ * 分组标题
+ */
+.sample-menu-group-header {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-light);
+}
+
+/**
+ * 空状态提示
+ */
+.sample-menu-empty {
+  padding: 20px 12px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  text-align: center;
+}

@@ -2,7 +2,7 @@
   "private": true,
   "name": "mbox",
   "description": "我的工具箱",
-  "version": "1.0.0",
+  "version": "1.0.6",
   "license": "MIT",
   "type": "module",
   "author": {
@@ -11,30 +11,34 @@
     "url": "https://mrcode.cn"
   },
   "dependencies": {
-    "@monaco-editor/loader": "^1.7.0",
-    "@vue/compiler-sfc": "^3.5.30",
-    "css-loader": "^7.1.4",
-    "file-loader": "^6.2.0",
+    "@zhuqiang/vue-json-pretty": "^2.3.0",
+    "monaco-editor": "^0.55.1",
+    "monaco-editor-webpack-plugin": "^7.1.1",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
-    "style-loader": "^4.0.0",
+    "prettier": "^3.8.2",
+    "sql-formatter": "^15.7.3",
     "v-code-diff": "^1.13.1",
-    "vue": "^3.5.30",
-    "vue-json-pretty": "^2.6.0",
-    "vue-loader": "^17.4.2"
+    "vue": "^3.5.30"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@typescript-eslint/parser": "^8.57.2",
+    "@vue/compiler-sfc": "^3.5.30",
+    "css-loader": "^7.1.4",
     "eslint": "^10.1.0",
+    "eslint-plugin-jsdoc": "^62.9.0",
     "eslint-plugin-vue": "^10.8.0",
     "extension": "^3.9.3",
+    "file-loader": "^6.2.0",
     "globals": "^17.4.0",
     "sass": "^1.98.0",
     "sass-loader": "^16.0.7",
+    "style-loader": "^4.0.0",
     "typescript": "^5.3.3",
     "typescript-eslint": "^8.57.2",
     "vue-eslint-parser": "^10.4.0",
+    "vue-loader": "^17.4.2",
     "vue-tsc": "^3.2.6"
   },
   "scripts": {
@@ -49,8 +53,7 @@
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint src --ext .vue,.js,.ts",
     "lint:fix": "eslint src --ext .vue,.js,.ts --fix",
-    "type-check": "vue-tsc --noEmit",
-    "check": "npm run lint && npm run type-check"
+    "check": "npm run lint && npm run typecheck"
   },
   "packageManager": "npm@11.9.0"
 }

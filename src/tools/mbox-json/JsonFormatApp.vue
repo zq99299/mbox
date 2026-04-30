@@ -15,6 +15,11 @@
       </div>
       <div class="actions">
         <div class="btn-group">
+          <button class="btn" @click="openInNewTab">
+            🔗 新窗口
+          </button>
+        </div>
+        <div class="btn-group">
           <button class="btn" @click="toggleHistoryPanel">
             📚 历史
           </button>
@@ -1680,6 +1685,15 @@ const getMoreMenuItems = (node: JsonNode): DropdownMenuItem[] => {
  */
 const toggleHistoryPanel = (): void => {
   showHistoryPanel.value = !showHistoryPanel.value;
+};
+
+/**
+ * 在新标签页打开工具
+ */
+const openInNewTab = (): void => {
+  chrome.tabs.create({
+    url: chrome.runtime.getURL('pages/tools/mbox-json.html')
+  });
 };
 
 /**

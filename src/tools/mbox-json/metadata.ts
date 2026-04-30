@@ -14,8 +14,21 @@ export const metadata: ToolMetadata = {
   icon: '{ }',
   path: 'pages/tools/mbox-json.html',
   description: '格式化、压缩、树形视图、深色模式',
-  version: '1.2.0',
+  version: '1.3.0',
   changelogs: [
+    {
+      version: '1.3.0',
+      date: '2026-04-30',
+      features: [
+        '新增 新窗口 按钮，快速在新窗口打开本工具',
+        '新增 状态栏 命名功能',
+        '  - 与历史记录 命名 联动',
+        '  - 方便某些场景记录当前的数据是干啥的'
+      ],
+      improvements: [
+      ],
+      fixes: []
+    },
     {
       version: '1.2.0',
       date: '2026-04-21',

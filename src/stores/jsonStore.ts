@@ -96,13 +96,13 @@ export const useJsonStore = defineStore('json', () => {
    *
    * @param data - JSON数据字符串
    */
-  const addHistoryRecord = (data: string): void => {
+  const addHistoryRecord = (data: string): HistoryRecord | null => {
     if (!data || !data.trim()) {
-      return;
+      return null;
     }
 
     if (new Blob([data]).size > HISTORY_CONFIG.MAX_DATA_SIZE) {
-      return;
+      return null;
     }
 
     const contentHash = generateContentHash(data);
@@ -128,9 +128,14 @@ export const useJsonStore = defineStore('json', () => {
         favoriteRecords.value.splice(favoriteIndex, 1);
         favoriteRecords.value.unshift(favRecord);
       }
+
+      return record;
     } else {
+      const favoriteRecord = favoriteRecords.value.find(r => r.contentHash === contentHash);
+      
       const newRecord: HistoryRecord = {
         id: generateRecordId(),
+        name: favoriteRecord?.name || '未命名记录',
         data,
         preview: generatePreview(data),
         contentHash,
@@ -144,6 +149,8 @@ export const useJsonStore = defineStore('json', () => {
       if (historyRecords.value.length > HISTORY_CONFIG.MAX_HISTORY_RECORDS) {
         historyRecords.value.pop();
       }
+
+      return newRecord;
     }
   };
 
@@ -174,6 +181,24 @@ export const useJsonStore = defineStore('json', () => {
     const index = historyRecords.value.findIndex((record) => record.id === id);
     if (index !== -1) {
       historyRecords.value[index].name = newName;
+    }
+  };
+
+  /**
+   * 根据 contentHash 重命名历史记录和收藏记录
+   * 同时更新具有相同 contentHash 的历史记录和收藏记录的名称
+   * 
+   * @param contentHash - 数据内容哈希
+   * @param newName - 新名称
+   */
+  const renameByContentHash = (contentHash: string, newName: string): void => {
+    const historyRecord = historyRecords.value.find(r => r.contentHash === contentHash);
+    if (historyRecord) {
+      historyRecord.name = newName;
+    }
+    const favoriteRecord = favoriteRecords.value.find(r => r.contentHash === contentHash);
+    if (favoriteRecord) {
+      favoriteRecord.name = newName;
     }
   };
 
@@ -387,6 +412,7 @@ export const useJsonStore = defineStore('json', () => {
     addHistoryRecord,
     removeHistoryRecord,
     renameHistoryRecord,
+    renameByContentHash,
     clearHistory,
     addFavorite,
     updateExistingFavorite,

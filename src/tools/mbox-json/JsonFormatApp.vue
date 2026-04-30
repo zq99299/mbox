@@ -18,13 +18,9 @@
           <button class="btn" @click="openInNewTab">
             🔗 新窗口
           </button>
-        </div>
-        <div class="btn-group">
           <button class="btn" @click="toggleHistoryPanel">
             📚 历史
           </button>
-        </div>
-        <div class="btn-group">
           <div class="sample-btn-wrapper">
             <button class="btn" @click="toggleSampleMenu">
               📄 示例数据
@@ -59,6 +55,15 @@
 
     <div class="status-bar">
       <div class="status-left">
+        <div class="status-item status-item-name">
+          <span class="status-icon">🏷️</span>
+          <EditableLabel 
+            v-model="currentName" 
+            :min-width="100" 
+            :max-width="200"
+            @update:model-value="handleNameChange"
+          />
+        </div>
         <div class="status-item status-item-main">
           <span class="status-badge" :class="{ 'status-valid': isValidJson, 'status-invalid': !isValidJson && jsonInput.trim() }">
             {{ isValidJson ? '✅ 有效' : (jsonInput.trim() ? '❌ 无效' : '就绪') }}
@@ -330,6 +335,7 @@ import ResponsiveButtonGroup from '../../components/ResponsiveButtonGroup/index.
 import DropdownMenu from '../../components/DropdownMenu/index.vue';
 import type { DropdownMenuItem } from '../../components/DropdownMenu/types';
 import WhatsNew from '../../components/WhatsNew/index.vue';
+import EditableLabel from '../../components/EditableLabel/index.vue';
 import type { ButtonConfig } from '../../components/ResponsiveButtonGroup/types';
 import { uiSettingsToModelValue } from './utils/settingsConverter';
 import { generateSampleData } from './utils/sampleDataGenerator';
@@ -539,6 +545,16 @@ const duplicateOldName = ref<string>('');
  * 是否正在自动格式化（防止递归）
  */
 const isAutoFormatting = ref<boolean>(false);
+
+/**
+ * 当前页面显示的命名
+ */
+const currentName = ref<string>('未命名记录');
+
+/**
+ * 当前 JSON 数据的 contentHash，用于关联历史记录
+ */
+const currentContentHash = ref<string | null>(null);
 
 /**
  * 防抖定时器
@@ -839,7 +855,13 @@ const displayJsonResult = (formatted: string): void => {
     arrayCount.value = arrCount;
     
     updateLastUpdateTime();
-    jsonStore.addHistoryRecord(formatted);
+    const record = jsonStore.addHistoryRecord(formatted);
+    if (record) {
+      console.log('历史记录数据',record);
+      currentContentHash.value = record.contentHash;
+      currentName.value = record.name || '未命名记录';
+    }
+    
     showSuccess('JSON格式化成功!');
     
     nextTick(() => {
@@ -866,6 +888,8 @@ const displayJsonResult = (formatted: string): void => {
 const clearJson = (): void => {
   jsonInput.value = '';
   parsedData.value = null;
+  currentName.value = '未命名记录';
+  currentContentHash.value = null;
 };
 
 /**
@@ -1704,7 +1728,7 @@ const showFavoriteInputDialog = (): void => {
     showError('没有可收藏的 JSON 数据');
     return;
   }
-  favoriteName.value = '';
+  favoriteName.value = currentName.value === '未命名记录' ? '' : currentName.value;
   showFavoriteDialog.value = true;
 };
 
@@ -1789,11 +1813,24 @@ const cancelFavorite = (): void => {
 };
 
 /**
+ * 处理命名修改
+ * 同步更新历史记录和收藏记录的命名
+ */
+const handleNameChange = (newName: string): void => {
+  currentName.value = newName;
+  if (currentContentHash.value) {
+    jsonStore.renameByContentHash(currentContentHash.value, newName);
+  }
+};
+
+/**
  * 从历史记录恢复数据
  */
-const handleRestoreFromHistory = (data: string): void => {
+const handleRestoreFromHistory = (data: string, contentHash: string, name: string): void => {
   jsonInput.value = data;
   showHistoryPanel.value = false;
+  currentContentHash.value = contentHash;
+  currentName.value = name;
 };
 </script>
 

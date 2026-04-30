@@ -162,7 +162,7 @@ defineProps<{
 
 const emit = defineEmits<{
   close: [];
-  restore: [data: string];
+  restore: [data: string, contentHash: string, name: string];
 }>();
 
 const jsonStore = useJsonStore();
@@ -173,13 +173,13 @@ const favoriteRecords = computed(() => jsonStore.favoriteRecords);
 
 const handleRestoreHistory = (record: HistoryRecord): void => {
   jsonStore.incrementUseCount(record.id, 'history');
-  emit('restore', record.data);
+  emit('restore', record.data, record.contentHash, record.name || '未命名记录');
   emit('close');
 };
 
 const handleRestoreFavorite = (record: FavoriteRecord): void => {
   jsonStore.incrementUseCount(record.id, 'favorite');
-  emit('restore', record.data);
+  emit('restore', record.data, record.contentHash, record.name);
   emit('close');
 };
 

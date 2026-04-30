@@ -296,6 +296,7 @@ watch(() => props.modelValue, () => {
   user-select: none;
   overflow: hidden;
   flex-shrink: 0;
+  height: 24px;
 
   &.is-hovered {
     border-color: var(--border-light);

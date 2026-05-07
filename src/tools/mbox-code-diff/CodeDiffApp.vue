@@ -557,6 +557,9 @@ const selectLanguage = (language: LanguageType): void => {
 /**
  * 处理示例数据选择
  * @param data - 示例数据
+ * @param data.oldCode
+ * @param data.newCode
+ * @param data.language
  */
 const handleSampleDataSelect = (data: { oldCode: string; newCode: string; language: string }): void => {
   oldCode.value = data.oldCode;

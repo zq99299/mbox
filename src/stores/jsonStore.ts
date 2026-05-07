@@ -442,6 +442,7 @@ export const useJsonStore = defineStore('json', () => {
      * 持久化后钩子
      * ctx 参数是 PiniaPluginContext 对象，包含 pinia、app、store、options
      * 使用 ctx.store 就能获取到 jsonStore.ts 的实例
+     * @param ctx
      */
     afterHydrate: (ctx: PiniaPluginContext) => {
       console.log('[jsonStore] afterHydrate: state loaded from storage:', ctx.store?.settings);

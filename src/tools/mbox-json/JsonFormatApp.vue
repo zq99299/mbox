@@ -109,7 +109,13 @@
             @change="handleFileUpload"
           >
         </div>
-        <textarea id="json-input" ref="jsonTextarea" v-model="jsonInput" spellcheck="false" placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}" />
+        <textarea
+          id="json-input"
+          ref="jsonTextarea"
+          v-model="jsonInput"
+          spellcheck="false"
+          placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}"
+        />
       </div>
       <div id="resizer" class="resizer" @mousedown="startResize" />
       <div id="rightPanel" class="panel">
@@ -140,6 +146,17 @@
                 </div>
               </div>
             </div>
+            <button 
+              class="icon-btn" 
+              :class="{ 'active': showSearchPanel }"
+              title="搜索" 
+              @click="toggleSearchPanel"
+            >
+              🔍 搜索
+              <span v-if="searchResults.length > 0" style="font-size: 10px; margin-left: 4px;">
+                ({{ searchResults.length }})
+              </span>
+            </button>
             <button class="icon-btn" title="复制树形为JSON" @click="copyResult">
               📋 复制JSON
             </button>
@@ -151,6 +168,74 @@
             >
               ⭐ 收藏
             </button>
+          </div>
+          
+          <!-- 搜索面板：覆盖在 panel-header 上方 -->
+          <div 
+            v-if="showSearchPanel" 
+            class="search-panel-overlay"
+          >
+            <div class="search-panel-content">
+              <!-- 主控件区域：左右分区 -->
+              <div class="search-controls">
+                <!-- 左侧：搜索输入框 + 搜索结果（两行） -->
+                <div class="search-left" :class="{ 'has-results-container': hasResults }">
+                  <input
+                    v-model="searchKeyword"
+                    type="text"
+                    placeholder="输入搜索关键词..."
+                    @keyup.enter="handleSearch"
+                    class="search-input"
+                    ref="searchInputRef"
+                  />
+                  
+                  <!-- 搜索结果信息：显示在左侧下方 -->
+                  <div v-if="hasResults" class="search-result-inline">
+                    找到 {{ searchResults.length }} 个结果，当前第 {{ currentSearchIndex + 1 }} 个
+                  </div>
+                </div>
+                
+                <!-- 右侧：所有按钮在一个 btn-group 中 -->
+                <div class="btn-group search-right">
+                  <button class="icon-btn" @click="handleSearch" title="搜索">
+                    🔍 搜索
+                  </button>
+                  
+                  <button class="icon-btn" :disabled="!hasResults" @click="handlePrevResult" title="上一个">↑ 上一个</button>
+                  <button class="icon-btn" :disabled="!hasResults" @click="handleNextResult" title="下一个">↓ 下一个</button>
+                  
+                  <button 
+                    class="icon-btn"
+                    :class="{ 'active': searchCaseSensitive }"
+                    @click="searchCaseSensitive = !searchCaseSensitive"
+                    title="大小写敏感"
+                  >
+                    Aa
+                  </button>
+                  
+                  <button 
+                    class="icon-btn"
+                    :class="{ 'active': searchUseRegex }"
+                    @click="searchUseRegex = !searchUseRegex"
+                    title="正则表达式"
+                  >
+                    .*
+                  </button>
+                  
+                  <button class="icon-btn" @click="clearSearch" title="清除">
+                    ↺ 清除
+                  </button>
+                  
+                  <button 
+                    class="icon-btn"
+                    @click="toggleSearchPanel"
+                    title="关闭搜索"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <div id="jsonOutput" class="json-output">
@@ -184,6 +269,7 @@
             :selectable-type="'single'"
             :show-select-controller="false"
             @node-click="handleNodeClick"
+            @search-result-change="handleSearchResultChange"
           >
             <template #renderNodeValue="{ node, defaultValue }">
               <span
@@ -545,6 +631,46 @@ const duplicateOldName = ref<string>('');
  * 是否正在自动格式化（防止递归）
  */
 const isAutoFormatting = ref<boolean>(false);
+
+/**
+ * 是否显示搜索面板
+ */
+const showSearchPanel = ref<boolean>(false);
+
+/**
+ * 搜索关键词
+ */
+const searchKeyword = ref<string>('');
+
+/**
+ * 是否大小写敏感
+ */
+const searchCaseSensitive = ref<boolean>(false);
+
+/**
+ * 是否使用正则表达式
+ */
+const searchUseRegex = ref<boolean>(false);
+
+/**
+ * 搜索结果列表
+ */
+const searchResults = ref<any[]>([]);
+
+/**
+ * 当前搜索结果索引
+ */
+const currentSearchIndex = ref<number>(-1);
+
+/**
+ * 搜索输入框引用
+ */
+const searchInputRef = ref<HTMLInputElement | null>(null);
+
+/**
+ * 是否有搜索结果
+ */
+const hasResults = computed(() => searchResults.value.length > 0);
 
 /**
  * 当前页面显示的命名
@@ -1584,6 +1710,10 @@ const shouldShowNodeActions = (node: JsonNode): boolean => {
 
 /**
  * 获取折叠/展开菜单项配置
+ * @param node
+ * @param expandAll
+ * @param collapseAll
+ * @param expandToLevel
  */
 const getExpandCollapseMenuItems = (
   node: JsonNode,
@@ -1668,6 +1798,7 @@ const getExpandCollapseMenuItems = (
 
 /**
  * 获取"更多"菜单项配置
+ * @param node
  */
 const getMoreMenuItems = (node: JsonNode): DropdownMenuItem[] => {
   const items: DropdownMenuItem[] = [
@@ -1815,6 +1946,7 @@ const cancelFavorite = (): void => {
 /**
  * 处理命名修改
  * 同步更新历史记录和收藏记录的命名
+ * @param newName
  */
 const handleNameChange = (newName: string): void => {
   currentName.value = newName;
@@ -1825,12 +1957,97 @@ const handleNameChange = (newName: string): void => {
 
 /**
  * 从历史记录恢复数据
+ * @param data
+ * @param contentHash
+ * @param name
  */
 const handleRestoreFromHistory = (data: string, contentHash: string, name: string): void => {
   jsonInput.value = data;
   showHistoryPanel.value = false;
   currentContentHash.value = contentHash;
   currentName.value = name;
+};
+
+/**
+ * 切换搜索面板显示状态
+ */
+const toggleSearchPanel = (): void => {
+  showSearchPanel.value = !showSearchPanel.value;
+  if (!showSearchPanel.value) {
+    clearSearch();
+  } else {
+    // 打开时自动聚焦到输入框
+    nextTick(() => {
+      searchInputRef.value?.focus();
+    });
+  }
+};
+
+/**
+ * 执行搜索
+ */
+const handleSearch = (): void => {
+  if (!searchKeyword.value.trim()) {
+    clearSearch();
+    return;
+  }
+  
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const component = jsonPrettyRef.value as any;
+  const results = component?.search({
+    keyword: searchKeyword.value,
+    caseSensitive: searchCaseSensitive.value,
+    regex: searchUseRegex.value,
+  });
+  
+  searchResults.value = results || [];
+  currentSearchIndex.value = results && results.length > 0 ? 0 : -1;
+};
+
+/**
+ * 下一个搜索结果
+ */
+const handleNextResult = (): void => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const component = jsonPrettyRef.value as any;
+  const result = component?.scrollToNextResult();
+  if (result) {
+    currentSearchIndex.value = (currentSearchIndex.value + 1) % searchResults.value.length;
+  }
+};
+
+/**
+ * 上一个搜索结果
+ */
+const handlePrevResult = (): void => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const component = jsonPrettyRef.value as any;
+  const result = component?.scrollToPrevResult();
+  if (result) {
+    currentSearchIndex.value = (currentSearchIndex.value - 1 + searchResults.value.length) % searchResults.value.length;
+  }
+};
+
+/**
+ * 清除搜索
+ */
+const clearSearch = (): void => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const component = jsonPrettyRef.value as any;
+  component?.clearSearch();
+  searchKeyword.value = '';
+  searchResults.value = [];
+  currentSearchIndex.value = -1;
+};
+
+/**
+ * 搜索结果变化处理
+ * @param newResults
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const handleSearchResultChange = (newResults: any[]): void => {
+  searchResults.value = newResults;
+  currentSearchIndex.value = newResults.length > 0 ? 0 : -1;
 };
 </script>
 

@@ -46,6 +46,7 @@
 // 面板头部
 .panel-header {
   @include panel-header;
+  position: relative;  // 为搜索面板覆盖层提供定位参考
 }
 
 // 面板头部左侧
@@ -452,6 +453,139 @@ body.dark {
         user-select: none;
       }
     }
+  }
+}
+
+// 搜索面板 - 覆盖层样式（核心）
+.search-panel-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;            // ✅ 铺满整个 panel-header！
+  z-index: 10;
+  
+  background-color: var(--bg-code);
+  border-radius: inherit;
+  
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-light);
+  
+  animation: fadeIn 0.15s ease-out;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+// 搜索面板内容 - 填满面板高度
+.search-panel-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+// 搜索控件区域 - 填满面板内容高度
+.search-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  flex-wrap: nowrap;
+  flex: 1;
+}
+
+// ==================== 左侧：搜索输入框 + 搜索结果 ====================
+.search-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  // flex: 1 1 60%;
+  min-width: 200px;
+  
+  &.has-results-container {
+    flex: 0 1 auto;
+    justify-content: center;
+    gap: 2px;
+  }
+}
+
+// 搜索输入框
+.search-input {
+  width: 100%;
+  padding: 7px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+  
+  &::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.6;
+  }
+  
+  .has-results-container & {
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+}
+
+// 搜索结果信息
+.search-result-inline {
+  font-size: 11px;
+  color: var(--accent);
+  padding: 0 8px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+// ==================== 右侧：btn-group ====================
+.btn-group.search-right {
+  margin-left: auto;
+  align-items: center;
+  align-self: center;
+}
+
+// 搜索面板内的按钮 - 继承 icon-btn 风格
+.search-right .icon-btn {
+  @include icon-btn;     // ✅ 使用现有的 mixin！
+}
+
+// Toggle 按钮选中状态（Aa / .*）
+.btn-group.search-right .icon-btn.active {
+  background: var(--accent);
+  color: white;
+  
+  &:hover {
+    background: var(--accent-hover);
+    color: white;
+  }
+}
+
+// 淡入动画
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// 搜索按钮激活状态
+.icon-btn.active {
+  background: var(--accent);
+  color: white;
+  
+  &:hover {
+    background: var(--accent-hover);
   }
 }
 

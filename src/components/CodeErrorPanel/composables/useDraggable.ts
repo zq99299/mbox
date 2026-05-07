@@ -175,6 +175,7 @@ export function useDraggable(
     startDrag: handleMouseDown,
     /**
      * 更新位置
+     * @param newPosition
      */
     updatePosition: (newPosition: PanelPosition) => {
       position.value = constrainPosition(newPosition);

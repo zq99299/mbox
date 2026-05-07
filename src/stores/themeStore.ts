@@ -217,6 +217,7 @@ export const useThemeStore = defineStore('theme', () => {
     /**
      * 持久化后钩子
      * 在数据从存储中恢复后调用
+     * @param ctx
      */
     afterHydrate: (ctx: PiniaPluginContext) => {
       console.log('[themeStore] afterHydrate: state loaded from storage:', ctx.store?.theme);

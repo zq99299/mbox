@@ -312,6 +312,7 @@ export const createStorageSync = (config: StorageSyncConfig): (() => void) => {
 
   /**
    * chrome.storage.onChanged 监听器
+   * @param areaName
    */
   const listener = (changes: { [key: string]: chrome.storage.StorageChange }, areaName: string) => {
     if (areaName === area && changes[key]) {

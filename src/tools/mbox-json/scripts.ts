@@ -5,6 +5,9 @@ import { pinia } from '../../stores';
 import { initAppStorage } from '../../stores/utils/storageInitializer';
 import JsonFormatApp from './JsonFormatApp.vue';
 
+/**
+ *
+ */
 async function initApp() {
   await initAppStorage();  
   const app = createApp(JsonFormatApp);

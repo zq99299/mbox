@@ -64,30 +64,32 @@
             @update:model-value="handleNameChange"
           />
         </div>
-        <div class="status-item status-item-main">
-          <span class="status-badge" :class="{ 'status-valid': isValidJson, 'status-invalid': !isValidJson && jsonInput.trim() }">
-            {{ isValidJson ? '✅ 有效' : (jsonInput.trim() ? '❌ 无效' : '就绪') }}
-          </span>
-          <span v-if="formattedFileSize" class="status-text">{{ formattedFileSize }}</span>
-        </div>
-        <div class="status-item">
-          <span class="status-text">{{ lineCount }} 行</span>
-        </div>
-        <div class="status-item">
-          <span class="status-text">对象: {{ objectCount }}</span>
-        </div>
-        <div class="status-item">
-          <span class="status-text">数组: {{ arrayCount }}</span>
-        </div>
       </div>
       <div class="status-right">
-        <div v-if="selectedPathDisplay" class="status-item" title="选中节点路径">
-          <span class="status-icon">🔗</span>
-          <span class="status-text status-path">{{ selectedPathDisplay }}</span>
+        <div class="status-group">
+          <div class="status-item">
+            <span v-if="formattedFileSize" class="status-text">{{ formattedFileSize }}</span>
+          </div>
+          <div class="status-item">
+            <span class="status-text">{{ lineCount }} 行</span>
+          </div>
+          <div class="status-item">
+            <span class="status-text">对象: {{ objectCount }}</span>
+          </div>
+          <div class="status-item">
+            <span class="status-text">数组: {{ arrayCount }}</span>
+          </div>
         </div>
-        <div v-if="lastUpdateTime" class="status-item" title="最后更新时间">
-          <span class="status-icon">🕐</span>
-          <span class="status-text">{{ lastUpdateTime }}</span>
+        <div v-if="selectedPathDisplay || lastUpdateTime" class="status-divider" />
+        <div class="status-group">
+          <div v-if="selectedPathDisplay" class="status-item" title="选中节点路径">
+            <span class="status-icon">🔗</span>
+            <span class="status-text status-path">{{ selectedPathDisplay }}</span>
+          </div>
+          <div v-if="lastUpdateTime" class="status-item" title="最后更新时间">
+            <span class="status-icon">🕐</span>
+            <span class="status-text">{{ lastUpdateTime }}</span>
+          </div>
         </div>
       </div>
     </div>

@@ -258,36 +258,22 @@ body.dark {
   flex-wrap: wrap;
 }
 
-// 状态项
 .status-item {
   display: flex;
   gap: 6px;
   align-items: center;
-
-  &-main {
-    gap: 8px;
-  }
 }
 
-.status-badge {
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 500;
-  font-size: 11px;
-  background: var(--bg-code);
-  border: 1px solid var(--border-light);
+.status-group {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
 
-  &.status-valid {
-    background: rgba(16, 185, 129, 0.1);
-    border-color: rgba(16, 185, 129, 0.3);
-    color: #10b981;
-  }
-
-  &.status-invalid {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: rgba(239, 68, 68, 0.3);
-    color: #ef4444;
-  }
+.status-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--border-light);
 }
 
 .status-text {

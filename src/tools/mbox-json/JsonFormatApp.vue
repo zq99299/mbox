@@ -201,8 +201,8 @@
                     🔍 搜索
                   </button>
                   
-                  <button class="icon-btn" :disabled="!hasResults" @click="handlePrevResult" title="上一个">↑ 上一个</button>
-                  <button class="icon-btn" :disabled="!hasResults" @click="handleNextResult" title="下一个">↓ 下一个</button>
+                  <button class="icon-btn" :disabled="!hasResults" @click="handlePrevResult" title="上一个 (可使用快捷键 ↑)">⬆ 上一个</button>
+                  <button class="icon-btn" :disabled="!hasResults" @click="handleNextResult" title="下一个 (可使用快捷键 ↓)">⬇ 下一个</button>
                   
                   <button 
                     class="icon-btn"
@@ -223,7 +223,7 @@
                   </button>
                   
                   <button class="icon-btn" @click="clearSearch" title="清除">
-                    ↺ 清除
+                    🗑 清除
                   </button>
                   
                   <button 
@@ -896,6 +896,17 @@ const setupEventListeners = (): void => {
         !(e.target as Element).closest('.sample-btn-wrapper')) {
       showSampleMenu.value = false;
       showSortMenu.value = false;
+    }
+  });
+  
+  document.addEventListener('keydown', (e) => {
+    if (!showSearchPanel.value || !hasResults.value) return;
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      handlePrevResult();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      handleNextResult();
     }
   });
 };

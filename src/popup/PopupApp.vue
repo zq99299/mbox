@@ -70,6 +70,7 @@
 import { useThemeStore } from '../stores/themeStore';
 import { metadata as jsonToolMeta } from '../tools/mbox-json/metadata';
 import { metadata as codeDiffToolMeta } from '../tools/mbox-code-diff/metadata';
+import { trackEvent } from '../utils/analytics';
 
 /**
  * Popup 组件
@@ -152,6 +153,7 @@ const tools: ToolConfig[] = [
  * @param tool - 工具配置对象
  */
 const openTool = (tool: ToolConfig): void => {
+  trackEvent('tool', 'open', tool.id);
   chrome.tabs.create({
     url: chrome.runtime.getURL(tool.path)
   });

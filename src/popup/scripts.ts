@@ -4,6 +4,7 @@ import '../styles/reset.scss'
 import '../styles/global.scss'
 import pinia from '../stores/index';
 import { initAppStorage } from '../stores/utils/storageInitializer';
+import { initAnalytics, trackPageView } from '../utils/analytics';
 
 /**
  * 初始化应用
@@ -13,6 +14,8 @@ import { initAppStorage } from '../stores/utils/storageInitializer';
 const initApp = async (): Promise<void> => {
   // 初始化存储缓存
   await initAppStorage();
+  await initAnalytics();
+  trackPageView('mbox://popup');
 
   // 创建 Vue 应用实例
   const app = createApp(PopupApp);

@@ -262,6 +262,10 @@ body.dark {
   display: flex;
   gap: 6px;
   align-items: center;
+  
+  &.status-item-name {
+    height: 18px;
+  }
 }
 
 .status-group {

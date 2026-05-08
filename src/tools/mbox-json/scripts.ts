@@ -9,7 +9,7 @@ import JsonFormatApp from './JsonFormatApp.vue';
 async function initApp() {
   await initAppStorage();
   await initAnalytics();
-  trackPageView('mbox://json-format');
+  trackPageView('/json-format');
   const app = createApp(JsonFormatApp);
   app.use(pinia);
   app.mount('#app');

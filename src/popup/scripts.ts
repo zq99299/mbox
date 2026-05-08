@@ -15,7 +15,7 @@ const initApp = async (): Promise<void> => {
   // 初始化存储缓存
   await initAppStorage();
   await initAnalytics();
-  trackPageView('mbox://popup');
+  trackPageView('/popup');
 
   // 创建 Vue 应用实例
   const app = createApp(PopupApp);

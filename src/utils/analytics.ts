@@ -15,6 +15,13 @@
 const BAIDU_SITE_ID = 'aa8e46517a06c700f49eba75e92c103c';
 
 /**
+ * 百度统计注册域名
+ * cu 参数必须匹配此域名，否则数据会被丢弃
+ * 仅用于构造 cu 参数，不发起实际网络请求
+ */
+const BAIDU_BASE_URL = 'https://mrcode.mbox.cn';
+
+/**
  * 百度统计 hm.gif 打点 URL
  */
 const BAIDU_GIF_URL = 'https://hm.baidu.com/hm.gif';
@@ -176,12 +183,13 @@ export async function initAnalytics(): Promise<void> {
  * 追踪页面浏览（PV）
  *
  * 发送 PV 打点和访客 ID 自定义变量
+ * 内部会自动拼接 BAIDU_BASE_URL 前缀
  *
- * @param pagePath - 页面路径，如 'mbox://popup'
+ * @param pagePath - 页面路径，如 '/popup'
  *
  * @example
  * ```typescript
- * trackPageView('mbox://json-format');
+ * trackPageView('/json-format');
  * ```
  */
 export function trackPageView(pagePath: string): void {
@@ -195,7 +203,7 @@ export function trackPageView(pagePath: string): void {
   sendBeacon({
     si: BAIDU_SITE_ID,
     et: '0',
-    cu: encodeURIComponent(pagePath),
+    cu: encodeURIComponent(BAIDU_BASE_URL + pagePath),
     ds,
     cl,
     ln,

@@ -8,46 +8,29 @@
  * @module utils/analytics
  */
 
-/**
- * 百度统计站点 ID
- * 从百度统计后台获取
- */
-const BAIDU_SITE_ID = '0a8fd1408bdefb7fdc42fca2a85fdb56';
+import {
+  BAIDU_SITE_ID,
+  BAIDU_BASE_URL,
+  BAIDU_GIF_URL,
+  PROTOCOL_VERSION,
+} from '../config/analytics'
 
 /**
  * 扩展版本号
- * 用于在页面路径中追踪版本分布情况
- * 从 manifest.json 的 version 字段同步更新
+ * 通过 chrome.runtime.getManifest().version 动态读取，无需手动维护
  */
-const EXTENSION_VERSION = '1.0.10';
-
-/**
- * 百度统计注册域名
- * u 参数必须匹配此域名，否则数据会被丢弃
- * 仅用于构造 u 参数，不发起实际网络请求
- */
-const BAIDU_BASE_URL = 'https://mbox.mrcode.cn';
-
-/**
- * 百度统计 hm.gif 打点 URL
- */
-const BAIDU_GIF_URL = 'https://hm.baidu.com/hm.gif';
-
-/**
- * 百度统计协议版本
- */
-const PROTOCOL_VERSION = '1.3.2';
+const EXTENSION_VERSION = chrome.runtime.getManifest().version
 
 /**
  * 访客 ID
  * 用于识别 UV（独立访客）
  */
-let visitorId = '';
+let visitorId = ''
 
 /**
  * 是否已初始化
  */
-let isInitialized = false;
+let isInitialized = false
 
 /**
  * 生成 UUID v4
@@ -58,12 +41,12 @@ let isInitialized = false;
  * @returns UUID 字符串
  */
 function generateUUID(): string {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
 /**
@@ -76,21 +59,21 @@ function generateUUID(): string {
  */
 async function getOrCreateVisitorId(): Promise<string> {
   try {
-    const result = await chrome.storage.local.get('analytics_visitor_id');
+    const result = await chrome.storage.local.get('analytics_visitor_id')
     if (result.analytics_visitor_id) {
-      return result.analytics_visitor_id as string;
+      return result.analytics_visitor_id as string
     }
   } catch {
     // ignore
   }
 
-  const id = generateUUID();
+  const id = generateUUID()
   try {
-    await chrome.storage.local.set({ analytics_visitor_id: id });
+    await chrome.storage.local.set({ analytics_visitor_id: id })
   } catch {
     // ignore
   }
-  return id;
+  return id
 }
 
 /**
@@ -101,7 +84,7 @@ async function getOrCreateVisitorId(): Promise<string> {
  * @returns 随机数字符串
  */
 function getRandom(): string {
-  return Math.floor(Math.random() * 2147483647).toString();
+  return Math.floor(Math.random() * 2147483647).toString()
 }
 
 /**
@@ -113,15 +96,15 @@ function getRandom(): string {
  * @param params - 查询参数对象
  */
 function sendBeacon(params: Record<string, string>): void {
-  const url = new URL(BAIDU_GIF_URL);
+  const url = new URL(BAIDU_GIF_URL)
   Object.entries(params).forEach(([key, value]) => {
-    url.searchParams.set(key, value);
-  });
+    url.searchParams.set(key, value)
+  })
 
   if (typeof Image !== 'undefined') {
-    new Image().src = url.toString();
+    new Image().src = url.toString()
   } else {
-    fetch(url.toString(), { mode: 'no-cors' }).catch(() => {});
+    fetch(url.toString(), { mode: 'no-cors' }).catch(() => {})
   }
 }
 
@@ -141,12 +124,12 @@ function getScreenInfo(): { ds: string; cl: string; ww: string; vl: string } {
         cl: `${screen.colorDepth}-bit`,
         ww: `${window.innerWidth}`,
         vl: `${window.innerHeight}`,
-      };
+      }
     }
   } catch {
     // ignore
   }
-  return { ds: '', cl: '', ww: '', vl: '' };
+  return { ds: '', cl: '', ww: '', vl: '' }
 }
 
 /**
@@ -164,12 +147,12 @@ function getNavigatorInfo(): { ln: string; ck: string; ja: string } {
         ln: navigator.language.toLowerCase(),
         ck: navigator.cookieEnabled ? '1' : '0',
         ja: navigator.javaEnabled() ? '1' : '0',
-      };
+      }
     }
   } catch {
     // ignore
   }
-  return { ln: '', ck: '', ja: '' };
+  return { ln: '', ck: '', ja: '' }
 }
 
 /**
@@ -184,9 +167,9 @@ function getNavigatorInfo(): { ln: string; ck: string; ja: string } {
  * ```
  */
 export async function initAnalytics(): Promise<void> {
-  if (isInitialized) return;
-  visitorId = await getOrCreateVisitorId();
-  isInitialized = true;
+  if (isInitialized) return
+  visitorId = await getOrCreateVisitorId()
+  isInitialized = true
 }
 
 /**
@@ -207,16 +190,16 @@ export async function initAnalytics(): Promise<void> {
  * ```
  */
 export function trackPageView(pagePath: string, pageTitle?: string): void {
-  if (!isInitialized) return;
+  if (!isInitialized) return
 
-  const { ds, cl, ww, vl } = getScreenInfo();
-  const { ln, ck, ja } = getNavigatorInfo();
-  const now = Date.now().toString();
-  const rnd = getRandom();
+  const { ds, cl, ww, vl } = getScreenInfo()
+  const { ln, ck, ja } = getNavigatorInfo()
+  const now = Date.now().toString()
+  const rnd = getRandom()
 
   // 将版本号编码到 URL 路径中：/v{version}{pagePath}
   // 这样在百度统计"页面分析"中可以看到各版本的 PV 分布
-  const versionedUrl = `${BAIDU_BASE_URL}/v${EXTENSION_VERSION}${pagePath}`;
+  const versionedUrl = `${BAIDU_BASE_URL}/v${EXTENSION_VERSION}${pagePath}`
 
   sendBeacon({
     si: BAIDU_SITE_ID,              // siteId: 百度统计站点ID
@@ -230,16 +213,16 @@ export function trackPageView(pagePath: string, pageTitle?: string): void {
     lo: '0',                        // location: 地理位置（扩展场景无法获取，固定0）
     vl,                             // viewportHeight: 可视区域高度（像素）
     lv: '1',                        // loadVersion: 加载版本标识，固定值1
-    rnd,                           // random: 随机数，防止请求缓存
+    rnd,                            // random: 随机数，防止请求缓存
     su: 'https://tongji.baidu.com/', // sourceUrl: 来源页面URL（扩展场景固定值）
     u: versionedUrl,                // url: 当前页面完整URL（包含版本号路径）
     tt: pageTitle || `MBOX v${EXTENSION_VERSION}`, // title: 页面标题（包含版本号）
-    v: PROTOCOL_VERSION,           // version: 协议版本号，当前为 "1.3.2"
-    lt: now,                       // loadTime: 页面加载时间戳（毫秒）
-    r: '0',                        // referral: 推荐来源标识（扩展场景固定0）
+    v: PROTOCOL_VERSION,            // version: 协议版本号，当前为 "1.3.2"
+    lt: now,                        // loadTime: 页面加载时间戳（毫秒）
+    r: '0',                         // referral: 推荐来源标识（扩展场景固定0）
     sn: Math.floor(Math.random() * 100000).toString(), // sessionNumber: 会话编号
-    ww,                            // windowWidth: 窗口宽度（像素）
-  });
+    ww,                             // windowWidth: 窗口宽度（像素）
+  })
 
   sendBeacon({
     si: BAIDU_SITE_ID,              // siteId: 百度统计站点ID
@@ -248,9 +231,9 @@ export function trackPageView(pagePath: string, pageTitle?: string): void {
                                     //   格式: 索引*变量名*变量值*结束标记
                                     //   visitor_id 用于精确UV统计，基于chrome.storage持久化
     lt: now,                        // loadTime: 事件触发时间戳（毫秒）
-    v: PROTOCOL_VERSION,           // version: 协议版本号
-    rnd: getRandom(),              // random: 随机数，防止请求缓存
-  });
+    v: PROTOCOL_VERSION,            // version: 协议版本号
+    rnd: getRandom(),               // random: 随机数，防止请求缓存
+  })
 }
 
 /**
@@ -270,7 +253,7 @@ export function trackPageView(pagePath: string, pageTitle?: string): void {
  * ```
  */
 export function trackEvent(category: string, action: string, label?: string, value?: string): void {
-  if (!isInitialized) return;
+  if (!isInitialized) return
 
   sendBeacon({
     si: BAIDU_SITE_ID,
@@ -279,5 +262,28 @@ export function trackEvent(category: string, action: string, label?: string, val
     lt: Date.now().toString(),
     v: PROTOCOL_VERSION,
     rnd: getRandom(),
-  });
+  })
+}
+
+/**
+ * 追踪扩展生命周期事件
+ *
+ * 监听扩展安装和更新事件，自动发送对应的打点
+ * 应在 background 脚本中调用
+ *
+ * @example
+ * ```typescript
+ * initAnalytics().then(() => {
+ *   trackExtensionLifecycle();
+ * });
+ * ```
+ */
+export function trackExtensionLifecycle(): void {
+  chrome.runtime.onInstalled.addListener((details) => {
+    if (details.reason === 'install') {
+      trackEvent('extension', 'install')
+    } else if (details.reason === 'update') {
+      trackEvent('extension', 'update', details.previousVersion)
+    }
+  })
 }

@@ -15,6 +15,13 @@
 const BAIDU_SITE_ID = '0a8fd1408bdefb7fdc42fca2a85fdb56';
 
 /**
+ * 扩展版本号
+ * 用于在页面路径中追踪版本分布情况
+ * 从 manifest.json 的 version 字段同步更新
+ */
+const EXTENSION_VERSION = '1.0.10';
+
+/**
  * 百度统计注册域名
  * u 参数必须匹配此域名，否则数据会被丢弃
  * 仅用于构造 u 参数，不发起实际网络请求
@@ -186,13 +193,16 @@ export async function initAnalytics(): Promise<void> {
  * 追踪页面浏览（PV）
  *
  * 发送 PV 打点和访客 ID 自定义变量
- * 内部会自动拼接 BAIDU_BASE_URL 前缀
+ * 内部会自动拼接 BAIDU_BASE_URL 前缀和版本号路径
+ * 版本信息用于在百度统计后台查看版本分布（免费功能）
  *
  * @param pagePath - 页面路径，如 '/popup'
  * @param pageTitle - 页面标题，如 'JSON 格式化工具'
  *
  * @example
  * ```typescript
+ * // 实际发送的 URL 会包含版本号：
+ * // https://mbox.mrcode.cn/v1.0.10/json-format
  * trackPageView('/json-format', 'JSON 格式化工具');
  * ```
  */
@@ -203,6 +213,10 @@ export function trackPageView(pagePath: string, pageTitle?: string): void {
   const { ln, ck, ja } = getNavigatorInfo();
   const now = Date.now().toString();
   const rnd = getRandom();
+
+  // 将版本号编码到 URL 路径中：/v{version}{pagePath}
+  // 这样在百度统计"页面分析"中可以看到各版本的 PV 分布
+  const versionedUrl = `${BAIDU_BASE_URL}/v${EXTENSION_VERSION}${pagePath}`;
 
   sendBeacon({
     si: BAIDU_SITE_ID,              // siteId: 百度统计站点ID
@@ -218,8 +232,8 @@ export function trackPageView(pagePath: string, pageTitle?: string): void {
     lv: '1',                        // loadVersion: 加载版本标识，固定值1
     rnd,                           // random: 随机数，防止请求缓存
     su: 'https://tongji.baidu.com/', // sourceUrl: 来源页面URL（扩展场景固定值）
-    u: BAIDU_BASE_URL + pagePath,   // url: 当前页面完整URL
-    tt: pageTitle || 'MBOX Extension', // title: 页面标题
+    u: versionedUrl,                // url: 当前页面完整URL（包含版本号路径）
+    tt: pageTitle || `MBOX v${EXTENSION_VERSION}`, // title: 页面标题（包含版本号）
     v: PROTOCOL_VERSION,           // version: 协议版本号，当前为 "1.3.2"
     lt: now,                       // loadTime: 页面加载时间戳（毫秒）
     r: '0',                        // referral: 推荐来源标识（扩展场景固定0）

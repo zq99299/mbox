@@ -12,14 +12,14 @@
  * 百度统计站点 ID
  * 从百度统计后台获取
  */
-const BAIDU_SITE_ID = 'aa8e46517a06c700f49eba75e92c103c';
+const BAIDU_SITE_ID = '0a8fd1408bdefb7fdc42fca2a85fdb56';
 
 /**
  * 百度统计注册域名
- * cu 参数必须匹配此域名，否则数据会被丢弃
- * 仅用于构造 cu 参数，不发起实际网络请求
+ * u 参数必须匹配此域名，否则数据会被丢弃
+ * 仅用于构造 u 参数，不发起实际网络请求
  */
-const BAIDU_BASE_URL = 'https://mrcode.mbox.cn';
+const BAIDU_BASE_URL = 'https://mbox.mrcode.cn';
 
 /**
  * 百度统计 hm.gif 打点 URL
@@ -29,7 +29,7 @@ const BAIDU_GIF_URL = 'https://hm.baidu.com/hm.gif';
 /**
  * 百度统计协议版本
  */
-const PROTOCOL_VERSION = '1.2.80';
+const PROTOCOL_VERSION = '1.3.2';
 
 /**
  * 访客 ID
@@ -121,45 +121,48 @@ function sendBeacon(params: Record<string, string>): void {
 /**
  * 获取屏幕信息
  *
- * 获取屏幕分辨率和颜色深度
+ * 获取屏幕分辨率和颜色深度、窗口尺寸、可视区域高度
  * 在 Service Worker 环境中返回空值
  *
- * @returns 包含 ds（分辨率）和 cl（颜色深度）的对象
+ * @returns 包含 ds（分辨率）、cl（颜色深度）、ww（窗口宽度）、vl（可视区域高度）的对象
  */
-function getScreenInfo(): { ds: string; cl: string } {
+function getScreenInfo(): { ds: string; cl: string; ww: string; vl: string } {
   try {
-    if (typeof screen !== 'undefined') {
+    if (typeof screen !== 'undefined' && typeof window !== 'undefined') {
       return {
         ds: `${screen.width}x${screen.height}`,
         cl: `${screen.colorDepth}-bit`,
+        ww: `${window.innerWidth}`,
+        vl: `${window.innerHeight}`,
       };
     }
   } catch {
     // ignore
   }
-  return { ds: '', cl: '' };
+  return { ds: '', cl: '', ww: '', vl: '' };
 }
 
 /**
  * 获取浏览器信息
  *
- * 获取语言和 Cookie 启用状态
+ * 获取语言、Cookie 启用状态、Java 支持状态
  * 在 Service Worker 环境中返回空值
  *
- * @returns 包含 ln（语言）和 ck（Cookie 启用状态）的对象
+ * @returns 包含 ln（语言）、ck（Cookie 启用状态）、ja（Java 支持）的对象
  */
-function getNavigatorInfo(): { ln: string; ck: string } {
+function getNavigatorInfo(): { ln: string; ck: string; ja: string } {
   try {
     if (typeof navigator !== 'undefined') {
       return {
         ln: navigator.language.toLowerCase(),
         ck: navigator.cookieEnabled ? '1' : '0',
+        ja: navigator.javaEnabled() ? '1' : '0',
       };
     }
   } catch {
     // ignore
   }
-  return { ln: '', ck: '' };
+  return { ln: '', ck: '', ja: '' };
 }
 
 /**
@@ -186,40 +189,53 @@ export async function initAnalytics(): Promise<void> {
  * 内部会自动拼接 BAIDU_BASE_URL 前缀
  *
  * @param pagePath - 页面路径，如 '/popup'
+ * @param pageTitle - 页面标题，如 'JSON 格式化工具'
  *
  * @example
  * ```typescript
- * trackPageView('/json-format');
+ * trackPageView('/json-format', 'JSON 格式化工具');
  * ```
  */
-export function trackPageView(pagePath: string): void {
+export function trackPageView(pagePath: string, pageTitle?: string): void {
   if (!isInitialized) return;
 
-  const { ds, cl } = getScreenInfo();
-  const { ln, ck } = getNavigatorInfo();
+  const { ds, cl, ww, vl } = getScreenInfo();
+  const { ln, ck, ja } = getNavigatorInfo();
   const now = Date.now().toString();
   const rnd = getRandom();
 
   sendBeacon({
-    si: BAIDU_SITE_ID,
-    et: '0',
-    cu: encodeURIComponent(BAIDU_BASE_URL + pagePath),
-    ds,
-    cl,
-    ln,
-    ck,
-    lt: now,
-    v: PROTOCOL_VERSION,
-    rnd,
+    si: BAIDU_SITE_ID,              // siteId: 百度统计站点ID
+    et: '0',                        // eventType: 0=页面浏览(PV)
+    cc: '1',                        // clientConfig: 客户端配置标识，固定值1
+    ck,                             // cookieEnabled: 是否启用Cookie (1/0)
+    cl,                             // colorDepth: 颜色深度，如 "32-bit"
+    ds,                             // displaySize: 屏幕分辨率，如 "1920x1080"
+    ja,                             // javaEnabled: 是否支持Java (1/0)
+    ln,                             // language: 浏览器语言，如 "zh-cn"
+    lo: '0',                        // location: 地理位置（扩展场景无法获取，固定0）
+    vl,                             // viewportHeight: 可视区域高度（像素）
+    lv: '1',                        // loadVersion: 加载版本标识，固定值1
+    rnd,                           // random: 随机数，防止请求缓存
+    su: 'https://tongji.baidu.com/', // sourceUrl: 来源页面URL（扩展场景固定值）
+    u: BAIDU_BASE_URL + pagePath,   // url: 当前页面完整URL
+    tt: pageTitle || 'MBOX Extension', // title: 页面标题
+    v: PROTOCOL_VERSION,           // version: 协议版本号，当前为 "1.3.2"
+    lt: now,                       // loadTime: 页面加载时间戳（毫秒）
+    r: '0',                        // referral: 推荐来源标识（扩展场景固定0）
+    sn: Math.floor(Math.random() * 100000).toString(), // sessionNumber: 会话编号
+    ww,                            // windowWidth: 窗口宽度（像素）
   });
 
   sendBeacon({
-    si: BAIDU_SITE_ID,
-    et: '2',
-    ep: `1*visitor_id*${visitorId}*1`,
-    lt: now,
-    v: PROTOCOL_VERSION,
-    rnd: getRandom(),
+    si: BAIDU_SITE_ID,              // siteId: 百度统计站点ID
+    et: '2',                        // eventType: 2=自定义变量
+    ep: `1*visitor_id*${visitorId}*1`, // eventParams: 自定义变量
+                                    //   格式: 索引*变量名*变量值*结束标记
+                                    //   visitor_id 用于精确UV统计，基于chrome.storage持久化
+    lt: now,                        // loadTime: 事件触发时间戳（毫秒）
+    v: PROTOCOL_VERSION,           // version: 协议版本号
+    rnd: getRandom(),              // random: 随机数，防止请求缓存
   });
 }
 

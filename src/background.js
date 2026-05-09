@@ -10,7 +10,7 @@ console.log('mbox background script running')
 /**
  * 百度统计站点 ID
  */
-const BAIDU_SITE_ID = 'aa8e46517a06c700f49eba75e92c103c'
+const BAIDU_SITE_ID = '0a8fd1408bdefb7fdc42fca2a85fdb56'
 
 /**
  * 百度统计 hm.gif 打点 URL
@@ -20,7 +20,7 @@ const BAIDU_GIF_URL = 'https://hm.baidu.com/hm.gif'
 /**
  * 百度统计协议版本
  */
-const PROTOCOL_VERSION = '1.2.80'
+const PROTOCOL_VERSION = '1.3.2'
 
 /**
  * 发送打点请求

@@ -73,6 +73,10 @@ export interface UiSettings {
    */
   dynamicHeight: boolean;
   /**
+   * 智能模式面板高度
+   */
+  smartHeight: number;
+  /**
    * 主题色
    */
   theme: 'light' | 'dark';
@@ -151,6 +155,10 @@ export interface ModelValue {
    * 是否动态高度
    */
   dynamicHeight: boolean;
+  /**
+   * 智能模式面板高度
+   */
+  smartHeight: number;
   /**
    * 主题色
    */

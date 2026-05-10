@@ -472,9 +472,38 @@ const objectCount = ref<number>(0);
 const arrayCount = ref<number>(0);
 
 /**
+ * 智能模式的虚拟滚动容器高度（由 calculateVirtualHeight 计算）
+ */
+const compactVirtualHeight = ref<number | null>(null);
+
+/**
  * JSON 设置选项（从 jsonStore 获取）
  */
-const jsonSettings = computed<ModelValue>(() => uiSettingsToModelValue(jsonStore.settings));
+const jsonSettings = computed<ModelValue>(() => {
+  const settings = uiSettingsToModelValue(jsonStore.settings);
+  if (props.compact && compactVirtualHeight.value !== null) {
+    settings.height = compactVirtualHeight.value;
+  }
+  return settings;
+});
+
+/**
+ * 设置智能模式面板高度（DOM 操作）
+ */
+const setCompactPanelHeight = (height: number): void => {
+  const splitViewEl = document.getElementById('splitView-' + props.panelId);
+  if (splitViewEl) {
+    splitViewEl.style.height = height + 'px';
+  }
+};
+
+/**
+ * 监听 smartHeight 设置变化，重置智能模式面板高度
+ */
+watch(() => jsonStore.settings.smartHeight, (newHeight) => {
+  setCompactPanelHeight(newHeight);
+  calculateVirtualHeight();
+});
 
 /**
  * 选中的节点路径
@@ -739,6 +768,11 @@ watch(
 // ====================================
 
 /**
+ * ResizeObserver 引用（智能模式面板高度调整）
+ */
+let compactResizeObserver: ResizeObserver | null = null;
+
+/**
  * 组件挂载时执行
  */
 onMounted(() => {
@@ -747,6 +781,17 @@ onMounted(() => {
   calculateVirtualHeight();
   window.addEventListener('resize', calculateVirtualHeight);
   initInputPanelButtons();
+
+  if (props.compact) {
+    const splitViewEl = document.getElementById('splitView-' + props.panelId);
+    if (splitViewEl) {
+      splitViewEl.style.height = jsonStore.settings.smartHeight + 'px';
+      compactResizeObserver = new ResizeObserver(() => {
+        calculateVirtualHeight();
+      });
+      compactResizeObserver.observe(splitViewEl);
+    }
+  }
   
   if (jsonInput.value && jsonInput.value.trim()) {
     autoFormat(jsonInput.value);
@@ -763,6 +808,10 @@ onBeforeUnmount(() => {
   document.removeEventListener('mousemove', handleResize);
   document.removeEventListener('mouseup', stopResize);
   window.removeEventListener('resize', calculateVirtualHeight);
+  if (compactResizeObserver) {
+    compactResizeObserver.disconnect();
+    compactResizeObserver = null;
+  }
 });
 
 // ====================================
@@ -1271,7 +1320,12 @@ const calculateVirtualHeight = (): void => {
     const headerHeight = panelHeader ? panelHeader.offsetHeight : 0;
     const panelHeight = rightPanel.offsetHeight;
     const calculatedHeight = Math.max(panelHeight - headerHeight, 200);
-    jsonSettings.value.height = calculatedHeight;
+
+    if (props.compact) {
+      compactVirtualHeight.value = calculatedHeight;
+    } else {
+      jsonStore.settings.height = calculatedHeight;
+    }
   }
 };
 

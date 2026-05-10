@@ -149,6 +149,8 @@
   .split-view {
     padding: 0 !important;
     margin: 0 !important;
+    min-height: 200px !important;
+    flex: none !important;
   }
 
   .panel {

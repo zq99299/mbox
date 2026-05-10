@@ -190,7 +190,7 @@
               </div>
               <div v-if="jsonStore.settings.virtual" class="setting-item">
                 <label class="setting-label">
-                  <span>容器高度</span>
+                  <span>📝 标准模式容器高度</span>
                   <span class="setting-value">{{ jsonStore.settings.height }}px</span>
                 </label>
                 <input
@@ -224,6 +224,21 @@
                   <input v-model="jsonStore.settings.dynamicHeight" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
+              </div>
+              <div v-if="jsonStore.settings.virtual" class="setting-item" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light);">
+                <label class="setting-label">
+                  <span>🧠 智能模式面板高度</span>
+                  <span class="setting-value">{{ jsonStore.settings.smartHeight }}px</span>
+                </label>
+                <input
+                  v-model.number="jsonStore.settings.smartHeight"
+                  type="range"
+                  min="200"
+                  max="2000"
+                  step="50"
+                  class="setting-range"
+                >
+                <div class="setting-hint">控制智能模式下每个 JSON 面板的初始高度，可拖拽面板底部单独调整</div>
               </div>
             </div>
           </template>

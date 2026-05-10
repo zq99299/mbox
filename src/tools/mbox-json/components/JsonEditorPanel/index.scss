@@ -12,14 +12,19 @@
 // ====================================
 
 .json-editor-panel.is-compact {
+  flex: none;
+
   .status-bar {
     margin: 0 0 6px;
   }
 
   .split-view {
     padding: 0;
-    min-height: 450px;
+    min-height: 200px;
     margin-bottom: 0;
+    flex: none;
+    resize: vertical;
+    overflow: hidden;
   }
 }
 

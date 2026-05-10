@@ -14,22 +14,22 @@ export const metadata: ToolMetadata = {
   icon: '{ }',
   path: 'pages/tools/mbox-json.html',
   description: '格式化、压缩、树形视图、深色模式、智能模式',
-  version: '1.4.0',
+  version: '2.0.0',
   changelogs: [
     {
-      version: '1.4.0',
-      date: '2026-05-08',
+      version: '2.0.0',
+      date: '2026-05-10',
       features: [
         '新增智能模式：从日志文本中自动识别和提取 JSON',
         '  - 支持自动识别日志中一段或多段 JSON 串',
         '  - 支持从 xxx=JSON 模式中提取关联键名作为面板命名',
         '  - 每段 JSON 独立渲染为完整的编辑器面板',
         '  - 支持面板折叠/展开，方便查看多段数据',
+        '  - 可在设置中设置 默认模式 为智能模式，默认为标准模式',
         '新增标准模式/智能模式切换',
         '  - 标准模式：保持原有功能不变',
         '  - 智能模式：日志输入 + 自动解析 + 多面板展示',
-        '  - 智能模式下恢复历史记录时提供二次确认',
-        '封装 JsonEditorPanel 组件，支持多实例复用'
+        '  - 智能模式下恢复历史记录时提供二次确认'
       ],
       improvements: [],
       fixes: []

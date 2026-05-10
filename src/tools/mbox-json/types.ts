@@ -92,6 +92,10 @@ export interface UiSettings {
    * 触发编辑时机
    */
   editableTrigger: 'click' | 'dblclick';
+  /**
+   * 默认模式
+   */
+  defaultMode: JsonToolMode;
 }
 
 /**
@@ -175,6 +179,10 @@ export interface ModelValue {
    * 触发编辑时机
    */
   editableTrigger: 'click' | 'dblclick';
+  /**
+   * 默认模式
+   */
+  defaultMode: JsonToolMode;
 }
 
 /**

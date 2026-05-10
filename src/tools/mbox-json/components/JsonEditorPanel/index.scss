@@ -23,9 +23,34 @@
     min-height: 200px;
     margin-bottom: 0;
     flex: none;
-    resize: vertical;
     overflow: hidden;
   }
+}
+
+.panel-height-resizer {
+  height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: row-resize;
+  flex-shrink: 0;
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+}
+
+.panel-height-resizer-line {
+  width: 40px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-light);
+  transition: background 0.15s;
+}
+
+.panel-height-resizer:hover .panel-height-resizer-line {
+  background: var(--accent);
 }
 
 // 分割视图容器

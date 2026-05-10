@@ -2,6 +2,7 @@
   <div
     :id="id"
     :data-state="isOpen ? 'open' : 'closed'"
+    :data-animated="animated"
     class="collapse-panel"
   >
     <div
@@ -81,12 +82,15 @@ const props = withDefaults(defineProps<{
   disabled?: boolean;
   /** 面板根元素的 id 属性 */
   id?: string;
+  /** 是否启用展开折叠动画 */
+  animated?: boolean;
 }>(), {
   open: undefined,
   defaultOpen: true,
   value: undefined,
   disabled: false,
   id: undefined,
+  animated: true,
 });
 
 const emit = defineEmits<{
@@ -209,6 +213,10 @@ onMounted(() => {
 .collapse-panel-content {
   display: grid;
   grid-template-rows: 0fr;
+}
+
+.collapse-panel[data-animated="true"] .collapse-panel-content {
+  transition: grid-template-rows 0.2s ease;
 }
 
 .collapse-panel[data-state="open"] .collapse-panel-content {

@@ -93,7 +93,7 @@
 
     <!-- 智能模式 -->
     <div v-if="mode === 'smart'" class="smart-mode-container" @scroll="handleSmartModeScroll">
-      <CollapsePanel v-model:open="logInputOpen" class="log-input-section">
+      <CollapsePanel v-model:open="logInputOpen" animated class="log-input-section">
         <template #header="{ open }">
           <div class="log-input-header">
             <span style="cursor: pointer">
@@ -102,6 +102,7 @@
             <div class="log-input-header-actions">
               <button class="icon-btn" @click.stop="parseLogInput">🔍 解析</button>
               <button class="icon-btn" @click.stop="clearLogInput">🗑 清空</button>
+              <button class="icon-btn" @click.stop="pasteLogInput">📋 粘贴</button>
               <button class="icon-btn" @click.stop="copyLogInput">📋 复制</button>
             </div>
           </div>
@@ -144,7 +145,7 @@
           <template #header>
             <div class="smart-panel-header">
               <span class="smart-panel-index">{{ item.key || `JSON #${idx + 1}` }}</span>
-              <Tooltip content="从日志中提取的键名（来源标识）" icon="ℹ️" />
+              <Tooltip content="从日志中提取的键名（来源标识）" />
             </div>
           </template>
           <template #default>
@@ -213,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, onMounted, nextTick, watch } from 'vue';
 import SettingsPanel from './SettingsPanel.vue';
 import HistoryPanel from './HistoryPanel.vue';
 import WhatsNew from '../../components/WhatsNew/index.vue';
@@ -228,6 +229,7 @@ import type { JsonToolMode, ExtractedJson } from './types';
 import { useJsonStore } from '../../stores/jsonStore';
 import { useThemeStore } from '../../stores/themeStore';
 import { metadata } from './metadata';
+import { trackPageView } from '../../utils/analytics';
 
 /**
  * JSON 格式化应用组件
@@ -267,7 +269,11 @@ const standardPanelRef = ref<InstanceType<typeof JsonEditorPanel> & JsonEditorPa
 /**
  * 当前模式
  */
-const mode = ref<JsonToolMode>('standard');
+const mode = ref<JsonToolMode>(jsonStore.settings.defaultMode);
+
+watch(mode, (newMode) => {
+  trackPageView(`/json-format/${newMode}`, `${newMode === 'standard' ? '标准' : '智能'}模式`);
+}, { immediate: true });
 
 /**
  * 标准模式 JSON 输入内容
@@ -364,6 +370,21 @@ const copyLogInput = async (): Promise<void> => {
     textarea.select();
     document.execCommand('copy');
     document.body.removeChild(textarea);
+  }
+};
+
+/**
+ * 粘贴剪贴板内容到日志输入区
+ */
+const pasteLogInput = async (): Promise<void> => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text) {
+      logInput.value = text;
+      parseLogInput();
+    }
+  } catch {
+    // 剪贴板权限被拒绝
   }
 };
 

@@ -26,7 +26,8 @@ const DEFAULT_UI_SETTINGS: UiSettings = {
   theme: 'light',
   editable: false,
   editableTrigger: 'click',
-  autoUnescape: true
+  autoUnescape: true,
+  defaultMode: 'standard'
 };
 
 /**
@@ -53,7 +54,8 @@ const DEFAULT_MODEL_VALUE: ModelValue = {
   theme: 'light',
   editable: false,
   editableTrigger: 'click',
-  autoUnescape: true
+  autoUnescape: true,
+  defaultMode: 'standard'
 };
 
 /**
@@ -81,7 +83,8 @@ export function uiSettingsToModelValue(uiSettings: Partial<UiSettings>): ModelVa
     theme: uiSettings.theme ?? DEFAULT_UI_SETTINGS.theme,
     editable: uiSettings.editable ?? DEFAULT_UI_SETTINGS.editable,
     editableTrigger: uiSettings.editableTrigger ?? DEFAULT_UI_SETTINGS.editableTrigger,
-    autoUnescape: uiSettings.autoUnescape ?? DEFAULT_UI_SETTINGS.autoUnescape
+    autoUnescape: uiSettings.autoUnescape ?? DEFAULT_UI_SETTINGS.autoUnescape,
+    defaultMode: uiSettings.defaultMode ?? DEFAULT_UI_SETTINGS.defaultMode
   };
 }
 
@@ -112,7 +115,8 @@ export function modelValueToUiSettings(modelValue: Partial<ModelValue>): UiSetti
     theme: modelValue.theme ?? DEFAULT_MODEL_VALUE.theme,
     editable: modelValue.editable ?? DEFAULT_MODEL_VALUE.editable,
     editableTrigger: modelValue.editableTrigger ?? DEFAULT_MODEL_VALUE.editableTrigger,
-    autoUnescape: modelValue.autoUnescape ?? DEFAULT_MODEL_VALUE.autoUnescape
+    autoUnescape: modelValue.autoUnescape ?? DEFAULT_MODEL_VALUE.autoUnescape,
+    defaultMode: modelValue.defaultMode ?? DEFAULT_MODEL_VALUE.defaultMode
   };
 }
 

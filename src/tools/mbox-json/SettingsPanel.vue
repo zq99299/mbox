@@ -34,7 +34,7 @@
         type="multiple"
         :default-value="['layout', 'collapse', 'virtual', 'other']"
       >
-        <CollapsePanel value="layout" class="settings-group">
+        <CollapsePanel value="layout" animated class="settings-group">
           <template #header>
             <div class="settings-group-header">
               <span class="group-title">布局和显示相关</span>
@@ -114,7 +114,7 @@
           </template>
         </CollapsePanel>
 
-        <CollapsePanel value="collapse" class="settings-group">
+        <CollapsePanel value="collapse" animated class="settings-group">
           <template #header>
             <div class="settings-group-header">
               <span class="group-title">折叠和展开控制</span>
@@ -171,7 +171,7 @@
           </template>
         </CollapsePanel>
 
-        <CollapsePanel value="virtual" class="settings-group">
+        <CollapsePanel value="virtual" animated class="settings-group">
           <template #header>
             <div class="settings-group-header">
               <span class="group-title">虚拟滚动（大数据性能）</span>
@@ -244,7 +244,7 @@
           </template>
         </CollapsePanel>
 
-        <CollapsePanel value="other" class="settings-group">
+        <CollapsePanel value="other" animated class="settings-group">
           <template #header>
             <div class="settings-group-header">
               <span class="group-title">其他设置</span>
@@ -252,6 +252,21 @@
           </template>
           <template #default>
             <div class="settings-group-content">
+              <div class="setting-item">
+                <label class="setting-label">
+                  <span>默认模式</span>
+                </label>
+                <div class="setting-radio-group">
+                  <label class="setting-radio">
+                    <input v-model="jsonStore.settings.defaultMode" type="radio" value="standard">
+                    <span>标准</span>
+                  </label>
+                  <label class="setting-radio">
+                    <input v-model="jsonStore.settings.defaultMode" type="radio" value="smart">
+                    <span>智能</span>
+                  </label>
+                </div>
+              </div>
               <div class="setting-item">
                 <label class="setting-label">
                   <span>主题色</span>

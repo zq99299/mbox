@@ -32,6 +32,8 @@ export interface CollapsePanelProps {
   disabled?: boolean;
   /** 面板根元素的 id 属性 */
   id?: string;
+  /** 是否启用展开折叠动画 */
+  animated?: boolean;
 }
 
 /** CollapsePanel 组件 Emits 接口 */

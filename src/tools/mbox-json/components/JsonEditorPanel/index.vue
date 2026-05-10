@@ -276,6 +276,13 @@
         </div>
       </div>
     </div>
+    <div
+      v-if="compact"
+      class="panel-height-resizer"
+      @mousedown="startPanelHeightResize"
+    >
+      <div class="panel-height-resizer-line" />
+    </div>
 
     <!-- Toast 容器（普通消息） -->
     <ToastContainer ref="toastContainer" />
@@ -1327,6 +1334,32 @@ const calculateVirtualHeight = (): void => {
       jsonStore.settings.height = calculatedHeight;
     }
   }
+};
+
+/**
+ * 开始拖拽调整面板高度（智能模式）
+ */
+const startPanelHeightResize = (e: MouseEvent): void => {
+  e.preventDefault();
+  const splitViewEl = document.getElementById('splitView-' + props.panelId);
+  if (!splitViewEl) return;
+  const startY = e.clientY;
+  const startHeight = splitViewEl.offsetHeight;
+
+  const handleMove = (e: MouseEvent): void => {
+    const delta = e.clientY - startY;
+    const newHeight = Math.max(200, startHeight + delta);
+    splitViewEl.style.height = newHeight + 'px';
+  };
+
+  const handleUp = (): void => {
+    document.removeEventListener('mousemove', handleMove);
+    document.removeEventListener('mouseup', handleUp);
+    calculateVirtualHeight();
+  };
+
+  document.addEventListener('mousemove', handleMove);
+  document.addEventListener('mouseup', handleUp);
 };
 
 /**

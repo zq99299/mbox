@@ -1,0 +1,298 @@
+<template>
+  <div class="history-panel" :class="{ 'open': isOpen }">
+    <div class="panel-header">
+      <h3>📚 历史记录</h3>
+      <button class="close-btn" @click="$emit('close')">
+        ✕
+      </button>
+    </div>
+
+    <div class="tab-bar">
+      <button
+        class="tab-btn"
+        :class="{ active: activeTab === 'history' }"
+        @click="activeTab = 'history'"
+      >
+        历史记录 ({{ historyRecords.length }})
+      </button>
+      <button
+        class="tab-btn"
+        :class="{ active: activeTab === 'favorite' }"
+        @click="activeTab = 'favorite'"
+      >
+        我的收藏 ({{ favoriteRecords.length }})
+      </button>
+    </div>
+
+    <div class="panel-content">
+      <!-- 历史记录列表 -->
+      <div v-if="activeTab === 'history'" class="record-list">
+        <div v-if="historyRecords.length === 0" class="empty-state">
+          <p>暂无历史记录</p>
+          <p class="hint">
+            格式化的 JSON 数据会自动保存在这里
+          </p>
+        </div>
+        <div
+          v-for="record in historyRecords"
+          :key="record.id"
+          class="record-item"
+        >
+          <div class="record-header">
+            <span v-if="record.name" class="record-name">{{ record.name }}</span>
+            <span v-else class="record-name unnamed">未命名记录</span>
+            <span 
+              class="record-created-time"
+              :title="`创建于：${formatFullTime(record.createdAt)}`"
+            >
+              {{ formatCreatedTime(record.createdAt) }}
+            </span>
+          </div>
+          <div class="record-preview">
+            {{ record.preview }}
+          </div>
+          <div class="record-meta">
+            <span 
+              class="record-time" 
+              :title="`最后一次使用：${formatFullTime(record.lastUsedAt)}`"
+            >
+              {{ formatTime(record.lastUsedAt) }}
+            </span>
+            <span 
+              class="record-count"
+              :title="`累计使用 ${record.useCount} 次`"
+            >
+              {{ record.useCount }} 次
+            </span>
+            <span 
+              class="record-size"
+              :title="`数据大小：${record.dataSize} 字节`"
+            >
+              {{ formatSize(record.dataSize) }}
+            </span>
+          </div>
+          <div class="record-actions">
+            <button class="btn" @click.stop="handleRestoreHistory(record)">
+              恢复
+            </button>
+            <button class="btn" @click.stop="handleRenameHistory(record)">
+              重命名
+            </button>
+            <button class="btn" @click.stop="handleDeleteHistory(record.id)">
+              删除
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 收藏列表 -->
+      <div v-if="activeTab === 'favorite'" class="record-list">
+        <div v-if="favoriteRecords.length === 0" class="empty-state">
+          <p>暂无收藏记录</p>
+          <p class="hint">
+            点击 ⭐ 按钮收藏重要的 JSON 数据
+          </p>
+        </div>
+        <div
+          v-for="record in favoriteRecords"
+          :key="record.id"
+          class="record-item favorite-item"
+        >
+          <div class="record-header">
+            <span class="record-name">{{ record.name }}</span>
+            <span 
+              class="record-created-time"
+              :title="`收藏于：${formatFullTime(record.createdAt)}`"
+            >
+              {{ formatCreatedTime(record.createdAt) }}
+            </span>
+          </div>
+          <div class="record-preview">
+            {{ record.preview }}
+          </div>
+          <div class="record-meta">
+            <span 
+              class="record-time" 
+              :title="`最后一次使用：${formatFullTime(record.lastUsedAt)}`"
+            >
+              {{ formatTime(record.lastUsedAt) }}
+            </span>
+            <span 
+              class="record-count"
+              :title="`累计使用 ${record.useCount} 次`"
+            >
+              {{ record.useCount }} 次
+            </span>
+            <span 
+              class="record-size"
+              :title="`数据大小：${record.dataSize} 字节`"
+            >
+              {{ formatSize(record.dataSize) }}
+            </span>
+          </div>
+          <div class="record-actions">
+            <button class="btn" @click.stop="handleRestoreFavorite(record)">
+              恢复
+            </button>
+            <button class="btn" @click.stop="handleRenameFavorite(record)">
+              重命名
+            </button>
+            <button class="btn" @click.stop="handleDeleteFavorite(record.id)">
+              删除
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import { useJsonStore } from '../../stores/jsonStore';
+import type { HistoryRecord, FavoriteRecord } from './types';
+
+defineOptions({
+  name: 'HistoryPanel'
+});
+
+defineProps<{
+  isOpen: boolean;
+}>();
+
+const emit = defineEmits<{
+  close: [];
+  restore: [data: string, contentHash: string, name: string];
+}>();
+
+const jsonStore = useJsonStore();
+const activeTab = ref<'history' | 'favorite'>('history');
+
+const historyRecords = computed(() => jsonStore.historyRecords);
+const favoriteRecords = computed(() => jsonStore.favoriteRecords);
+
+const handleRestoreHistory = (record: HistoryRecord): void => {
+  jsonStore.incrementUseCount(record.id, 'history');
+  emit('restore', record.data, record.contentHash, record.name || '未命名记录');
+  emit('close');
+};
+
+const handleRestoreFavorite = (record: FavoriteRecord): void => {
+  jsonStore.incrementUseCount(record.id, 'favorite');
+  emit('restore', record.data, record.contentHash, record.name);
+  emit('close');
+};
+
+const handleRenameHistory = (record: HistoryRecord): void => {
+  const newName = prompt('请输入新名称：', record.name || '');
+  if (newName && newName.trim()) {
+    jsonStore.renameHistoryRecord(record.id, newName.trim());
+  }
+};
+
+const handleRenameFavorite = (record: FavoriteRecord): void => {
+  const newName = prompt('请输入新名称：', record.name);
+  if (newName && newName.trim()) {
+    jsonStore.renameFavorite(record.id, newName.trim());
+  }
+};
+
+const handleDeleteHistory = (id: string): void => {
+  if (confirm('确定要删除这条历史记录吗？')) {
+    jsonStore.removeHistoryRecord(id);
+  }
+};
+
+const handleDeleteFavorite = (id: string): void => {
+  if (confirm('确定要删除这条收藏记录吗？')) {
+    jsonStore.removeFavorite(id);
+  }
+};
+
+const formatFullTime = (timestamp: number): string => {
+  const date = new Date(timestamp);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const seconds = String(date.getSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+};
+
+const formatCreatedTime = (timestamp: number): string => {
+  const date = new Date(timestamp);
+  const now = new Date();
+
+  const getYMD = (d: Date) => ({
+    year: d.getFullYear(),
+    month: d.getMonth() + 1,
+    day: d.getDate()
+  });
+
+  const recordYMD = getYMD(date);
+  const todayYMD = getYMD(now);
+
+  const timeStr = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+  if (recordYMD.year === todayYMD.year && 
+      recordYMD.month === todayYMD.month && 
+      recordYMD.day === todayYMD.day) {
+    return timeStr;
+  } else if (recordYMD.year === todayYMD.year) {
+    return `${recordYMD.month}-${String(recordYMD.day).padStart(2, '0')} ${timeStr}`;
+  } else {
+    return `${recordYMD.year}-${String(recordYMD.month).padStart(2, '0')}-${String(recordYMD.day).padStart(2, '0')}`;
+  }
+};
+
+const formatTime = (timestamp: number): string => {
+  const date = new Date(timestamp);
+  const now = new Date();
+
+  const getYMD = (d: Date) => ({
+    year: d.getFullYear(),
+    month: d.getMonth() + 1,
+    day: d.getDate()
+  });
+
+  const recordYMD = getYMD(date);
+  const todayYMD = getYMD(now);
+
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayYMD = getYMD(yesterday);
+
+  const timeStr = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+
+  const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const weekDay = weekDays[date.getDay()];
+
+  if (recordYMD.year === todayYMD.year && 
+      recordYMD.month === todayYMD.month && 
+      recordYMD.day === todayYMD.day) {
+    return timeStr;
+  } else if (recordYMD.year === yesterdayYMD.year && 
+             recordYMD.month === yesterdayYMD.month && 
+             recordYMD.day === yesterdayYMD.day) {
+    return `昨天 ${timeStr}`;
+  } else {
+    const dateStr = `${recordYMD.year}-${String(recordYMD.month).padStart(2, '0')}-${String(recordYMD.day).padStart(2, '0')}`;
+    return `${weekDay} ${dateStr} ${timeStr}`;
+  }
+};
+
+const formatSize = (bytes: number): string => {
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  } else if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  } else {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+};
+</script>
+
+<style lang="scss">
+@use './HistoryPanel' as *;
+</style>

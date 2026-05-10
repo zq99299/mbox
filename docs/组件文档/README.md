@@ -1,7 +1,7 @@
 # 通用组件文档
 
 > **创建日期**：2026-04-08
-> **最后更新**：2026-04-11
+> **最后更新**：2026-05-10
 
 本文档汇总了 mbox 项目中所有可复用的通用组件，提供快速导航和基础使用规范。
 
@@ -15,6 +15,7 @@
 | MonacoEditor | Monaco 单编辑器组件，用于代码编辑 | [查看文档](MonacoEditor.md) |
 | ResponsiveButtonGroup | 响应式按钮组组件，自动适配不同屏幕尺寸 | [查看文档](ResponsiveButtonGroup.md) |
 | ToastContainer | 全局 Toast 通知系统，支持多种通知类型 | [查看文档](ToastContainer.md) |
+| Tooltip | 提示组件，支持包裹/图标模式、箭头气泡、边界检测 | [查看文档](Tooltip.md) |
 | WhatsNew | 更新日志弹窗组件，展示版本更新内容 | [查看文档](WhatsNew.md) |
 
 ## 组件使用规范
@@ -90,6 +91,7 @@ const handleAction = () => {
 
 | 日期 | 版本 | 更新内容 |
 |------|------|---------|
+| 2026-05-10 | v1.3.0 | 新增 Tooltip 组件文档 |
 | 2026-04-11 | v1.2.0 | 新增 DropdownMenu 组件文档 |
 | 2026-04-08 | v1.1.0 | 重构为索引页面，新增 EditableLabel、MonacoDiffEditor、MonacoEditor 文档 |
 | 2026-04-08 | v1.0.0 | 初始创建 |

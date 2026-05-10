@@ -1,0 +1,805 @@
+@use '../../styles/index' as *;
+
+.json-format-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+// 操作按钮区域
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+// 分割视图容器
+.split-view {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 5px;
+  min-height: 520px;
+  padding: 0 24px;
+  flex: 1;
+  overflow: hidden;
+}
+
+// 左侧面板
+#leftPanel {
+  flex: 2;
+  min-width: 200px;
+}
+
+// 右侧面板
+#rightPanel {
+  flex: 3;
+  min-width: 200px;
+}
+
+.panel {
+  @include panel-base;
+}
+
+// 面板头部
+.panel-header {
+  @include panel-header;
+  position: relative;  // 为搜索面板覆盖层提供定位参考
+}
+
+// 面板头部左侧
+.panel-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+}
+
+// 面板头部右侧
+.panel-header-right {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-end;
+}
+
+.panel-actions {
+  display: flex;
+  gap: 6px;
+}
+
+// JSON 输入框
+#json-input {
+  flex: 1;
+  padding: 16px 18px;
+  font-family: $font-family-mono;
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--bg-card);
+  border: none;
+  resize: none;
+  outline: none;
+  color: var(--text-primary);
+}
+
+// JSON 输出区域
+.json-output {
+  flex: 1;
+  padding: 12px 0 0 12px;
+  // 隐藏滚动条，使用对比编辑器自带的滚动条，否则会出现双滚动条
+  overflow: hidden;
+  background: var(--bg-card);
+}
+
+// 调整大小的拖拽条
+.resizer {
+  width: 4px;
+  background: var(--resizer);
+  cursor: col-resize;
+  border-radius: 4px;
+  transition: background 0.1s;
+
+  &:hover {
+    background: var(--accent);
+  }
+}
+
+.json-tree {
+  font-family: $font-family-mono;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+// 树节点
+.tree-node {
+  margin-left: 0;
+
+  .tree-node {
+    margin-left: 24px;
+  }
+}
+
+.tree-item {
+  cursor: pointer;
+  padding: 4px 0;
+  display: flex;
+  align-items: flex-start;
+  border-radius: 4px;
+  transition: background 0.1s;
+  position: relative;
+
+  &:hover {
+    background: var(--accent-light);
+  }
+}
+
+// 树键
+.tree-key {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+// 树冒号
+.tree-colon {
+  margin: 0 6px;
+  color: var(--text-secondary);
+}
+
+// 树值
+.tree-value {
+  word-break: break-all;
+
+  &.string {
+    color: #10b981;
+  }
+
+  &.number {
+    color: #f59e0b;
+  }
+
+  &.boolean {
+    color: #8b5cf6;
+  }
+
+  &.null {
+    color: #94a3b8;
+  }
+}
+
+// 深色模式下的选中行样式
+body.dark {
+  .tree-value {
+    &.string {
+      color: #6ee7b7;
+    }
+
+    &.number {
+      color: #fcd34d;
+    }
+
+    &.boolean {
+      color: #c4b5fd;
+    }
+  }
+}
+
+// 切换图标
+.toggle-icon {
+  display: inline-block;
+  width: 20px;
+  text-align: center;
+  user-select: none;
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: transform 0.1s;
+}
+
+// 树子节点
+.tree-children {
+  margin-left: 0;
+}
+
+.empty-placeholder {
+  color: var(--text-secondary);
+  font-style: italic;
+  padding: 12px 0;
+}
+
+// 复制路径提示
+.copy-path-hint {
+  position: absolute;
+  right: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 10px;
+  color: var(--text-secondary);
+  opacity: 0;
+  transition: opacity 0.1s;
+  pointer-events: none;
+}
+
+.tree-item:hover .copy-path-hint {
+  opacity: 0.8;
+}
+
+.status-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 24px 6px;
+}
+
+// 状态栏左侧
+.status-left {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+// 状态栏右侧
+.status-right {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.status-item {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  
+  &.status-item-name {
+    height: 18px;
+  }
+}
+
+.status-group {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.status-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--border-light);
+}
+
+.status-text {
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+// 路径显示
+.status-path {
+  font-family: $font-family-mono;
+  font-size: 11px;
+  color: var(--accent);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-icon {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.error-message {
+  color: var(--danger);
+}
+
+.loading-indicator {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-xl;
+  color: var(--text-secondary);
+}
+
+// 加载动画
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-light);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.json-url-link {
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+}
+
+// 设置面板遮罩
+.settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s;
+
+  &.open {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.sample-btn-wrapper {
+  position: relative;
+}
+
+.sample-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: $radius-md;
+  box-shadow: var(--shadow-lg);
+  min-width: 180px;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.sample-menu-header {
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-code);
+  border-bottom: 1px solid var(--border-light);
+}
+
+// 示例菜单项
+.sample-menu-item {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--accent);
+  }
+
+  &.active {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+
+
+// 覆盖 VueJsonPretty 组件内部样式
+.vjs-tree-node {
+  .vjs-tree-node-actions {
+    background-color: transparent !important;
+
+    // 节点操作容器
+    .node-actions-container {
+      position: relative;
+      z-index: 10;
+      user-select: none;
+      
+      .btn-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      
+      .btn-divider {
+        width: 1px;
+        height: 20px;
+        background: var(--border-light);
+        margin: 0 8px;
+      }
+      
+      .icon-btn {
+        user-select: none;
+      }
+    }
+  }
+}
+
+// 搜索面板 - 覆盖层样式（核心）
+.search-panel-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;            // ✅ 铺满整个 panel-header！
+  z-index: 10;
+  
+  background-color: var(--bg-code);
+  border-radius: inherit;
+  
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-light);
+  
+  animation: fadeIn 0.15s ease-out;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+// 搜索面板内容 - 填满面板高度
+.search-panel-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+// 搜索控件区域 - 填满面板内容高度
+.search-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  flex-wrap: nowrap;
+  flex: 1;
+}
+
+// ==================== 左侧：搜索输入框 + 搜索结果 ====================
+.search-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  // flex: 1 1 60%;
+  min-width: 200px;
+  
+  &.has-results-container {
+    flex: 0 1 auto;
+    justify-content: center;
+    gap: 2px;
+  }
+}
+
+// 搜索输入框
+.search-input {
+  width: 100%;
+  padding: 7px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+  
+  &::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.6;
+  }
+  
+  .has-results-container & {
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+}
+
+// 搜索结果信息
+.search-result-inline {
+  font-size: 11px;
+  color: var(--accent);
+  padding: 0 8px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+// ==================== 右侧：btn-group ====================
+.btn-group.search-right {
+  margin-left: auto;
+  align-items: center;
+  align-self: center;
+  background: unset;
+  border: none;
+}
+
+// 搜索面板内的按钮 - 继承 icon-btn 风格
+.search-right .icon-btn {
+  @include icon-btn;     // ✅ 使用现有的 mixin！
+}
+
+// Toggle 按钮选中状态（Aa / .*）
+.btn-group.search-right .icon-btn.active {
+  background: var(--accent);
+  color: white;
+  
+  &:hover {
+    background: var(--accent-hover);
+    color: white;
+  }
+}
+
+// 淡入动画
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// 搜索按钮激活状态
+.icon-btn.active {
+  background: var(--accent);
+  color: white;
+  
+  &:hover {
+    background: var(--accent-hover);
+  }
+}
+
+body.dark {
+  .vjs-tree-node {
+
+    &.is-highlight,
+    &:hover {
+      background-color: rgba(59, 130, 246, 0.15) !important;
+    }
+  }
+
+  .favorite-dialog {
+    background: var(--bg-card);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+
+    h3 {
+      color: var(--text-primary);
+    }
+
+    input {
+      background: var(--bg-page);
+      border-color: var(--border-light);
+      color: var(--text-primary);
+
+      &::placeholder {
+        color: var(--text-placeholder);
+      }
+
+      &:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-light);
+      }
+    }
+
+    .dialog-actions {
+      .btn.btn-cancel {
+        background: var(--bg-hover);
+        color: var(--text-secondary);
+
+        &:hover {
+          background: var(--border-light);
+        }
+      }
+
+      .btn.btn-confirm {
+        background: var(--accent);
+        color: white;
+
+        &:hover {
+          background: var(--accent-hover);
+        }
+      }
+    }
+  }
+}
+
+// ====================================
+// 重复收藏确认对话框特殊样式
+// ====================================
+
+.duplicate-confirm-dialog {
+  max-width: 420px;
+
+  h3 {
+    color: #f59e0b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &::before {
+      content: '⚠️';
+      font-size: $font-size-h3;
+    }
+  }
+
+  p {
+    margin: 12px 0;
+    line-height: 1.6;
+    color: var(--text-primary);
+    
+    strong {
+      color: var(--accent);
+      word-break: break-all;
+    }
+  }
+
+  .duplicate-warning-text {
+    padding: 12px;
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 3px solid #f59e0b;
+    border-radius: $radius-sm;
+    margin-bottom: 8px;
+  }
+
+  .duplicate-question-text {
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  .btn-confirm-warning {
+    background: #f59e0b;
+
+    &:hover {
+      background: #d97706;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    }
+  }
+}
+
+// ====================================
+// 收藏对话框样式
+// ====================================
+
+.favorite-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease-in-out;
+
+  &.open {
+    opacity: 1;
+    visibility: visible;
+
+    .favorite-dialog {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+}
+
+.favorite-dialog {
+  background: var(--bg-card);
+  padding: 24px;
+  border-radius: $radius-md;
+  min-width: 320px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  transform: scale(0.95);
+  opacity: 0;
+  transition: all 0.3s ease-in-out;
+
+  h3 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-light);
+    border-radius: $radius-sm;
+    font-size: 14px;
+    margin-bottom: 16px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    outline: none;
+    transition: all 0.2s ease-in-out;
+
+    &::placeholder {
+      color: var(--text-placeholder);
+    }
+
+    &:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+    }
+  }
+
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: $radius-sm;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease-in-out;
+
+      &.btn-cancel {
+        background: #f0f0f0;
+        color: #666;
+
+        &:hover {
+          background: #e0e0e0;
+          transform: translateY(-1px);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
+
+      &.btn-confirm {
+        background: var(--accent);
+        color: white;
+
+        &:hover {
+          background: var(--accent-hover);
+          transform: translateY(-1px);
+          box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        &:active {
+          transform: translateY(0);
+          box-shadow: none;
+        }
+      }
+    }
+  }
+}

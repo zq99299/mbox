@@ -175,6 +175,33 @@ export interface ModelValue {
 export type SortOrder = 'default' | 'asc' | 'desc';
 
 /**
+ * JSON 工具模式类型
+ */
+export type JsonToolMode = 'standard' | 'smart';
+
+/**
+ * 从日志中提取的 JSON 结果接口
+ */
+export interface ExtractedJson {
+  /**
+   * 提取的 JSON 字符串
+   */
+  json: string;
+  /**
+   * 关联的键名（从 xxx=JSON 模式中提取，如"请求"、"用户上下文"）
+   */
+  key?: string;
+  /**
+   * JSON 在原文中的起始位置
+   */
+  startIndex: number;
+  /**
+   * JSON 在原文中的结束位置
+   */
+  endIndex: number;
+}
+
+/**
  * JSON 节点数据接口
  */
 export interface JsonNode {

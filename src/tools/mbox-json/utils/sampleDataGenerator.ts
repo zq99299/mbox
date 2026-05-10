@@ -124,3 +124,25 @@ export const generateSampleData = (type: string): string => {
       return '';
   }
 };
+
+/**
+ * 生成日志示例数据
+ * @param {string} type - 日志示例类型
+ * @returns {string} 日志文本
+ */
+export const generateLogSampleData = (type: string): string => {
+  switch (type) {
+    case 'log-simple':
+      return `2024-01-15 10:30:45.123 INFO  [http-nio-8080-exec-1] c.e.controller.UserController - 请求={"userId":"U10086","action":"login","timestamp":1705288245123,"ip":"192.168.1.100"},用户上下文={"userName":"张三","role":"admin","department":"技术部","permissions":["read","write","delete"]}`;
+
+    case 'log-complex':
+      return `2024-01-15 14:22:33.456 ERROR [http-nio-8080-exec-5] c.e.service.OrderService - 订单处理异常
+请求={"orderId":"ORD-2024-001536","userId":"U10086","items":[{"productId":"P001","quantity":2,"price":99.9},{"productId":"P002","quantity":1,"price":199.0}],"totalAmount":398.8,"currency":"CNY"}
+用户上下文={"userName":"张三","role":"admin","department":"技术部","loginTime":"2024-01-15T08:00:00"}
+响应={"code":500,"message":"库存不足","data":{"outOfStockItems":[{"productId":"P002","requested":1,"available":0}],"suggestion":"请减少商品数量后重试"}}
+配置={"maxRetry":3,"timeout":5000,"enableCache":true,"cacheExpire":3600}`;
+
+    default:
+      return '';
+  }
+};

@@ -96,7 +96,7 @@ export const useJsonStore = defineStore('json', () => {
    *
    * @param data - JSON数据字符串
    */
-  const addHistoryRecord = (data: string): HistoryRecord | null => {
+  const addHistoryRecord = (data: string, customName?: string): HistoryRecord | null => {
     if (!data || !data.trim()) {
       return null;
     }
@@ -135,7 +135,7 @@ export const useJsonStore = defineStore('json', () => {
       
       const newRecord: HistoryRecord = {
         id: generateRecordId(),
-        name: favoriteRecord?.name || '未命名记录',
+        name: customName || favoriteRecord?.name || '未命名记录',
         data,
         preview: generatePreview(data),
         contentHash,

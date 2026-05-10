@@ -55,17 +55,12 @@
 // 设置组头部
 .settings-group-header {
   padding: 8px 16px;
-  background: var(--bg-page);
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
   user-select: none;
   transition: background 0.2s;
-
-  &:hover {
-    background: var(--border-light);
-  }
 }
 
 // 组标题

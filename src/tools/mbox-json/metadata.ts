@@ -31,7 +31,9 @@ export const metadata: ToolMetadata = {
         '  - 智能模式：日志输入 + 自动解析 + 多面板展示',
         '  - 智能模式下恢复历史记录时提供二次确认'
       ],
-      improvements: [],
+      improvements: [
+        '大量细节体验优化'
+      ],
       fixes: []
     },
     {

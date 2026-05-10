@@ -139,6 +139,7 @@
           v-for="(item, idx) in extractedJsons"
           :key="idx"
           :value="String(idx)"
+          :animated="false"
           :id="`smart-panel-${idx}`"
           class="smart-panel-wrapper"
         >

@@ -9,6 +9,7 @@
 
 | 组件名称 | 功能描述 | 文档链接 |
 |---------|---------|---------|
+| CollapsePanel | 折叠面板组件，支持独立/分组使用、多选/手风琴模式 | [查看文档](CollapsePanel.md) |
 | DropdownMenu | 下拉菜单组件，支持点击和悬停触发 | [查看文档](DropdownMenu.md) |
 | EditableLabel | 可编辑标签组件，支持跑马灯效果 | [查看文档](EditableLabel.md) |
 | MonacoDiffEditor | Monaco Diff 编辑器组件，用于代码对比 | [查看文档](MonacoDiffEditor.md) |
@@ -91,6 +92,7 @@ const handleAction = () => {
 
 | 日期 | 版本 | 更新内容 |
 |------|------|---------|
+| 2026-05-10 | v1.4.0 | 新增 CollapsePanel 组件文档 |
 | 2026-05-10 | v1.3.0 | 新增 Tooltip 组件文档 |
 | 2026-04-11 | v1.2.0 | 新增 DropdownMenu 组件文档 |
 | 2026-04-08 | v1.1.0 | 重构为索引页面，新增 EditableLabel、MonacoDiffEditor、MonacoEditor 文档 |

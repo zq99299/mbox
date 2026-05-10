@@ -93,28 +93,29 @@
 
     <!-- 智能模式 -->
     <div v-if="mode === 'smart'" class="smart-mode-container" @scroll="handleSmartModeScroll">
-      <div class="log-input-section" :class="{ 'is-collapsed': logInputCollapsed }">
-        <div class="log-input-header">
-          <span @click="logInputCollapsed = !logInputCollapsed" style="cursor: pointer">
-            <span>📋</span> 日志输入
-            <span v-if="logInputCollapsed" class="log-input-collapsed-hint">(已收折)</span>
-            <span class="log-input-toggle">{{ logInputCollapsed ? '🔽' : '🔼' }}</span>
-          </span>
-          <div class="log-input-header-actions">
-            <button class="icon-btn" @click.stop="parseLogInput">🔍 解析</button>
-            <button class="icon-btn" @click.stop="clearLogInput">🗑 清空</button>
-            <button class="icon-btn" @click.stop="copyLogInput">📋 复制</button>
+      <CollapsePanel v-model:open="logInputOpen" class="log-input-section">
+        <template #header="{ open }">
+          <div class="log-input-header">
+            <span style="cursor: pointer">
+              <span>📋</span> 日志输入
+            </span>
+            <div class="log-input-header-actions">
+              <button class="icon-btn" @click.stop="parseLogInput">🔍 解析</button>
+              <button class="icon-btn" @click.stop="clearLogInput">🗑 清空</button>
+              <button class="icon-btn" @click.stop="copyLogInput">📋 复制</button>
+            </div>
           </div>
-        </div>
-        <textarea
-          v-if="!logInputCollapsed"
-          v-model="logInput"
-          class="log-textarea"
-          spellcheck="false"
-          placeholder="粘贴包含 JSON 的日志文本，例如：请求={&quot;name&quot;: &quot;test&quot;},用户上下文={&quot;role&quot;: &quot;admin&quot;}"
-          @input="handleLogInput"
-        />
-      </div>
+        </template>
+        <template #default>
+          <textarea
+            v-model="logInput"
+            class="log-textarea"
+            spellcheck="false"
+            placeholder="粘贴包含 JSON 的日志文本，例如：请求={&quot;name&quot;: &quot;test&quot;},用户上下文={&quot;role&quot;: &quot;admin&quot;}"
+            @input="handleLogInput"
+          />
+        </template>
+      </CollapsePanel>
 
       <div v-if="extractedJsons.length > 0" class="extracted-nav">
         <span class="extracted-nav-label">已识别 {{ extractedJsons.length }} 段 ·</span>
@@ -122,7 +123,7 @@
           v-for="(item, idx) in extractedJsons"
           :key="idx"
           class="extracted-nav-tag"
-          :class="{ active: !collapsedPanels.has(idx) }"
+          :class="{ active: openPanelValues.includes(String(idx)) }"
           @click="scrollToPanel(idx)"
         >
           {{ item.key || `JSON ${idx + 1}` }}
@@ -132,30 +133,34 @@
         <span class="extracted-nav-label">未识别到有效的 JSON 数据</span>
       </div>
 
-      <div class="smart-panels-list">
-        <div 
-          v-for="(item, idx) in extractedJsons" 
-          :key="idx" 
+      <CollapseGroup v-model="openPanelValues" type="multiple" class="smart-panels-list">
+        <CollapsePanel
+          v-for="(item, idx) in extractedJsons"
+          :key="idx"
+          :value="String(idx)"
           :id="`smart-panel-${idx}`"
           class="smart-panel-wrapper"
         >
-          <div class="smart-panel-header" @click="togglePanelCollapse(idx)">
-            <span class="smart-panel-index">{{ item.key || `JSON #${idx + 1}` }}</span>
-            <Tooltip content="从日志中提取的键名（来源标识）" icon="ℹ️" />
-            <span class="smart-panel-toggle">{{ collapsedPanels.has(idx) ? '🔽' : '🔼' }}</span>
-          </div>
-          <div v-show="!collapsedPanels.has(idx)" class="smart-panel-content">
-            <JsonEditorPanel
-              v-model="extractedJsons[idx].json"
-              :name="item.key || `JSON #${idx + 1}`"
-              :panel-id="`smart-${idx}`"
-              :auto-unescape="false"
-              compact
-              @update:name="handleSmartPanelNameUpdate()"
-            />
-          </div>
-        </div>
-      </div>
+          <template #header>
+            <div class="smart-panel-header">
+              <span class="smart-panel-index">{{ item.key || `JSON #${idx + 1}` }}</span>
+              <Tooltip content="从日志中提取的键名（来源标识）" icon="ℹ️" />
+            </div>
+          </template>
+          <template #default>
+            <div class="smart-panel-content">
+              <JsonEditorPanel
+                v-model="extractedJsons[idx].json"
+                :name="item.key || `JSON #${idx + 1}`"
+                :panel-id="`smart-${idx}`"
+                :auto-unescape="false"
+                compact
+                @update:name="handleSmartPanelNameUpdate()"
+              />
+            </div>
+          </template>
+        </CollapsePanel>
+      </CollapseGroup>
 
       <button
         v-if="showScrollTopBtn"
@@ -213,6 +218,8 @@ import SettingsPanel from './SettingsPanel.vue';
 import HistoryPanel from './HistoryPanel.vue';
 import WhatsNew from '../../components/WhatsNew/index.vue';
 import Tooltip from '../../components/Tooltip/index.vue';
+import CollapsePanel from '../../components/CollapsePanel/index.vue';
+import CollapseGroup from '../../components/CollapsePanel/CollapseGroup.vue';
 import JsonEditorPanel from './components/JsonEditorPanel/index.vue';
 import type { JsonEditorPanelExposed } from './components/JsonEditorPanel/types';
 import { generateSampleData, generateLogSampleData } from './utils/sampleDataGenerator';
@@ -308,14 +315,14 @@ const extractedJsons = ref<ExtractedJson[]>([]);
 const hasParsedLog = ref<boolean>(false);
 
 /**
- * 智能模式：折叠的面板索引集合
+ * 智能模式：展开的面板 value 列表
  */
-const collapsedPanels = ref<Set<number>>(new Set());
+const openPanelValues = ref<string[]>([]);
 
 /**
- * 日志输入区是否收折
+ * 日志输入区是否展开
  */
-const logInputCollapsed = ref<boolean>(false);
+const logInputOpen = ref<boolean>(true);
 
 /**
  * 当前活跃的面板索引（用于锚点高亮）
@@ -536,15 +543,14 @@ const parseLogInput = (): void => {
   hasParsedLog.value = true;
   if (!logInput.value.trim()) {
     extractedJsons.value = [];
+    openPanelValues.value = [];
     return;
   }
   extractedJsons.value = extractJsonFromLog(logInput.value);
-  collapsedPanels.value = new Set();
+  openPanelValues.value = extractedJsons.value.map((_, i) => String(i));
   activePanelIndex.value = 0;
-  // 解析后自动收折日志输入区
   if (extractedJsons.value.length > 0) {
-    logInputCollapsed.value = true;
-    // 滚动到顶部，确保折叠后的日志输入区可见
+    logInputOpen.value = false;
     nextTick(() => {
       const container = document.querySelector('.smart-mode-container');
       if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
@@ -559,33 +565,19 @@ const clearLogInput = (): void => {
   logInput.value = '';
   extractedJsons.value = [];
   hasParsedLog.value = false;
-  logInputCollapsed.value = false;
+  openPanelValues.value = [];
+  logInputOpen.value = true;
 };
 
 /**
  * 切换面板折叠状态
  * @param idx - 面板索引
  */
-const togglePanelCollapse = (idx: number): void => {
-  const newSet = new Set(collapsedPanels.value);
-  if (newSet.has(idx)) {
-    newSet.delete(idx);
-  } else {
-    newSet.add(idx);
-  }
-  collapsedPanels.value = newSet;
-};
-
-/**
- * 滚动到指定面板
- */
 const scrollToPanel = (idx: number): void => {
   activePanelIndex.value = idx;
-  // 如果面板是折叠的，先展开
-  if (collapsedPanels.value.has(idx)) {
-    const newSet = new Set(collapsedPanels.value);
-    newSet.delete(idx);
-    collapsedPanels.value = newSet;
+  const value = String(idx);
+  if (!openPanelValues.value.includes(value)) {
+    openPanelValues.value = [...openPanelValues.value, value];
   }
   nextTick(() => {
     const el = document.getElementById(`smart-panel-${idx}`);

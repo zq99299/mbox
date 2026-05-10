@@ -61,57 +61,22 @@
 }
 
 .log-input-section {
-  display: flex;
-  flex-direction: column;
   margin-bottom: 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-
-  &.is-collapsed {
-    .log-input-header {
-      border-bottom: none;
-      border-radius: 12px;
-    }
-  }
 }
 
 .log-input-header {
-  @include panel-header;
-  border-bottom: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   cursor: pointer;
   user-select: none;
-  transition: background 0.2s;
-  border-radius: 12px 12px 0 0;
-
-  &:hover {
-    background: var(--bg-hover);
-  }
-}
-
-.log-input-section.is-collapsed .log-input-header {
-  border-bottom: none;
 }
 
 .log-input-header-actions {
   display: flex;
   gap: 4px;
   flex-shrink: 0;
-}
-
-.log-input-collapsed-hint {
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-weight: normal;
-}
-
-.log-input-toggle {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--text-secondary);
 }
 
 .log-textarea {
@@ -172,10 +137,6 @@
 }
 
 .smart-panel-wrapper {
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--bg-card);
   scroll-margin-top: 48px;
 
   .status-bar {
@@ -200,28 +161,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  background: var(--bg-code);
-  border-bottom: 1px solid var(--border-light);
+  width: 100%;
   cursor: pointer;
   user-select: none;
-  transition: background 0.2s;
-  
-  &:hover {
-    background: var(--bg-hover);
-  }
 }
 
 .smart-panel-index {
   font-size: 13px;
   font-weight: 600;
   color: var(--accent);
-}
-
-.smart-panel-toggle {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--text-secondary);
 }
 
 .smart-panel-content {

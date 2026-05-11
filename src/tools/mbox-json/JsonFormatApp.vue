@@ -118,7 +118,7 @@
             v-model="logInput"
             class="log-textarea"
             spellcheck="false"
-            placeholder="粘贴包含 JSON 的日志文本，例如：请求={&quot;name&quot;: &quot;test&quot;},用户上下文={&quot;role&quot;: &quot;admin&quot;}"
+            placeholder="粘贴包含 JSON 的日志文本，例如：请求={&quot;name&quot;: &quot;test&quot;},用户上下文={&quot;role&quot;: &quot;admin&quot;}；或包含 JSON 的文本、支持任意行"
             @input="handleLogInput"
           />
         </template>

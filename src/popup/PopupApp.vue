@@ -79,7 +79,7 @@ import { useThemeStore } from '../stores/themeStore';
 import { metadata as jsonToolMeta } from '../tools/mbox-json/metadata';
 import { metadata as codeDiffToolMeta } from '../tools/mbox-code-diff/metadata';
 import { trackEvent } from '../utils/analytics';
-import { USER_GUIDE_URL, UPDATE_URL } from '../config/constants';
+import { USER_GUIDE_URL, UPDATE_URL, EXTENSION_VERSION } from '../config/constants';
 
 /**
  * Popup 组件
@@ -100,7 +100,7 @@ defineOptions({
  */
 const themeStore = useThemeStore();
 
-const version = chrome.runtime.getManifest().version;
+const version = EXTENSION_VERSION;
 
 // ====================================
 // 工具列表数据

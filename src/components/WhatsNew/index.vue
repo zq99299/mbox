@@ -16,7 +16,7 @@
               </div>
             </div>
             <a class="update-link" :href="UPDATE_URL" target="_blank" rel="noopener noreferrer">
-              🔄 获取更新
+              🔄 获取更新 v{{ EXTENSION_VERSION }}
             </a>
             <button class="close-btn" @click="handleClose">
               ✕
@@ -165,7 +165,7 @@
 import { ref, onMounted } from 'vue';
 import type { ToolMetadata } from '../../tools/types';
 import { useVersionStore } from '../../stores/versionStore';
-import { UPDATE_URL } from '../../config/constants';
+import { UPDATE_URL, EXTENSION_VERSION } from '../../config/constants';
 
 /**
  * WhatsNew 更新日志弹窗组件

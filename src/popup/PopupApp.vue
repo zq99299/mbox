@@ -61,7 +61,9 @@
 
     <!-- 底部信息：提示用户操作方式 -->
     <div class="footer">
-      ⚡ 点击工具卡片在新标签页中打开
+      <a :href="USER_GUIDE_URL" target="_blank" rel="noopener noreferrer">
+        📖 用户指南
+      </a>
     </div>
   </div>
 </template>
@@ -71,6 +73,7 @@ import { useThemeStore } from '../stores/themeStore';
 import { metadata as jsonToolMeta } from '../tools/mbox-json/metadata';
 import { metadata as codeDiffToolMeta } from '../tools/mbox-code-diff/metadata';
 import { trackEvent } from '../utils/analytics';
+import { USER_GUIDE_URL } from '../config/constants';
 
 /**
  * Popup 组件
@@ -462,5 +465,17 @@ const openTool = (tool: ToolConfig): void => {
   background: var(--bg-card);
   border-top: 1px solid var(--border-light);
   font-weight: 500;
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+  }
 }
 </style>

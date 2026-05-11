@@ -77,6 +77,9 @@
           <button class="btn" title="更新日志" @click="showWhatsNew">
             📋 更新
           </button>
+          <button class="btn" title="用户指南" @click="openUserGuide">
+            📖 指南
+          </button>
           <button class="btn" @click="themeStore.toggleTheme">
             <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
@@ -200,6 +203,7 @@ import { useThemeStore } from '../../stores/themeStore';
 import { useCodeDiffStore } from '../../stores/codeDiffStore';
 import type { LanguageType } from '../../stores/codeDiffStore';
 import { metadata } from './metadata';
+import { USER_GUIDE_URL } from '../../config/constants';
 
 /**
  * CodeDiff 工具主应用组件
@@ -543,6 +547,15 @@ const toggleLanguageMenu = (): void => {
  */
 const showWhatsNew = (): void => {
   whatsNewRef.value?.show();
+};
+
+/**
+ * 打开用户指南
+ *
+ * 在新标签页中打开语雀在线文档
+ */
+const openUserGuide = (): void => {
+  window.open(USER_GUIDE_URL, '_blank');
 };
 
 /**

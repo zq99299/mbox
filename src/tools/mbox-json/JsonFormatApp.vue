@@ -70,6 +70,9 @@
           <button class="btn" title="更新日志" @click="showWhatsNew">
             📋 更新
           </button>
+          <button class="btn" title="用户指南" @click="openUserGuide">
+            📖 指南
+          </button>
           <button class="btn" @click="themeStore.toggleTheme">
             <span v-if="themeStore.theme === 'dark'">☀️ 亮色</span>
             <span v-else>🌙 深色</span>
@@ -231,6 +234,7 @@ import { useJsonStore } from '../../stores/jsonStore';
 import { useThemeStore } from '../../stores/themeStore';
 import { metadata } from './metadata';
 import { trackPageView } from '../../utils/analytics';
+import { USER_GUIDE_URL } from '../../config/constants';
 
 /**
  * JSON 格式化应用组件
@@ -460,6 +464,15 @@ const toggleSettings = (): void => {
  */
 const showWhatsNew = (): void => {
   whatsNewRef.value?.show();
+};
+
+/**
+ * 打开用户指南
+ *
+ * 在新标签页中打开语雀在线文档
+ */
+const openUserGuide = (): void => {
+  window.open(USER_GUIDE_URL, '_blank');
 };
 
 /**

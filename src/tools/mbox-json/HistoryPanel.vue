@@ -3,7 +3,7 @@
     <div class="panel-header">
       <div class="panel-title">
         <h3>📚 历史记录</h3>
-        <Tooltip content="自动保存格式化的 JSON 数据，方便快速恢复之前处理的内容" />
+        <Tooltip content="自动保存格式化的 JSON 数据，方便快速恢复之前处理的内容，和搜藏常用的 JSON 数据" />
       </div>
       <button class="close-btn" @click="$emit('close')">
         ✕

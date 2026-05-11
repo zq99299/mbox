@@ -1,11 +1,11 @@
 # Tooltip 组件
 
 > **创建日期**：2026-05-10
-> **最后更新**：2026-05-10
+> **最后更新**：2026-05-11
 
 ## 概述
 
-Tooltip 是一个通用提示组件，支持包裹模式和图标模式两种使用方式。具有视口边界检测、方向自动翻转、箭头气泡效果等功能，适用于信息提示、操作引导等场景。
+Tooltip 是一个通用提示组件，支持包裹模式和图标模式两种使用方式。采用单例共享 Tooltip 模式，全局只有 1 个 DOM 元素，所有实例共享，避免大量使用时产生冗余 DOM。具有视口边界检测、方向自动翻转、箭头气泡效果等功能，适用于信息提示、操作引导等场景。
 
 ## 功能特性
 
@@ -15,18 +15,45 @@ Tooltip 是一个通用提示组件，支持包裹模式和图标模式两种使
 - ✅ 视口边界检测，空间不足时自动翻转方向
 - ✅ 箭头气泡效果，视觉上与触发元素关联
 - ✅ 延迟显示（默认 200ms），避免误触发
-- ✅ 使用 Teleport 渲染到 body，避免被父容器 overflow:hidden 裁剪
+- ✅ 单例共享 Tooltip：全局只有 1 个 DOM 元素，所有实例共享，0 闲置 DOM
+- ✅ 懒创建：共享 DOM 元素在首次使用时才创建
 - ✅ 自定义内容样式（contentClass / contentStyle）
 - ✅ #content slot 支持富文本内容
 - ✅ 使用全局 CSS 变量，自动适配深色/浅色主题
+- ✅ `.tooltip-wrapper` 默认 `display: inline-block`，行内使用不换行
 
 ## 组件位置
 
 ```
 src/components/Tooltip/
-├── index.vue    # 组件本体
-└── types.ts     # 类型定义
+├── index.vue          # 组件本体
+├── types.ts           # 类型定义
+└── tooltipManager.ts  # 单例管理器（共享 DOM 元素、定位计算）
 ```
+
+## 架构设计
+
+### 单例共享 Tooltip 模式
+
+组件采用单例共享模式，这是 Element Plus、Ant Design Vue 等主流 UI 库的做法：
+
+- **全局只有 1 个 `.app-tooltip-content` DOM 元素**，所有 Tooltip 实例共享
+- 触发 hover 时，将内容写入共享元素并定位到触发元素旁边
+- 离开时隐藏共享元素
+- 共享 DOM 元素**懒创建**，首次调用 `show()` 时才创建并挂载到 body
+
+**优势**：
+- 0 闲置 DOM：无论页面有多少个 Tooltip 组件，body 中始终只有 1 个共享元素
+- 避免在 `v-for` 循环等场景中提前生成大量 DOM 元素
+- 内存占用最小化
+
+### 职责划分
+
+| 模块 | 职责 |
+|------|------|
+| `index.vue` | 渲染触发区域（wrapper + icon），监听鼠标事件，调用 manager |
+| `tooltipManager.ts` | 管理共享 DOM 元素的创建/销毁、内容写入、定位计算、显示/隐藏 |
+| `types.ts` | 类型定义（TooltipPlacement、TooltipProps） |
 
 ## Props
 
@@ -61,6 +88,20 @@ interface TooltipProps {
   icon?: string;                             // 触发图标
   contentClass?: string;                     // 提示框自定义 class
   contentStyle?: Record<string, string>;     // 提示框自定义 style
+}
+```
+
+### ShowOptions（tooltipManager 内部接口）
+
+`tooltipManager.show()` 方法的配置选项：
+
+```typescript
+interface ShowOptions {
+  content?: string;                          // 提示内容（纯文本）
+  placement?: TooltipPlacement;              // 提示方向，默认 top
+  contentClass?: string;                     // 提示框自定义 class
+  contentStyle?: Record<string, string>;     // 提示框自定义 style
+  delay?: number;                            // 延迟显示时间（ms），默认 200
 }
 ```
 
@@ -215,6 +256,10 @@ import Tooltip from '@/components/Tooltip/index.vue';
 | `--arrow-offset-x` | 箭头水平偏移（top/bottom 方向，动态计算） |
 | `--arrow-offset-y` | 箭头垂直偏移（left/right 方向，动态计算） |
 
+### tooltip-wrapper 样式
+
+`.tooltip-wrapper` 默认设置 `display: inline-block`，确保在行内使用时不会换行。如果包裹模式下需要块级布局，可通过外部样式覆盖。
+
 ### 箭头气泡效果
 
 提示框使用 CSS 伪元素 `::after` 实现箭头气泡效果，原理是通过 `border` 技巧绘制三角形箭头：
@@ -236,9 +281,12 @@ import Tooltip from '@/components/Tooltip/index.vue';
 - **包裹模式**：不传 icon 和 #icon slot 时生效，Tooltip 包裹 default slot 中的元素
 - **图标模式**：传入 icon prop 或使用 #icon slot 时生效，渲染独立的图标触发器
 
-### 2. Teleport 渲染
+### 2. 单例共享模式
 
-提示框内容使用 `<Teleport to="body">` 渲染到 body 层级，这意味着：
+提示框内容通过 `tooltipManager` 管理全局唯一的 DOM 元素，这意味着：
+- 无论页面有多少个 Tooltip 组件，body 中始终只有 1 个 `.app-tooltip-content` 元素
+- 共享元素在首次使用时懒创建，不会在页面加载时提前生成
+- 同一时间只能显示一个提示框，鼠标移入新触发元素时会自动替换内容
 - 提示框不会被父容器的 `overflow: hidden` 裁剪
 - 提示框的 z-index 为 10000，确保在最上层显示
 - 定位使用 `fixed` 定位，基于视口坐标计算
@@ -320,6 +368,19 @@ import type { TooltipProps, TooltipPlacement } from '@/components/Tooltip/types'
 - 重要提示：可设为 0 立即显示
 - 密集区域：可增大到 300-500ms，避免误触发
 
+### 5. v-for 中放心使用
+
+由于采用单例共享模式，在 `v-for` 循环中使用 Tooltip 不会产生额外 DOM 开销：
+
+```vue
+<template>
+  <div v-for="item in items" :key="item.id">
+    <span>{{ item.label }}</span>
+    <Tooltip :content="item.description" icon="ℹ️" />
+  </div>
+</template>
+```
+
 ## 相关链接
 
 - [组件开发规范](组件开发规范.md)
@@ -330,4 +391,5 @@ import type { TooltipProps, TooltipPlacement } from '@/components/Tooltip/types'
 
 | 日期 | 版本 | 更新内容 |
 |------|------|---------|
+| 2026-05-11 | v1.1.0 | 重构为单例共享 Tooltip 模式，全局只有 1 个 DOM 元素；新增 tooltipManager.ts 管理器；修复 .tooltip-wrapper 默认 display: block 导致换行的问题 |
 | 2026-05-10 | v1.0.0 | 初始创建，支持包裹/图标模式、四方向、边界检测、箭头气泡、自定义样式 |

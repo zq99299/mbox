@@ -6,3 +6,5 @@
  */
 
 export const USER_GUIDE_URL = 'https://www.yuque.com/mrcode.cn/note-combat/ccwcwuweuim6ag9y'
+
+export const UPDATE_URL = 'https://www.yuque.com/mrcode.cn/note-combat/qlb1r42qtq3dscx2'

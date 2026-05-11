@@ -15,6 +15,9 @@
                 v{{ toolMetadata.version }}
               </div>
             </div>
+            <a class="update-link" :href="UPDATE_URL" target="_blank" rel="noopener noreferrer">
+              🔄 获取更新
+            </a>
             <button class="close-btn" @click="handleClose">
               ✕
             </button>
@@ -162,6 +165,7 @@
 import { ref, onMounted } from 'vue';
 import type { ToolMetadata } from '../../tools/types';
 import { useVersionStore } from '../../stores/versionStore';
+import { UPDATE_URL } from '../../config/constants';
 
 /**
  * WhatsNew 更新日志弹窗组件
@@ -347,6 +351,22 @@ onMounted(() => {
   border-radius: var(--radius-md);
   font-size: 12px;
   font-weight: 600;
+}
+
+.update-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  transition: all 0.2s;
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--accent-hover);
+  }
 }
 
 .close-btn {

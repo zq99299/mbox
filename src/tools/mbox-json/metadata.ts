@@ -17,6 +17,18 @@ export const metadata: ToolMetadata = {
   version: '2.0.0',
   changelogs: [
     {
+      version: '2.0.1',
+      date: '2026-05-11',
+      features: [
+      ],
+      improvements: [
+        '在多出增加小提示介绍对应功能',
+        '在多出增加用户指南和获取更新，可以自己定期去查看是否有最新插件版本',
+        '优化多处体验',
+      ],
+      fixes: []
+    },
+    {
       version: '2.0.0',
       date: '2026-05-10',
       features: [

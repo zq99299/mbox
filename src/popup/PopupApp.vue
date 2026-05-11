@@ -61,8 +61,14 @@
 
     <!-- 底部信息：提示用户操作方式 -->
     <div class="footer">
+      <span class="version">v{{ version }}</span>
+      <span class="separator">|</span>
       <a :href="USER_GUIDE_URL" target="_blank" rel="noopener noreferrer">
         📖 用户指南
+      </a>
+      <span class="separator">|</span>
+      <a :href="UPDATE_URL" target="_blank" rel="noopener noreferrer">
+        🔄 获取更新
       </a>
     </div>
   </div>
@@ -73,7 +79,7 @@ import { useThemeStore } from '../stores/themeStore';
 import { metadata as jsonToolMeta } from '../tools/mbox-json/metadata';
 import { metadata as codeDiffToolMeta } from '../tools/mbox-code-diff/metadata';
 import { trackEvent } from '../utils/analytics';
-import { USER_GUIDE_URL } from '../config/constants';
+import { USER_GUIDE_URL, UPDATE_URL } from '../config/constants';
 
 /**
  * Popup 组件
@@ -93,6 +99,8 @@ defineOptions({
  * 主题 Store 实例
  */
 const themeStore = useThemeStore();
+
+const version = chrome.runtime.getManifest().version;
 
 // ====================================
 // 工具列表数据
@@ -465,6 +473,19 @@ const openTool = (tool: ToolConfig): void => {
   background: var(--bg-card);
   border-top: 1px solid var(--border-light);
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  .version {
+    color: var(--text-tertiary);
+    font-size: 11px;
+  }
+
+  .separator {
+    color: var(--border-light);
+  }
 
   a {
     color: var(--accent);

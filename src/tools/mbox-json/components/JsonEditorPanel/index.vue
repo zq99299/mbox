@@ -1438,12 +1438,17 @@ const sortJson = (order: SortOrder): void => {
       return obj;
     };
     
+    isAutoFormatting.value = true;
     const sorted = sortObject(parsed);
     jsonInput.value = JSON.stringify(sorted, null, 2);
     currentSortOrder.value = order;
+    nextTick(() => {
+      isAutoFormatting.value = false;
+    });
     showSuccess(`排序成功! (${order === 'asc' ? '升序' : order === 'desc' ? '降序' : '默认'})`);
     showSortMenu.value = false;
   } catch (error) {
+    isAutoFormatting.value = false;
     showError('排序失败：' + (error as Error).message);
     showSortMenu.value = false;
   }

@@ -14,7 +14,7 @@ export const metadata: ToolMetadata = {
   icon: '{ }',
   path: 'pages/tools/mbox-json.html',
   description: '格式化、压缩、树形视图、深色模式、智能模式',
-  version: '2.0.0',
+  version: '2.0.1',
   changelogs: [
     {
       version: '2.0.1',
@@ -22,11 +22,13 @@ export const metadata: ToolMetadata = {
       features: [
       ],
       improvements: [
-        '在多出增加小提示介绍对应功能',
-        '在多出增加用户指南和获取更新，可以自己定期去查看是否有最新插件版本',
+        '在多处增加小提示介绍对应功能',
+        '在多处增加用户指南和获取更新，可以自己定期去查看是否有最新插件版本',
         '优化多处体验',
       ],
-      fixes: []
+      fixes: [
+        '修复在打开历史记录偶现历史记录列表闪烁问题'
+      ]
     },
     {
       version: '2.0.0',

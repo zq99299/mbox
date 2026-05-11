@@ -3,7 +3,10 @@
     <div class="panel-header">
       <div class="panel-title">
         <h3>📚 历史记录</h3>
-        <Tooltip content="自动保存格式化的 JSON 数据，方便快速恢复之前处理的内容，和搜藏常用的 JSON 数据" />
+        <Tooltip
+          content="自动保存格式化的 JSON 数据，方便快速恢复之前处理的内容，和搜藏常用的 JSON 数据"
+          :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }"
+        />
       </div>
       <button class="close-btn" @click="$emit('close')">
         ✕
@@ -17,7 +20,10 @@
         @click="activeTab = 'history'"
       >
         历史记录 ({{ historyRecords.length }})
-        <Tooltip content="最多保留 30 条记录，超出时自动删除最旧的记录；单条数据超过 512KB 不会保存" />
+        <Tooltip
+          content="最多保留 30 条记录，超出时自动删除最旧的记录；单条数据超过 512KB 不会保存"
+          :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }"
+        />
       </button>
       <button
         class="tab-btn"

@@ -62,6 +62,9 @@
                 <div class="sample-menu-item" @click="loadSampleData('log-complex')">
                   复杂日志
                 </div>
+                <div class="sample-menu-item" @click="loadSampleData('log-multiline')">
+                  多行日志
+                </div>
               </template>
             </div>
           </div>

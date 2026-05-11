@@ -113,20 +113,24 @@ export const useJsonStore = defineStore('json', () => {
     const now = Date.now();
 
     if (existingIndex !== -1) {
-      const record = { ...historyRecords.value[existingIndex] };
+      const record = historyRecords.value[existingIndex];
       record.lastUsedAt = now;
       record.useCount++;
-      historyRecords.value.splice(existingIndex, 1);
-      historyRecords.value.unshift(record);
+      if (existingIndex !== 0) {
+        historyRecords.value.splice(existingIndex, 1);
+        historyRecords.value.unshift(record);
+      }
 
       // 同步更新收藏中相同数据的统计
       const favoriteIndex = favoriteRecords.value.findIndex(r => r.contentHash === contentHash);
       if (favoriteIndex !== -1) {
-        const favRecord = { ...favoriteRecords.value[favoriteIndex] };
+        const favRecord = favoriteRecords.value[favoriteIndex];
         favRecord.lastUsedAt = now;
         favRecord.useCount++;
-        favoriteRecords.value.splice(favoriteIndex, 1);
-        favoriteRecords.value.unshift(favRecord);
+        if (favoriteIndex !== 0) {
+          favoriteRecords.value.splice(favoriteIndex, 1);
+          favoriteRecords.value.unshift(favRecord);
+        }
       }
 
       return record;
@@ -345,21 +349,25 @@ export const useJsonStore = defineStore('json', () => {
     // 更新历史记录中匹配的记录
     const historyIndex = historyRecords.value.findIndex(r => r.contentHash === contentHash);
     if (historyIndex !== -1) {
-      const record = { ...historyRecords.value[historyIndex] };
+      const record = historyRecords.value[historyIndex];
       record.useCount++;
       record.lastUsedAt = now;
-      historyRecords.value.splice(historyIndex, 1);
-      historyRecords.value.unshift(record);
+      if (historyIndex !== 0) {
+        historyRecords.value.splice(historyIndex, 1);
+        historyRecords.value.unshift(record);
+      }
     }
 
     // 更新收藏中匹配的记录
     const favoriteIndex = favoriteRecords.value.findIndex(r => r.contentHash === contentHash);
     if (favoriteIndex !== -1) {
-      const record = { ...favoriteRecords.value[favoriteIndex] };
+      const record = favoriteRecords.value[favoriteIndex];
       record.useCount++;
       record.lastUsedAt = now;
-      favoriteRecords.value.splice(favoriteIndex, 1);
-      favoriteRecords.value.unshift(record);
+      if (favoriteIndex !== 0) {
+        favoriteRecords.value.splice(favoriteIndex, 1);
+        favoriteRecords.value.unshift(record);
+      }
     }
   };
 
@@ -384,10 +392,18 @@ export const useJsonStore = defineStore('json', () => {
         if (newValue && typeof newValue === 'object') {
           const data = newValue as { historyRecords?: HistoryRecord[]; favoriteRecords?: FavoriteRecord[] };
           if (data.historyRecords) {
-            historyRecords.value = data.historyRecords;
+            const currentJson = JSON.stringify(historyRecords.value);
+            const newJson = JSON.stringify(data.historyRecords);
+            if (currentJson !== newJson) {
+              historyRecords.value = data.historyRecords;
+            }
           }
           if (data.favoriteRecords) {
-            favoriteRecords.value = data.favoriteRecords;
+            const currentJson = JSON.stringify(favoriteRecords.value);
+            const newJson = JSON.stringify(data.favoriteRecords);
+            if (currentJson !== newJson) {
+              favoriteRecords.value = data.favoriteRecords;
+            }
           }
         }
       }

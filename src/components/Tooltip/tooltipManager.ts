@@ -105,6 +105,14 @@ async function updatePosition(triggerEl: HTMLElement, options: ShowOptions): Pro
     el.classList.add(options.contentClass);
   }
 
+  // 应用自定义样式（必须在获取尺寸之前，否则定位计算会基于错误的尺寸）
+  if (options.contentStyle) {
+    Object.entries(options.contentStyle).forEach(([key, value]) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (el.style as any)[key] = value;
+    });
+  }
+
   // 先用 visibility:hidden 显示以获取尺寸
   el.style.display = 'block';
   el.style.visibility = 'hidden';
@@ -196,13 +204,6 @@ async function updatePosition(triggerEl: HTMLElement, options: ShowOptions): Pro
   el.style.transform = `translate(${left}px, ${top}px) ${transformX} ${transformY}`;
   el.style.setProperty('--arrow-offset-x', arrowOffsetX);
   el.style.setProperty('--arrow-offset-y', arrowOffsetY);
-
-  // 应用自定义样式
-  if (options.contentStyle) {
-    Object.entries(options.contentStyle).forEach(([key, value]) => {
-      el.style.setProperty(key, value);
-    });
-  }
 }
 
 export const tooltipManager = { show, hide };

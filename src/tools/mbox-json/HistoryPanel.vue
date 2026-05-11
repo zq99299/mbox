@@ -1,7 +1,10 @@
 <template>
   <div class="history-panel" :class="{ 'open': isOpen }">
     <div class="panel-header">
-      <h3>📚 历史记录</h3>
+      <div class="panel-title">
+        <h3>📚 历史记录</h3>
+        <Tooltip content="自动保存格式化的 JSON 数据，方便快速恢复之前处理的内容" />
+      </div>
       <button class="close-btn" @click="$emit('close')">
         ✕
       </button>
@@ -14,6 +17,7 @@
         @click="activeTab = 'history'"
       >
         历史记录 ({{ historyRecords.length }})
+        <Tooltip content="最多保留 30 条记录，超出时自动删除最旧的记录；单条数据超过 512KB 不会保存" />
       </button>
       <button
         class="tab-btn"
@@ -21,6 +25,7 @@
         @click="activeTab = 'favorite'"
       >
         我的收藏 ({{ favoriteRecords.length }})
+        <Tooltip content="最多收藏 50 条记录，满额后需删除旧记录才能继续添加" />
       </button>
     </div>
 
@@ -150,6 +155,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useJsonStore } from '../../stores/jsonStore';
+import Tooltip from '../../components/Tooltip/index.vue';
 import type { HistoryRecord, FavoriteRecord } from './types';
 
 defineOptions({

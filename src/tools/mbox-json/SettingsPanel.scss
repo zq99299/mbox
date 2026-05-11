@@ -30,6 +30,12 @@
   justify-content: space-between;
   align-items: center;
 
+  .settings-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   h3 {
     margin: 0;
     font-size: 18px;

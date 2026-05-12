@@ -4,7 +4,7 @@
       <div class="panel-title">
         <h3>📚 历史记录</h3>
         <Tooltip
-          content="自动保存格式化的 JSON 数据，方便快速恢复之前处理的内容，和搜藏常用的 JSON 数据"
+          content="自动保存格式化的 JSON 数据、搜藏常用的 JSON 数据，方便快速恢复之前处理的内容; 都有去重功能，同时提供使用次数记录，可以根据使用次数决定是否收藏"
           :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }"
         />
       </div>

@@ -276,7 +276,7 @@
                     <span>智能</span>
                   </label>
                 </div>
-                <div class="setting-hint">标准模式：单个 JSON 视图；智能模式：智能提取日志中的 JSON 片段，展示多个 JSON 视图</div>
+                <div class="setting-hint">打开本工具页面时，默认打开的模式；标准模式：单个 JSON 视图；智能模式：智能提取日志中的 JSON 片段，展示多个 JSON 视图</div>
               </div>
               <div class="setting-item">
                 <label class="setting-label">

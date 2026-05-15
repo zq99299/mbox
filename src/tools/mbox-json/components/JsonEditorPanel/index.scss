@@ -394,6 +394,192 @@ body.dark {
 }
 
 // ====================================
+// 内联编辑 - 浮动 popover
+// ====================================
+
+.json-value-text {
+  position: relative;
+  display: inline;
+
+  &.is-editing {
+    background-color: rgba(59, 130, 246, 0.1);
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+}
+
+.json-edit-popover {
+  position: relative;
+  display: inline;
+}
+
+.json-edit-popover-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-card);
+  border: none;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+  &.is-long {
+    min-width: 400px;
+    max-width: 600px;
+    padding: 8px;
+  }
+
+  &:not(.is-long) {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+  }
+}
+
+.json-edit-input-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  background: var(--bg-code);
+  transition: border-color 0.15s;
+
+  &:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+  }
+
+  &.is-long {
+    display: flex;
+    flex-direction: column;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+
+    &:focus-within {
+      box-shadow: none;
+    }
+  }
+}
+
+.json-edit-popover-textarea {
+  font-family: $font-family-mono;
+  font-size: 13px;
+  line-height: 20px;
+  background: transparent;
+  color: var(--text-primary);
+  outline: none;
+  border: none;
+  box-sizing: border-box;
+
+  &.is-single-line {
+    height: 26px;
+    min-width: 60px;
+    width: auto;
+    resize: none;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 3px 6px;
+  }
+
+  &:not(.is-single-line) {
+    width: 100%;
+    min-height: 72px;
+    max-height: 180px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    resize: vertical;
+    background: var(--bg-code);
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+    }
+  }
+}
+
+.json-edit-suffix {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 4px;
+  flex-shrink: 0;
+
+  .edit-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: none;
+    border-radius: 3px;
+    font-size: 12px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-tertiary);
+    transition: all 0.15s;
+
+    &:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    &.confirm:hover {
+      color: var(--accent);
+    }
+
+    &.cancel:hover {
+      color: #ef4444;
+    }
+  }
+}
+
+.json-edit-textarea-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+
+  .json-edit-textarea-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    .edit-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+
+      &.confirm {
+        &:hover {
+          background: var(--accent);
+          color: #fff;
+          border-color: var(--accent);
+        }
+      }
+
+      &.cancel {
+        &:hover {
+          background: var(--bg-hover);
+        }
+      }
+    }
+  }
+}
+
+// ====================================
 // 排序菜单
 // ====================================
 
@@ -797,6 +983,16 @@ body.dark {
     &:hover {
       background-color: rgba(59, 130, 246, 0.15) !important;
     }
+
+    &.is-search-highlight {
+      background-color: rgba(59, 130, 246, 0.2) !important;
+      animation: none !important;
+    }
+  }
+
+  .vjs-search-match {
+    background-color: rgba(255, 150, 50, 0.6) !important;
+    color: #fff !important;
   }
 
   .favorite-dialog {

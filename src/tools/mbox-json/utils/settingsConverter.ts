@@ -25,7 +25,7 @@ const DEFAULT_UI_SETTINGS: UiSettings = {
   smartHeight: 400,
   theme: 'light',
   editable: false,
-  editableTrigger: 'click',
+  editableTrigger: 'custom',
   autoUnescape: true,
   defaultMode: 'standard'
 };
@@ -53,7 +53,7 @@ const DEFAULT_MODEL_VALUE: ModelValue = {
   smartHeight: 400,
   theme: 'light',
   editable: false,
-  editableTrigger: 'click',
+  editableTrigger: 'custom',
   autoUnescape: true,
   defaultMode: 'standard'
 };

@@ -215,26 +215,75 @@
             :theme="jsonSettings.theme"
             :editable="jsonSettings.editable"
             :editable-trigger="jsonSettings.editableTrigger"
+            :editable-input="false"
             :selected-value="selectedNode || undefined"
             :selectable-type="'single'"
             :show-select-controller="false"
             @node-click="handleNodeClick"
             @search-result-change="handleSearchResultChange"
+            @update:data="handleDataUpdate"
           >
-            <template #renderNodeValue="{ node, defaultValue }">
+            <template #renderNodeValue="{ node, defaultValue, highlightText }">
               <span
-                v-if="jsonSettings.clickableLinks && isUrl(node.content)"
-                class="json-url-link"
-                title="点击打开链接"
-                @click="openLink(node.content)"
+                v-if="editingPath === node.path && node.type === 'content'"
+                class="json-edit-popover"
               >
-                {{ defaultValue }}
+                <div class="json-edit-popover-body" :class="{ 'is-long': editValue.length > 20 }">
+                  <div class="json-edit-input-group" :class="{ 'is-long': editValue.length > 20 }">
+                    <textarea
+                      ref="editInputRef"
+                      v-model="editValue"
+                      class="json-edit-popover-textarea"
+                      :class="{ 'is-single-line': editValue.length <= 20 }"
+                      @keydown.enter.exact="handleEditKeydown"
+                      @keydown.escape.prevent="handleCancel"
+                    />
+                    <div v-if="editValue.length <= 20" class="json-edit-suffix">
+                      <button class="edit-action-btn confirm" title="保存 (Enter)" @click="handleSave">✓</button>
+                      <button class="edit-action-btn cancel" title="取消 (Esc)" @click="handleCancel">✕</button>
+                    </div>
+                  </div>
+                  <div v-if="editValue.length > 20" class="json-edit-textarea-actions">
+                    <Tooltip content="快捷键：Esc 取消，由于文本输入框可以换行，不支持 Enter 自动保存" />
+                    <span class="json-edit-textarea-btns">
+                      <button class="edit-action-btn confirm" title="保存" @click="handleSave">✓ 确认</button>
+                      <button class="edit-action-btn cancel" title="取消 (Esc)" @click="handleCancel">✕ 取消</button>
+                    </span>
+                  </div>
+                </div>
               </span>
-              <span v-else>{{ defaultValue }}</span>
+              <span v-else class="json-value-text" :class="{ 'is-editing': editingPath === node.path }">
+                <span
+                  v-if="jsonSettings.clickableLinks && isUrl(node.content)"
+                  class="json-url-link"
+                  title="点击打开链接"
+                  @click="openLink(node.content)"
+                >
+                  <template v-for="(part, idx) in highlightText(defaultValue)" :key="idx">
+                    <span v-if="typeof part === 'string'">{{ part }}</span>
+                    <component v-else :is="part as any" />
+                  </template>
+                </span>
+                <template v-else>
+                  <template v-for="(part, idx) in highlightText(defaultValue)" :key="idx">
+                    <span v-if="typeof part === 'string'">{{ part }}</span>
+                    <component v-else :is="part as any" />
+                  </template>
+                </template>
+              </span>
             </template>
             <template #renderNodeActions="{ node, expandAll, collapseAll, expandToLevel }">
               <div v-if="selectedNode === node.path && shouldShowNodeActions(node)" class="node-actions-container">
                 <div class="btn-group" style="margin-left: 12px;">
+                  <!-- 编辑按钮 -->
+                  <button
+                    v-if="jsonSettings.editable && node.type === 'content'"
+                    class="icon-btn"
+                    title="编辑值"
+                    @click.stop="handleEditClick(node)"
+                  >
+                    ✏️ 编辑
+                  </button>
                   <!-- 直接显示的复制按钮 -->
                   <button
                     v-if="node.key"
@@ -360,6 +409,7 @@ import ResponsiveButtonGroup from '../../../../components/ResponsiveButtonGroup/
 import DropdownMenu from '../../../../components/DropdownMenu/index.vue';
 import type { DropdownMenuItem } from '../../../../components/DropdownMenu/types';
 import EditableLabel from '../../../../components/EditableLabel/index.vue';
+import Tooltip from '../../../../components/Tooltip/index.vue';
 import type { ButtonConfig } from '../../../../components/ResponsiveButtonGroup/types';
 import { uiSettingsToModelValue } from '../../utils/settingsConverter';
 import type { ModelValue, SortOrder, JsonNode } from '../../types';
@@ -622,6 +672,59 @@ const searchInputRef = ref<HTMLInputElement | null>(null);
  * 是否有搜索结果
  */
 const hasResults = computed(() => searchResults.value.length > 0);
+
+/**
+ * 当前正在编辑的节点路径
+ * 为空时表示未处于编辑状态
+ */
+const editingPath = ref<string>('');
+
+/**
+ * 编辑中的值（输入框绑定的临时值）
+ */
+const editValue = ref<string>('');
+
+/**
+ * 编辑输入框 DOM 引用
+ * 用于自动聚焦和选中文本
+ */
+const editInputRef = ref<HTMLInputElement | null>(null);
+
+/**
+ * 是否正在保存编辑（防止 blur/enter 重复触发保存）
+ */
+const isSavingEdit = ref<boolean>(false);
+
+/**
+ * 编辑面板外部点击监听器引用
+ */
+let outsideClickListener: ((e: MouseEvent) => void) | null = null;
+
+/**
+ * 注册编辑面板外部点击监听
+ * 点击面板外部区域时取消编辑
+ */
+const registerOutsideClick = (): void => {
+  if (outsideClickListener) return;
+  outsideClickListener = (e: MouseEvent) => {
+    if (!editingPath.value) return;
+    const popoverBody = document.querySelector('.json-edit-popover-body');
+    if (!popoverBody) return;
+    if (popoverBody.contains(e.target as Node)) return;
+    handleCancel();
+  };
+  document.addEventListener('mousedown', outsideClickListener);
+};
+
+/**
+ * 注销编辑面板外部点击监听
+ */
+const unregisterOutsideClick = (): void => {
+  if (outsideClickListener) {
+    document.removeEventListener('mousedown', outsideClickListener);
+    outsideClickListener = null;
+  }
+};
 
 /**
  * 当前页面显示的命名
@@ -2022,6 +2125,100 @@ const clearSearch = (): void => {
 const handleSearchResultChange = (newResults: any[]): void => {
   searchResults.value = newResults;
   currentSearchIndex.value = newResults.length > 0 ? 0 : -1;
+};
+
+// ====================================
+// 编辑功能
+// ====================================
+
+/**
+ * 编辑面板键盘事件处理
+ * 短值模式（≤20字符）：Enter 保存；长值模式：Enter 正常换行
+ */
+const handleEditKeydown = (event: KeyboardEvent): void => {
+  if (editValue.value.length <= 20) {
+    event.preventDefault();
+    handleSave();
+  }
+};
+
+/**
+ * 点击编辑图标，进入编辑模式
+ * 设置编辑路径和初始值，通知组件进入编辑状态，自动聚焦输入框
+ */
+const handleEditClick = (node: JsonNode): void => {
+  editingPath.value = node.path;
+  editValue.value =
+    node.content === null
+      ? 'null'
+      : node.content === undefined
+        ? 'undefined'
+        : String(node.content);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const component = jsonPrettyRef.value as any;
+  component?.startEdit(node.path);
+  registerOutsideClick();
+  nextTick(() => {
+    editInputRef.value?.focus();
+  });
+};
+
+/**
+ * 保存编辑
+ * 智能解析值类型（null/undefined/boolean/number/string），调用组件 API 更新值
+ * 使用 isSavingEdit 防止 blur 和 enter 重复触发
+ */
+const handleSave = (): void => {
+  console.log("进入了保存编辑")
+  if (!editingPath.value || isSavingEdit.value) return;
+  isSavingEdit.value = true;
+  console.log("进入了保存编辑2")
+  let value: unknown = editValue.value;
+  if (value === 'null') value = null;
+  else if (value === 'undefined') value = undefined;
+  else if (value === 'true') value = true;
+  else if (value === 'false') value = false;
+  else if (!isNaN(Number(value)) && String(value).trim() !== '') value = Number(value);
+  else if (
+    (String(value).startsWith('"') && String(value).endsWith('"')) ||
+    (String(value).startsWith("'") && String(value).endsWith("'"))
+  ) {
+    value = String(value).slice(1, -1);
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const component = jsonPrettyRef.value as any;
+  component?.updateValue(editingPath.value, value);
+  handleCancel();
+  isSavingEdit.value = false;
+};
+
+/**
+ * 取消编辑
+ * 通知组件退出编辑状态，清空本地编辑数据
+ */
+const handleCancel = (): void => {
+  unregisterOutsideClick();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const component = jsonPrettyRef.value as any;
+  component?.stopEdit();
+  editingPath.value = '';
+  editValue.value = '';
+};
+
+/**
+ * 数据更新事件处理
+ * 编辑保存后组件通过 update:data 事件通知数据变更，同步更新左侧输入框和本地数据
+ */
+const handleDataUpdate = (newData: unknown): void => {
+  const formatted = JSON.stringify(newData, null, 2);
+  isAutoFormatting.value = true;
+  jsonInput.value = formatted;
+  parsedData.value = newData as string | number | boolean | unknown[] | Record<string, unknown>;
+  nextTick(() => {
+    isAutoFormatting.value = false;
+  });
+  updateLastUpdateTime();
 };
 
 // ====================================

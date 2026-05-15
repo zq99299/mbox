@@ -91,7 +91,7 @@ export interface UiSettings {
   /**
    * 触发编辑时机
    */
-  editableTrigger: 'click' | 'dblclick';
+  editableTrigger: 'click' | 'dblclick' | 'custom';
   /**
    * 默认模式
    */
@@ -178,7 +178,7 @@ export interface ModelValue {
   /**
    * 触发编辑时机
    */
-  editableTrigger: 'click' | 'dblclick';
+  editableTrigger: 'click' | 'dblclick' | 'custom';
   /**
    * 默认模式
    */

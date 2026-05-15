@@ -311,22 +311,7 @@
                   <input v-model="jsonStore.settings.editable" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
-                <div class="setting-hint">开启后可直接点击 JSON 值进行编辑修改</div>
-              </div>
-              <div v-if="jsonStore.settings.editable" class="setting-item">
-                <label class="setting-label">
-                  <span>触发编辑时机</span>
-                </label>
-                <div class="setting-radio-group">
-                  <label class="setting-radio">
-                    <input v-model="jsonStore.settings.editableTrigger" type="radio" value="click">
-                    <span>单击</span>
-                  </label>
-                  <label class="setting-radio">
-                    <input v-model="jsonStore.settings.editableTrigger" type="radio" value="dblclick">
-                    <span>双击</span>
-                  </label>
-                </div>
+                <div class="setting-hint">开启后选中值节点，在操作栏中点击编辑按钮进行编辑。快捷键：Enter 保存，Esc 取消</div>
               </div>
             </div>
           </template>

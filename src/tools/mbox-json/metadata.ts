@@ -14,8 +14,27 @@ export const metadata: ToolMetadata = {
   icon: '{ }',
   path: 'pages/tools/mbox-json.html',
   description: '格式化、压缩、树形视图、深色模式、智能模式',
-  version: '2.0.1',
+  version: '2.1.1',
   changelogs: [
+    {
+      version: '2.1.1',
+      date: '2026-05-15',
+      features: [
+        '搜索场景下，增加命中关键词高亮功能',
+        '  - 之前的只是高亮整行',
+        '  - 现在增加了高亮匹配的关键词',
+        '新增：编辑支持',
+        '  - 之前的编辑存在 BUG',
+        '  - 本次编辑功能完全重新设计',
+      ],
+      improvements: [
+        '优化搜索高亮在深色模式下，JSON 字段  KEY 看不清的问题',
+        '增加一些提示：状态栏面板历史记录命名处',
+        '智能模式下的 历史记录 恢复，直接将命名=JSON 数据恢复在日志输入框中，不再恢复到标准模式下'
+      ],
+      fixes: [
+      ]
+    },
     {
       version: '2.0.1',
       date: '2026-05-11',

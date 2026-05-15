@@ -10,7 +10,7 @@
             :max-width="200"
             @update:model-value="handleNameChange"
           />
-          <Tooltip content="点击可编辑当前 JSON 数据的命名，用于在历史记录中标识和区分不同的数据" max-width="200" />
+          <Tooltip content="点击可编辑当前 JSON 数据的命名；如果该数据同时存在于收藏和历史中，将优先展示收藏中的命名" max-width="200" />
         </div>
       </div>
       <div class="status-right">
@@ -245,7 +245,8 @@
                     </div>
                   </div>
                   <div v-if="editValue.length > 20" class="json-edit-textarea-actions">
-                    <Tooltip content="快捷键：Esc 取消，由于文本输入框可以换行，不支持 Enter 自动保存" placement="right"/>
+                    <Tooltip content="快捷键：Esc 取消，由于文本输入框可以换行，不支持 Enter 自动保存"
+                             :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }"/>
                     <span class="json-edit-textarea-btns">
                       <button class="icon-btn confirm" title="保存" @click="handleSave">✓ 确认</button>
                       <button class="icon-btn cancel" title="取消 (Esc)" @click="handleCancel">✕ 取消</button>

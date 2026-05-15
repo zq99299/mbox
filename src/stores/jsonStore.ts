@@ -116,6 +116,13 @@ export const useJsonStore = defineStore('json', () => {
       const record = historyRecords.value[existingIndex];
       record.lastUsedAt = now;
       record.useCount++;
+
+      // 收藏名称优先：如果同数据存在收藏记录，以收藏名称为准
+      const favoriteRecord = favoriteRecords.value.find(r => r.contentHash === contentHash);
+      if (favoriteRecord && favoriteRecord.name !== record.name) {
+        record.name = favoriteRecord.name;
+      }
+
       if (existingIndex !== 0) {
         historyRecords.value.splice(existingIndex, 1);
         historyRecords.value.unshift(record);

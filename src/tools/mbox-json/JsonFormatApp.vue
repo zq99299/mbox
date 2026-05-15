@@ -31,11 +31,11 @@
           </button>
         </div>
         <div class="btn-group">
-          <button class="btn" @click="openInNewTab">
-            🔗 新窗口
-          </button>
           <button class="btn" @click="toggleHistoryPanel">
             📚 历史
+          </button>
+          <button class="btn" @click="openInNewTab">
+            🔗 新窗口
           </button>
           <div class="sample-btn-wrapper">
             <button class="btn" @click="toggleSampleMenu">
@@ -118,7 +118,7 @@
             v-model="logInput"
             class="log-textarea"
             spellcheck="false"
-            placeholder="粘贴包含 JSON 的日志文本，例如：请求={&quot;name&quot;: &quot;test&quot;},用户上下文={&quot;role&quot;: &quot;admin&quot;}；或包含 JSON 的文本、支持任意行"
+            placeholder="智能模式：自动从文本中提取多段 JSON 并分别格式化展示&#10;支持格式：键名=JSON、纯 JSON 文本、日志中嵌入的 JSON&#10;示例：请求={&quot;name&quot;: &quot;test&quot;}, 用户上下文={&quot;role&quot;: &quot;admin&quot;}&#10;也支持多行文本，每行可包含 0 到多段 JSON"
             @input="handleLogInput"
           />
         </template>
@@ -195,28 +195,6 @@
 
     <WhatsNew ref="whatsNewRef" :tool-metadata="metadata" />
 
-    <!-- 智能模式下历史恢复的二次确认对话框 -->
-    <div
-      v-if="showModeSwitchConfirmDialog"
-      class="favorite-dialog-overlay duplicate-confirm-overlay"
-      :class="{ 'open': showModeSwitchConfirmDialog }"
-      @click="cancelModeSwitchRestore"
-    >
-      <div class="favorite-dialog duplicate-confirm-dialog" @click.stop>
-        <h3>⚠️ 切换模式提醒</h3>
-        <p class="duplicate-warning-text">
-          恢复历史记录将切换到标准模式，当前智能模式下的面板数据将被保留。
-        </p>
-        <div class="dialog-actions">
-          <button class="btn btn-cancel" @click="cancelModeSwitchRestore">
-            取消
-          </button>
-          <button class="btn btn-confirm" @click="confirmModeSwitchRestore">
-            确认切换
-          </button>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -397,16 +375,6 @@ const pasteLogInput = async (): Promise<void> => {
 };
 
 /**
- * 智能模式下历史恢复的二次确认对话框
- */
-const showModeSwitchConfirmDialog = ref<boolean>(false);
-
-/**
- * 待恢复的历史记录数据（用于二次确认后执行）
- */
-const pendingRestoreData = ref<{ data: string; contentHash: string; name: string } | null>(null);
-
-/**
  * 防抖定时器
  */
 let logDebounceTimer: number | null = null;
@@ -517,45 +485,21 @@ const openInNewTab = (): void => {
 
 /**
  * 处理从历史记录恢复数据
- * 标准模式：直接恢复
- * 智能模式：弹出二次确认，确认后切换到标准模式恢复
+ * 标准模式：直接恢复到标准面板
+ * 智能模式：按 "命名=JSON 数据" 格式恢复到日志输入框中
  * @param data - JSON 数据
  * @param contentHash - 内容哈希
  * @param name - 记录名称
  */
 const handleRestoreFromHistory = (data: string, contentHash: string, name: string): void => {
   if (mode.value === 'smart') {
-    pendingRestoreData.value = { data, contentHash, name };
-    showModeSwitchConfirmDialog.value = true;
+    logInput.value = `${name}=${data}`;
+    parseLogInput();
     showHistoryPanel.value = false;
   } else {
     standardPanelRef.value?.restoreFromHistory(data, contentHash, name);
     showHistoryPanel.value = false;
   }
-};
-
-/**
- * 确认切换模式恢复历史记录
- */
-const confirmModeSwitchRestore = (): void => {
-  if (pendingRestoreData.value) {
-    mode.value = 'standard';
-    const { data, contentHash, name } = pendingRestoreData.value;
-    // 等待模式切换和组件渲染后再恢复
-    setTimeout(() => {
-      standardPanelRef.value?.restoreFromHistory(data, contentHash, name);
-    }, 100);
-    pendingRestoreData.value = null;
-  }
-  showModeSwitchConfirmDialog.value = false;
-};
-
-/**
- * 取消切换模式恢复
- */
-const cancelModeSwitchRestore = (): void => {
-  pendingRestoreData.value = null;
-  showModeSwitchConfirmDialog.value = false;
 };
 
 // ====================================

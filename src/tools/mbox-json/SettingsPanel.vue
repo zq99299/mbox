@@ -276,7 +276,7 @@
                     <span>智能</span>
                   </label>
                 </div>
-                <div class="setting-hint">打开本工具页面时，默认打开的模式；标准模式：单个 JSON 视图；智能模式：智能提取日志中的 JSON 片段，展示多个 JSON 视图</div>
+                <div class="setting-hint">打开本工具页面时，默认打开的模式：<br>标准模式：单个 JSON 视图；<br>智能模式：智能提取日志中的 JSON 片段，展示多个 JSON 视图</div>
               </div>
               <div class="setting-item">
                 <label class="setting-label">
@@ -311,7 +311,7 @@
                   <input v-model="jsonStore.settings.editable" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
-                <div class="setting-hint">开启后选中值节点，在操作栏中点击编辑按钮进行编辑。快捷键：Enter 保存，Esc 取消</div>
+                <div class="setting-hint">开启后选中值节点，在操作栏中点击编辑按钮进行编辑</div>
               </div>
             </div>
           </template>

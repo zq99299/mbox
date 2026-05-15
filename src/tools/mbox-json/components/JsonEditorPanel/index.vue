@@ -10,6 +10,7 @@
             :max-width="200"
             @update:model-value="handleNameChange"
           />
+          <Tooltip content="点击可编辑当前 JSON 数据的命名，用于在历史记录中标识和区分不同的数据" max-width="200" />
         </div>
       </div>
       <div class="status-right">

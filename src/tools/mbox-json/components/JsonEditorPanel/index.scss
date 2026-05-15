@@ -508,25 +508,7 @@ body.dark {
   padding: 0 4px;
   flex-shrink: 0;
 
-  .edit-action-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border: none;
-    border-radius: 3px;
-    font-size: 12px;
-    cursor: pointer;
-    background: transparent;
-    color: var(--text-tertiary);
-    transition: all 0.15s;
-
-    &:hover {
-      background: var(--bg-hover);
-      color: var(--text-primary);
-    }
-
+  .icon-btn {
     &.confirm:hover {
       color: var(--accent);
     }
@@ -548,32 +530,14 @@ body.dark {
     align-items: center;
     gap: 4px;
 
-    .edit-action-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 26px;
-      padding: 0 10px;
-      border: 1px solid var(--border-light);
-      border-radius: 4px;
-      font-size: 12px;
-      cursor: pointer;
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      transition: all 0.15s;
-
-      &.confirm {
-        &:hover {
-          background: var(--accent);
-          color: #fff;
-          border-color: var(--accent);
-        }
+    .icon-btn {
+      &.confirm:hover {
+        background: var(--accent);
+        color: #fff;
       }
 
-      &.cancel {
-        &:hover {
-          background: var(--bg-hover);
-        }
+      &.cancel:hover {
+        color: #ef4444;
       }
     }
   }

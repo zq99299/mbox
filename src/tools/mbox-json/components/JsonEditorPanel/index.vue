@@ -239,15 +239,15 @@
                       @keydown.escape.prevent="handleCancel"
                     />
                     <div v-if="editValue.length <= 20" class="json-edit-suffix">
-                      <button class="edit-action-btn confirm" title="保存 (Enter)" @click="handleSave">✓</button>
-                      <button class="edit-action-btn cancel" title="取消 (Esc)" @click="handleCancel">✕</button>
+                      <button class="icon-btn confirm" title="保存 (Enter)" @click="handleSave">✓</button>
+                      <button class="icon-btn cancel" title="取消 (Esc)" @click="handleCancel">✕</button>
                     </div>
                   </div>
                   <div v-if="editValue.length > 20" class="json-edit-textarea-actions">
-                    <Tooltip content="快捷键：Esc 取消，由于文本输入框可以换行，不支持 Enter 自动保存" />
+                    <Tooltip content="快捷键：Esc 取消，由于文本输入框可以换行，不支持 Enter 自动保存" placement="right"/>
                     <span class="json-edit-textarea-btns">
-                      <button class="edit-action-btn confirm" title="保存" @click="handleSave">✓ 确认</button>
-                      <button class="edit-action-btn cancel" title="取消 (Esc)" @click="handleCancel">✕ 取消</button>
+                      <button class="icon-btn confirm" title="保存" @click="handleSave">✓ 确认</button>
+                      <button class="icon-btn cancel" title="取消 (Esc)" @click="handleCancel">✕ 取消</button>
                     </span>
                   </div>
                 </div>

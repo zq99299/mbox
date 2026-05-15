@@ -11,7 +11,7 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import type { PiniaPluginContext } from 'pinia';
 import { createChromeStorageAdapter, createStorageSync } from './adapters/chromeStorageAdapter';
-import { getDefaultUiSettings } from '../tools/mbox-json/utils/settingsConverter';
+import { getDefaultUiSettings, migrateSettings } from '../tools/mbox-json/utils/settingsConverter';
 import type { UiSettings, HistoryRecord, FavoriteRecord } from '../tools/mbox-json/types';
 import { HISTORY_CONFIG, generatePreview, generateRecordId, generateContentHash } from '../tools/mbox-json/types';
 
@@ -461,7 +461,8 @@ export const useJsonStore = defineStore('json', () => {
      * @param ctx
      */
     afterHydrate: (ctx: PiniaPluginContext) => {
-      console.log('[jsonStore] afterHydrate: state loaded from storage:', ctx.store?.settings);
+      const current = ctx.store.settings as Partial<UiSettings>;
+      ctx.store.settings = migrateSettings(current);
     },
   },
 });

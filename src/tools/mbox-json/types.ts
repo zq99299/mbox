@@ -96,6 +96,10 @@ export interface UiSettings {
    * 默认模式
    */
   defaultMode: JsonToolMode;
+  /**
+   * 设置数据结构版本号，用于自动迁移
+   */
+  _schemaVersion: number;
 }
 
 /**

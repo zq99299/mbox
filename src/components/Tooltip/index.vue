@@ -146,6 +146,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   font-size: 12px;
+  color: var(--text-tertiary);
   opacity: 0.5;
   cursor: help;
   transition: opacity 0.2s;

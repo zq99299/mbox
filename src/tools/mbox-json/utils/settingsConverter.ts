@@ -1,6 +1,12 @@
 import type { UiSettings, ModelValue } from '../types';
 
 /**
+ * 当前最新的 schema 版本号
+ * 每次新增迁移时递增此值
+ */
+const LATEST_SCHEMA_VERSION = 1;
+
+/**
  * UI 设置默认值
  * 用于 SettingsPanel 组件的内部状态管理
  * 不包含 Infinity 值，使用 deepInfinity 和 collapsedNodeLengthInfinity 标识
@@ -27,7 +33,8 @@ const DEFAULT_UI_SETTINGS: UiSettings = {
   editable: false,
   editableTrigger: 'custom',
   autoUnescape: true,
-  defaultMode: 'standard'
+  defaultMode: 'standard',
+  _schemaVersion: LATEST_SCHEMA_VERSION
 };
 
 /**
@@ -116,7 +123,8 @@ export function modelValueToUiSettings(modelValue: Partial<ModelValue>): UiSetti
     editable: modelValue.editable ?? DEFAULT_MODEL_VALUE.editable,
     editableTrigger: modelValue.editableTrigger ?? DEFAULT_MODEL_VALUE.editableTrigger,
     autoUnescape: modelValue.autoUnescape ?? DEFAULT_MODEL_VALUE.autoUnescape,
-    defaultMode: modelValue.defaultMode ?? DEFAULT_MODEL_VALUE.defaultMode
+    defaultMode: modelValue.defaultMode ?? DEFAULT_MODEL_VALUE.defaultMode,
+    _schemaVersion: LATEST_SCHEMA_VERSION
   };
 }
 
@@ -134,4 +142,54 @@ export function getDefaultUiSettings(): UiSettings {
  */
 export function getDefaultModelValue(): ModelValue {
   return { ...DEFAULT_MODEL_VALUE };
+}
+
+/**
+ * 迁移函数定义
+ * version: 目标版本号（从 version-1 迁移到 version）
+ * description: 迁移描述
+ * migrate: 迁移函数，接收 settings 对象，直接修改
+ */
+interface Migration {
+  version: number;
+  description: string;
+  migrate: (settings: Partial<UiSettings>) => void;
+}
+
+/**
+ * 迁移函数链
+ * 按版本号顺序定义，每次新增迁移时在此追加
+ */
+const migrations: Migration[] = [
+  {
+    version: 1,
+    description: 'editableTrigger 废弃 click/dblclick，统一为 custom',
+    migrate: (settings) => {
+      if (settings.editableTrigger !== 'custom') {
+        settings.editableTrigger = 'custom';
+      }
+    },
+  },
+];
+
+/**
+ * 执行数据迁移
+ * 先补全缺失字段的默认值，再按版本号顺序执行所有未应用的迁移
+ * 老用户无 _schemaVersion 字段时视为版本 0，会执行所有迁移
+ * @param settings - 从存储中加载的设置（可能缺少字段或包含废弃值）
+ * @returns 迁移后的完整 UiSettings 对象
+ */
+export function migrateSettings(settings: Partial<UiSettings>): UiSettings {
+  const currentVersion = settings._schemaVersion ?? 0;
+  const defaults = getDefaultUiSettings();
+  const result = { ...defaults, ...settings } as UiSettings;
+
+  for (const migration of migrations) {
+    if (currentVersion < migration.version) {
+      migration.migrate(result);
+    }
+  }
+
+  result._schemaVersion = LATEST_SCHEMA_VERSION;
+  return result;
 }

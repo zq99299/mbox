@@ -184,13 +184,11 @@ const historyRecords = computed(() => jsonStore.historyRecords);
 const favoriteRecords = computed(() => jsonStore.favoriteRecords);
 
 const handleRestoreHistory = (record: HistoryRecord): void => {
-  jsonStore.incrementUseCount(record.id, 'history');
   emit('restore', record.data, record.contentHash, record.name || '未命名记录');
   emit('close');
 };
 
 const handleRestoreFavorite = (record: FavoriteRecord): void => {
-  jsonStore.incrementUseCount(record.id, 'favorite');
   emit('restore', record.data, record.contentHash, record.name);
   emit('close');
 };

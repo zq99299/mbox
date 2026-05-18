@@ -56,6 +56,64 @@ interface StorageCacheMap {
 const storageCache: StorageCacheMap = {};
 
 /**
+ * 自身写入追踪数据
+ * 记录当前页面通过 setItem 写入的数据指纹（JSON 字符串），
+ * 用于在 createStorageSync 的 onChanged 监听器中过滤自身触发的变更事件，
+ * 避免自身写入的数据通过 onSync 回调覆盖当前页面的状态，导致无限循环。
+ *
+ * 外层 Map 的 key 为 "area:storageKey" 格式，value 为待消费的数据指纹集合
+ */
+const lastWrittenData = new Map<string, Set<string>>();
+
+/**
+ * 生成自身写入追踪的复合键
+ * @param area - 存储区域名称
+ * @param key - 存储键名
+ * @returns 复合键字符串，格式为 "area:key"
+ */
+const getWriteKey = (area: ChromeStorageArea, key: string): string => `${area}:${key}`;
+
+/**
+ * 记录一次待消费的自身写入
+ * 当 setItem 写入数据时调用，将数据指纹加入待消费集合
+ *
+ * @param area - 存储区域名称
+ * @param key - 存储键名
+ * @param fingerprint - 数据指纹（JSON.stringify 后的字符串）
+ */
+const addPendingWrite = (area: ChromeStorageArea, key: string, fingerprint: string): void => {
+  const writeKey = getWriteKey(area, key);
+  let pending = lastWrittenData.get(writeKey);
+  if (!pending) {
+    pending = new Set();
+    lastWrittenData.set(writeKey, pending);
+  }
+  pending.add(fingerprint);
+};
+
+/**
+ * 消费一次待处理的自身写入
+ * 当 onChanged 监听器检测到匹配的自身写入时调用，从待消费集合中移除该指纹
+ *
+ * @param area - 存储区域名称
+ * @param key - 存储键名
+ * @param fingerprint - 数据指纹（JSON.stringify 后的字符串）
+ * @returns 是否成功消费了该指纹
+ */
+const consumePendingWrite = (area: ChromeStorageArea, key: string, fingerprint: string): boolean => {
+  const writeKey = getWriteKey(area, key);
+  const pending = lastWrittenData.get(writeKey);
+  if (!pending) return false;
+  if (pending.delete(fingerprint)) {
+    if (pending.size === 0) {
+      lastWrittenData.delete(writeKey);
+    }
+    return true;
+  }
+  return false;
+};
+
+/**
  * 获取存储区域对应的缓存对象
  * @param area - 存储区域名称
  * @returns 缓存对象
@@ -147,14 +205,14 @@ export const createChromeStorageAdapter = (area: ChromeStorageArea): StorageAdap
    */
   const setItem = (key: string, value: string): void => {
     try {
-      // 解析 JSON 字符串
       const data = JSON.parse(value);
 
-      // 同步写入内存缓存
       const cache = getCache(area);
       cache[key] = data;
 
-      // 异步持久化到 chrome.storage
+      // 记录本次写入的数据指纹，用于后续过滤自身触发的 onChanged 事件
+      addPendingWrite(area, key, JSON.stringify(data));
+
       storage.set({ [key]: data }, () => {
         if (chrome.runtime.lastError) {
           console.error(`[chromeStorageAdapter] Failed to save to ${area} storage:`, chrome.runtime.lastError);
@@ -172,11 +230,17 @@ export const createChromeStorageAdapter = (area: ChromeStorageArea): StorageAdap
    * @param key - 存储键名
    */
   const removeItem = (key: string): void => {
-    // 同步从内存缓存中删除
     const cache = getCache(area);
     delete cache[key];
 
-    // 异步从 chrome.storage 中删除
+    // 清除该 key 的所有待消费写入指纹
+    const writeKey = getWriteKey(area, key);
+    const pending = lastWrittenData.get(writeKey);
+    if (pending) {
+      pending.clear();
+      lastWrittenData.delete(writeKey);
+    }
+
     storage.remove(key, () => {
       if (chrome.runtime.lastError) {
         console.error(`[chromeStorageAdapter] Failed to remove from ${area} storage:`, chrome.runtime.lastError);
@@ -310,14 +374,21 @@ export interface StorageSyncConfig {
 export const createStorageSync = (config: StorageSyncConfig): (() => void) => {
   const { key, area, onSync } = config;
 
-  /**
-   * chrome.storage.onChanged 监听器
-   * @param areaName
-   */
   const listener = (changes: { [key: string]: chrome.storage.StorageChange }, areaName: string) => {
     if (areaName === area && changes[key]) {
       const { newValue, oldValue } = changes[key];
-      console.log(`[createStorageSync] ${area}.${key} changed:`, { newValue, oldValue });
+      console.log(`[createStorageSync] ${area}.${key} changed（指纹过滤前）:`, { newValue, oldValue });
+      // 过滤自身写入触发的 onChanged 事件：如果变更值与待消费的写入指纹匹配，则跳过 onSync 回调
+      const writeKey = getWriteKey(area, key);
+      const lastWritten = lastWrittenData.get(writeKey);
+      if (lastWritten !== undefined && newValue !== undefined) {
+        const incomingJson = JSON.stringify(newValue);
+        if (lastWritten.has(incomingJson)) {
+          consumePendingWrite(area, key, incomingJson);
+          return;
+        }
+      }
+      console.log(`[createStorageSync] ${area}.${key} changed（指纹过滤后，执行同步逻辑）:`, { newValue, oldValue });
       onSync?.(newValue, oldValue);
     }
   };

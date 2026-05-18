@@ -17,6 +17,17 @@ export const metadata: ToolMetadata = {
   version: '2.1.1',
   changelogs: [
     {
+      version: '2.1.2',
+      date: '2026-05-15',
+      features: [
+      ],
+      improvements: [
+      ],
+      fixes: [
+        '修复：从历史记录恢复时，会无限触发更新排序'
+      ]
+    },
+    {
       version: '2.1.1',
       date: '2026-05-15',
       features: [

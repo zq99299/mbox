@@ -3,9 +3,9 @@
     class="editable-label"
     :class="labelClasses"
     :style="labelStyle"
-    @mouseenter="handleMouseEnter"
-    @mouseleave="handleMouseLeave"
-    @click="startEdit"
+    @mouseenter="!disabled && handleMouseEnter()"
+    @mouseleave="!disabled && handleMouseLeave()"
+    @click="!disabled && startEdit()"
   >
     <template v-if="!isEditing">
       <div class="label-text-wrapper">
@@ -19,7 +19,7 @@
           <span v-if="isOverflow" class="label-content">{{ modelValue }}</span>
         </span>
       </div>
-      <span v-if="isHovered" class="edit-icon">✏️</span>
+      <span v-if="isHovered && !disabled" class="edit-icon">✏️</span>
     </template>
 
     <input
@@ -68,28 +68,18 @@ type ScrollMode = 'hover' | 'auto';
  * 组件 Props 接口
  */
 interface Props {
-  /**
-   * 标签文本内容
-   */
+  /** 标签文本内容 */
   modelValue: string;
-  /**
-   * 最小宽度（px）
-   */
+  /** 最小宽度（px） */
   minWidth?: number;
-  /**
-   * 最大宽度（px）
-   */
+  /** 最大宽度（px） */
   maxWidth?: number;
-  /**
-   * 滚动模式
-   * - hover: 悬停时滚动
-   * - auto: 自动滚动
-   */
+  /** 滚动模式：hover 悬停时滚动，auto 自动滚动 */
   scrollMode?: ScrollMode;
-  /**
-   * 滚动周期（秒），值越大滚动越慢
-   */
+  /** 滚动周期（秒），值越大滚动越慢 */
   scrollSpeed?: number;
+  /** 是否禁用编辑，禁用时不响应点击、不显示编辑图标、半透明样式 */
+  disabled?: boolean;
 }
 
 /**
@@ -106,7 +96,8 @@ const props = withDefaults(defineProps<Props>(), {
   minWidth: 60,
   maxWidth: 200,
   scrollMode: 'auto',
-  scrollSpeed: 15
+  scrollSpeed: 15,
+  disabled: false
 });
 
 const emit = defineEmits<Emits>();
@@ -164,7 +155,8 @@ const labelClasses = computed(() => ({
   'is-editing': isEditing.value,
   'is-hovered': isHovered.value,
   'is-overflow': isOverflow.value,
-  'is-auto-scroll': props.scrollMode === 'auto'
+  'is-auto-scroll': props.scrollMode === 'auto',
+  'is-disabled': props.disabled
 }));
 
 /**
@@ -217,7 +209,7 @@ const handleMouseLeave = (): void => {
  * 将标签切换为输入框，并自动聚焦和全选
  */
 const startEdit = async (): Promise<void> => {
-  if (isEditing.value) return;
+  if (isEditing.value || props.disabled) return;
 
   isEditing.value = true;
   editValue.value = props.modelValue;
@@ -333,6 +325,11 @@ watch(() => props.modelValue, () => {
     &.is-auto-scroll .label-text {
       animation-play-state: running;
     }
+  }
+
+  &.is-disabled {
+    cursor: default;
+    opacity: 0.5;
   }
 }
 

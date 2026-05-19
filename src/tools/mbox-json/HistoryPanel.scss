@@ -156,6 +156,17 @@
     align-items: flex-start;
     gap: 8px;
 
+    .record-name-wrapper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+
+      .status-icon {
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+    }
+
     .record-name {
       flex: 1;
       font-size: 14px;
@@ -218,12 +229,18 @@
 
     .record-count {
       @extend %meta-badge;
-      margin-left: auto;
     }
 
     .record-size {
       @extend %meta-badge;
       font-weight: 500;
+    }
+
+    .record-meta-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
     }
   }
 

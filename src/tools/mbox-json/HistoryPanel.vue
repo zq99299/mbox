@@ -4,7 +4,7 @@
       <div class="panel-title">
         <h3>📚 历史记录</h3>
         <Tooltip
-          content="自动保存格式化的 JSON 数据、搜藏常用的 JSON 数据，方便快速恢复之前处理的内容; 都有去重功能，同时提供使用次数记录，可以根据使用次数决定是否收藏"
+          content="自动保存格式化的 JSON 数据、收藏常用的 JSON 数据，方便快速恢复之前处理的内容；都有去重功能，同时提供使用次数记录；收藏重命名会同步到历史记录"
           :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }"
         />
       </div>
@@ -52,42 +52,37 @@
           <div class="record-header">
             <span v-if="record.name" class="record-name">{{ record.name }}</span>
             <span v-else class="record-name unnamed">未命名记录</span>
-            <span 
-              class="record-created-time"
-              :title="`创建于：${formatFullTime(record.createdAt)}`"
-            >
-              {{ formatCreatedTime(record.createdAt) }}
-            </span>
+            <Tooltip :content="`创建于：${formatFullTime(record.createdAt)}`">
+              <span class="record-created-time">
+                {{ formatCreatedTime(record.createdAt) }}
+              </span>
+            </Tooltip>
           </div>
           <div class="record-preview">
             {{ record.preview }}
           </div>
           <div class="record-meta">
-            <span 
-              class="record-time" 
-              :title="`最后一次使用：${formatFullTime(record.lastUsedAt)}`"
-            >
-              {{ formatTime(record.lastUsedAt) }}
-            </span>
-            <span 
-              class="record-count"
-              :title="`累计使用 ${record.useCount} 次`"
-            >
-              {{ record.useCount }} 次
-            </span>
-            <span 
-              class="record-size"
-              :title="`数据大小：${record.dataSize} 字节`"
-            >
-              {{ formatSize(record.dataSize) }}
-            </span>
+            <Tooltip :content="`最后一次使用：${formatFullTime(record.lastUsedAt)}`">
+              <span class="record-time">
+                {{ formatTime(record.lastUsedAt) }}
+              </span>
+            </Tooltip>
+            <div class="record-meta-right">
+              <Tooltip :content="`累计使用 ${record.useCount} 次`">
+                <span class="record-count">
+                  {{ record.useCount }} 次
+                </span>
+              </Tooltip>
+              <Tooltip :content="`数据大小：${record.dataSize} 字节`">
+                <span class="record-size">
+                  {{ formatSize(record.dataSize) }}
+                </span>
+              </Tooltip>
+            </div>
           </div>
           <div class="record-actions">
             <button class="btn" @click.stop="handleRestoreHistory(record)">
               恢复
-            </button>
-            <button class="btn" @click.stop="handleRenameHistory(record)">
-              重命名
             </button>
             <button class="btn" @click.stop="handleDeleteHistory(record.id)">
               删除
@@ -110,43 +105,46 @@
           class="record-item favorite-item"
         >
           <div class="record-header">
-            <span class="record-name">{{ record.name }}</span>
-            <span 
-              class="record-created-time"
-              :title="`收藏于：${formatFullTime(record.createdAt)}`"
-            >
-              {{ formatCreatedTime(record.createdAt) }}
-            </span>
+            <div class="record-name-wrapper">
+              <span class="status-icon">🏷️</span>
+              <EditableLabel
+                :model-value="record.name"
+                :min-width="60"
+                :max-width="180"
+                @update:model-value="handleRenameFavorite(record, $event)"
+              />
+            </div>
+            <Tooltip :content="`收藏于：${formatFullTime(record.createdAt)}`">
+              <span class="record-created-time">
+                {{ formatCreatedTime(record.createdAt) }}
+              </span>
+            </Tooltip>
           </div>
           <div class="record-preview">
             {{ record.preview }}
           </div>
           <div class="record-meta">
-            <span 
-              class="record-time" 
-              :title="`最后一次使用：${formatFullTime(record.lastUsedAt)}`"
-            >
-              {{ formatTime(record.lastUsedAt) }}
-            </span>
-            <span 
-              class="record-count"
-              :title="`累计使用 ${record.useCount} 次`"
-            >
-              {{ record.useCount }} 次
-            </span>
-            <span 
-              class="record-size"
-              :title="`数据大小：${record.dataSize} 字节`"
-            >
-              {{ formatSize(record.dataSize) }}
-            </span>
+            <Tooltip :content="`最后一次使用：${formatFullTime(record.lastUsedAt)}`">
+              <span class="record-time">
+                {{ formatTime(record.lastUsedAt) }}
+              </span>
+            </Tooltip>
+            <div class="record-meta-right">
+              <Tooltip :content="`累计使用 ${record.useCount} 次`">
+                <span class="record-count">
+                  {{ record.useCount }} 次
+                </span>
+              </Tooltip>
+              <Tooltip :content="`数据大小：${record.dataSize} 字节`">
+                <span class="record-size">
+                  {{ formatSize(record.dataSize) }}
+                </span>
+              </Tooltip>
+            </div>
           </div>
           <div class="record-actions">
             <button class="btn" @click.stop="handleRestoreFavorite(record)">
               恢复
-            </button>
-            <button class="btn" @click.stop="handleRenameFavorite(record)">
-              重命名
             </button>
             <button class="btn" @click.stop="handleDeleteFavorite(record.id)">
               删除
@@ -162,6 +160,7 @@
 import { ref, computed } from 'vue';
 import { useJsonStore } from '../../stores/jsonStore';
 import Tooltip from '../../components/Tooltip/index.vue';
+import EditableLabel from '../../components/EditableLabel/index.vue';
 import type { HistoryRecord, FavoriteRecord } from './types';
 
 defineOptions({
@@ -193,16 +192,8 @@ const handleRestoreFavorite = (record: FavoriteRecord): void => {
   emit('close');
 };
 
-const handleRenameHistory = (record: HistoryRecord): void => {
-  const newName = prompt('请输入新名称：', record.name || '');
-  if (newName && newName.trim()) {
-    jsonStore.renameHistoryRecord(record.id, newName.trim());
-  }
-};
-
-const handleRenameFavorite = (record: FavoriteRecord): void => {
-  const newName = prompt('请输入新名称：', record.name);
-  if (newName && newName.trim()) {
+const handleRenameFavorite = (record: FavoriteRecord, newName: string): void => {
+  if (newName && newName.trim() && newName.trim() !== record.name) {
     jsonStore.renameFavorite(record.id, newName.trim());
   }
 };

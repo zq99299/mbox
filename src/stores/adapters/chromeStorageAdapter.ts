@@ -206,12 +206,22 @@ export const createChromeStorageAdapter = (area: ChromeStorageArea): StorageAdap
   const setItem = (key: string, value: string): void => {
     try {
       const data = JSON.parse(value);
+      const newDataJson = JSON.stringify(data);
 
       const cache = getCache(area);
+      const cachedDataJson = cache[key] !== undefined ? JSON.stringify(cache[key]) : null;
+
+      // 始终更新内存缓存，保证读取一致性
       cache[key] = data;
 
+      // 去重检查：新数据与缓存相同时跳过 chrome.storage 写入
+      // 配合 createStorageSync 中的缓存预更新，阻止 onSync 回声写入
+      if (cachedDataJson === newDataJson) {
+        return;
+      }
+
       // 记录本次写入的数据指纹，用于后续过滤自身触发的 onChanged 事件
-      addPendingWrite(area, key, JSON.stringify(data));
+      addPendingWrite(area, key, newDataJson);
 
       storage.set({ [key]: data }, () => {
         if (chrome.runtime.lastError) {
@@ -377,7 +387,7 @@ export const createStorageSync = (config: StorageSyncConfig): (() => void) => {
   const listener = (changes: { [key: string]: chrome.storage.StorageChange }, areaName: string) => {
     if (areaName === area && changes[key]) {
       const { newValue, oldValue } = changes[key];
-      console.log(`[createStorageSync] ${area}.${key} changed（指纹过滤前）:`, { newValue, oldValue });
+
       // 过滤自身写入触发的 onChanged 事件：如果变更值与待消费的写入指纹匹配，则跳过 onSync 回调
       const writeKey = getWriteKey(area, key);
       const lastWritten = lastWrittenData.get(writeKey);
@@ -388,7 +398,15 @@ export const createStorageSync = (config: StorageSyncConfig): (() => void) => {
           return;
         }
       }
-      console.log(`[createStorageSync] ${area}.${key} changed（指纹过滤后，执行同步逻辑）:`, { newValue, oldValue });
+
+      // 缓存预更新：在调用 onSync 之前先将新数据写入缓存
+      // 这样 onSync 更新 state 后，$subscribe → persistState → setItem 执行时，
+      // 去重检查会发现新数据与缓存相同，自动跳过写入，从根本上阻止回声
+      if (newValue !== undefined) {
+        const cache = getCache(area);
+        cache[key] = newValue;
+      }
+
       onSync?.(newValue, oldValue);
     }
   };

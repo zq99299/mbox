@@ -5,12 +5,15 @@
         <div class="status-item status-item-name">
           <span class="status-icon">🏷️</span>
           <EditableLabel 
-            v-model="currentName" 
+            :model-value="currentName" 
+            :disabled="!hasData"
             :min-width="100" 
             :max-width="200"
             @update:model-value="handleNameChange"
           />
-          <Tooltip content="点击可编辑当前 JSON 数据的命名；如果该数据同时存在于收藏和历史中，将优先展示收藏中的命名" max-width="200" />
+          <Tooltip content="点击可编辑当前 JSON 数据的命名；无数据时不可编辑；如果该数据同时存在于收藏和历史中，重命名将同步更新两者" 
+                   :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }" 
+          />
         </div>
       </div>
       <div class="status-right">
@@ -113,11 +116,12 @@
             </button>
             <button 
               v-if="isValidJson && jsonInput.trim()" 
-              class="icon-btn" 
-              title="收藏当前数据"
+              class="icon-btn"
+              :class="{ 'is-favorited': isCurrentDataFavorited }"
+              :title="isCurrentDataFavorited ? '已收藏，点击查看/更新' : '收藏当前数据'"
               @click="showFavoriteInputDialog"
             >
-              ⭐ 收藏
+              {{ isCurrentDataFavorited ? '⭐ 已收藏' : '⭐ 收藏' }}
             </button>
           </div>
           
@@ -675,6 +679,15 @@ const searchInputRef = ref<HTMLInputElement | null>(null);
  */
 const hasResults = computed(() => searchResults.value.length > 0);
 
+/** 当前是否有有效数据（用于控制状态栏命名编辑等交互） */
+const hasData = computed(() => isValidJson.value && jsonInput.value.trim().length > 0);
+
+/** 当前数据是否已被收藏（用于收藏按钮状态显示） */
+const isCurrentDataFavorited = computed(() => {
+  if (!currentContentHash.value) return false;
+  return jsonStore.favoriteRecords.some(r => r.contentHash === currentContentHash.value);
+});
+
 /**
  * 当前正在编辑的节点路径
  * 为空时表示未处于编辑状态
@@ -1071,10 +1084,14 @@ const displayJsonResult = (formatted: string): void => {
     
     updateLastUpdateTime();
     const record = jsonStore.addHistoryRecord(formatted, currentName.value === '未命名记录' ? undefined : currentName.value);
-    if (record) {
+    // 恢复操作期间跳过命名同步，避免 restoreFromHistory 设置的名称被 addHistoryRecord 覆盖
+    if (record && !isRestoring) {
       currentContentHash.value = record.contentHash;
       currentName.value = record.name || '未命名记录';
       emit('update:name', currentName.value);
+    }
+    if (isRestoring) {
+      isRestoring = false;
     }
     
     showSuccess('JSON格式化成功!');
@@ -1099,13 +1116,14 @@ const displayJsonResult = (formatted: string): void => {
 
 /**
  * 清空 JSON 数据
+ * 同时清空命名和内容哈希，使状态栏 EditableLabel 进入禁用状态
  */
 const clearJson = (): void => {
   jsonInput.value = '';
   parsedData.value = null;
-  currentName.value = '未命名记录';
+  currentName.value = '';
   currentContentHash.value = null;
-  emit('update:name', '未命名记录');
+  emit('update:name', '');
 };
 
 /**
@@ -2036,10 +2054,12 @@ const cancelFavorite = (): void => {
 
 /**
  * 处理命名修改
+ * 名称未变化时跳过，避免 displayJsonResult 等场景触发不必要的 renameByContentHash 写入
  * 同步更新历史记录和收藏记录的命名
  * @param newName
  */
 const handleNameChange = (newName: string): void => {
+  if (newName === currentName.value) return;
   currentName.value = newName;
   emit('update:name', newName);
   if (currentContentHash.value) {
@@ -2227,6 +2247,11 @@ const handleDataUpdate = (newData: unknown): void => {
 // Expose 方法
 // ====================================
 
+
+
+/** 恢复操作标志，防止 displayJsonResult 中的命名同步覆盖恢复时设置的名称 */
+let isRestoring = false;
+
 /**
  * 从历史记录恢复数据
  * @param data - 恢复的 JSON 数据
@@ -2234,6 +2259,7 @@ const handleDataUpdate = (newData: unknown): void => {
  * @param name - 记录名称
  */
 const restoreFromHistory = (data: string, contentHash: string, name: string): void => {
+  isRestoring = true;
   isAutoFormatting.value = true;
   jsonInput.value = data;
   currentContentHash.value = contentHash;

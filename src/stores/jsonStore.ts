@@ -184,18 +184,6 @@ export const useJsonStore = defineStore('json', () => {
   };
 
   /**
-   * 重命名历史记录
-   * @param id - 要重命名的记录ID
-   * @param newName - 新的名称
-   */
-  const renameHistoryRecord = (id: string, newName: string): void => {
-    const index = historyRecords.value.findIndex((record) => record.id === id);
-    if (index !== -1) {
-      historyRecords.value[index].name = newName;
-    }
-  };
-
-  /**
    * 根据 contentHash 重命名历史记录和收藏记录
    * 同时更新具有相同 contentHash 的历史记录和收藏记录的名称
    * 
@@ -326,6 +314,7 @@ export const useJsonStore = defineStore('json', () => {
 
   /**
    * 重命名收藏记录
+   * 同时同步到历史记录中相同 contentHash 的记录（收藏名称是权威来源，应反映到历史流水）
    * @param id - 要重命名的记录ID
    * @param newName - 新名称
    */
@@ -333,6 +322,12 @@ export const useJsonStore = defineStore('json', () => {
     const record = favoriteRecords.value.find((record) => record.id === id);
     if (record) {
       record.name = newName;
+
+      // 同步到历史记录中相同 contentHash 的记录
+      const historyRecord = historyRecords.value.find(r => r.contentHash === record.contentHash);
+      if (historyRecord) {
+        historyRecord.name = newName;
+      }
     }
   };
 
@@ -397,7 +392,17 @@ export const useJsonStore = defineStore('json', () => {
       area: 'local',
       onSync: (newValue) => {
         if (newValue && typeof newValue === 'object') {
-          const data = newValue as { historyRecords?: HistoryRecord[]; favoriteRecords?: FavoriteRecord[] };
+          // 跨页面同步：同步 settings、historyRecords、favoriteRecords
+          // settings 同步后，不同页面的 settings 趋于一致，使 setItem 去重检查更有效
+          const data = newValue as { settings?: Partial<UiSettings>; historyRecords?: HistoryRecord[]; favoriteRecords?: FavoriteRecord[] };
+          if (data.settings) {
+            const currentJson = JSON.stringify(settings.value);
+            const newJson = JSON.stringify(data.settings);
+            if (currentJson !== newJson) {
+              // 经过 migrateSettings 处理，确保数据格式兼容
+              settings.value = migrateSettings(data.settings);
+            }
+          }
           if (data.historyRecords) {
             const currentJson = JSON.stringify(historyRecords.value);
             const newJson = JSON.stringify(data.historyRecords);
@@ -434,7 +439,6 @@ export const useJsonStore = defineStore('json', () => {
     resetSettings,
     addHistoryRecord,
     removeHistoryRecord,
-    renameHistoryRecord,
     renameByContentHash,
     clearHistory,
     addFavorite,

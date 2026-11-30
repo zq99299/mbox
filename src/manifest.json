@@ -14,8 +14,16 @@
     "128": "images/logo/128x128.png"
   },
   "permissions": [
-    "storage"
+    "storage",
+    "declarativeNetRequest",
+    "sidePanel"
   ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "side_panel": {
+    "default_path": "sidebar/index.html"
+  },
   "background": {
     "chromium:service_worker": "background.ts",
     "firefox:scripts": [

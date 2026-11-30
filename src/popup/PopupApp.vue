@@ -33,6 +33,7 @@
         :key="tool.id"
         class="tool-card"
         :class="{ 'coming-soon': tool.comingSoon }"
+        :title="tool.id === 'mbox-header' ? '打开侧边栏（编辑页从侧边栏「⚙ 规则编辑」进入）' : ''"
         @click="!tool.comingSoon && openTool(tool)"
       >
         <!-- 工具图标 -->
@@ -75,9 +76,11 @@
 </template>
 
 <script lang="ts" setup>
+import { onMounted, ref } from 'vue';
 import { useThemeStore } from '../stores/themeStore';
 import { metadata as jsonToolMeta } from '../tools/mbox-json/metadata';
 import { metadata as codeDiffToolMeta } from '../tools/mbox-code-diff/metadata';
+import { metadata as headerToolMeta } from '../tools/mbox-header/metadata';
 import { trackEvent } from '../utils/analytics';
 import { USER_GUIDE_URL, UPDATE_URL, EXTENSION_VERSION } from '../config/constants';
 
@@ -101,6 +104,27 @@ defineOptions({
 const themeStore = useThemeStore();
 
 const version = EXTENSION_VERSION;
+
+// ====================================
+// 当前窗口
+// ====================================
+
+/**
+ * 当前窗口 ID
+ *
+ * sidePanel.open 必须在用户手势的同一个任务里调用（await 之后手势就失效了），
+ * 所以在 popup 挂载时先把 windowId 取好，点击时同步使用
+ */
+const currentWindowId = ref<number | null>(null);
+
+onMounted(async () => {
+  try {
+    const win = await chrome.windows.getCurrent();
+    currentWindowId.value = win.id ?? null;
+  } catch (error) {
+    console.warn('[mbox] Failed to get current window:', error);
+  }
+});
 
 // ====================================
 // 工具列表数据
@@ -143,7 +167,8 @@ interface ToolConfig {
  */
 const tools: ToolConfig[] = [
   jsonToolMeta,
-  codeDiffToolMeta
+  codeDiffToolMeta,
+  headerToolMeta
 ].map(meta => ({
   id: meta.id,
   name: meta.name,
@@ -157,14 +182,32 @@ const tools: ToolConfig[] = [
 // ====================================
 
 /**
- * 打开工具页面
+ * 打开工具
  *
- * 在新的浏览器标签页中打开指定工具
+ * 请求头工具的高频操作是「看状态 / 切 Profile / 启停规则组」，默认只展开侧边栏，
+ * 编辑页从侧边栏的「⚙ 规则编辑」进入；侧边栏打不开时兜底打开编辑页。
+ * 其他工具仍在新标签页打开。
  *
- * @param tool - 工具配置对象
+ * @param {ToolConfig} tool - 工具配置对象
  */
 const openTool = (tool: ToolConfig): void => {
   trackEvent('tool', 'open', tool.id);
+  if (tool.id === 'mbox-header') {
+    const windowId = currentWindowId.value;
+    if (windowId === null) {
+      chrome.tabs.create({ url: chrome.runtime.getURL(tool.path) });
+      return;
+    }
+    trackEvent('tool', 'open-sidepanel', tool.id);
+    // 必须同步调用：await 之后再调 sidePanel.open 会丢掉用户手势
+    chrome.sidePanel.open({ windowId })
+      .catch((error) => {
+        console.warn('[mbox] Failed to open side panel, fallback to editor page:', error);
+        chrome.tabs.create({ url: chrome.runtime.getURL(tool.path) });
+      })
+      .finally(() => window.close());
+    return;
+  }
   chrome.tabs.create({
     url: chrome.runtime.getURL(tool.path)
   });

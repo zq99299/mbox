@@ -1,0 +1,432 @@
+/**
+ * 请求头工具页面样式
+ */
+
+.header-tool {
+  min-height: 100vh;
+  background: var(--bg-page);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  // 全局 .card 只提供外壳（背景/边框/圆角/阴影），不含内边距
+  .card:not(.editor-empty) {
+    padding: 16px 17px;
+  }
+
+  // 卡片头部通栏：抵消卡片内边距，保留自身 padding 与分隔线
+  .card > .panel-header {
+    margin: -16px -17px 14px;
+  }
+
+  // 原生下拉箭头紧贴右边框，看着很挤；换成自绘 chevron，右侧留 10px 呼吸位
+  select.input {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238e9eae' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 10px 6px;
+    cursor: pointer;
+  }
+}
+
+// ========== 顶部状态栏 ==========
+
+.header-tool-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .status-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+
+    .status-on {
+      color: var(--success);
+      font-weight: 600;
+    }
+  }
+
+  // 与 JSON 工具一致的按钮组：浅底容器 + 无边框按钮，选中态用强调色
+  .btn-group {
+    flex-shrink: 0;
+
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+
+      &:hover {
+        background: var(--accent-hover);
+        color: #fff;
+      }
+    }
+  }
+}
+
+// ========== 空条件警告条 ==========
+
+.effective-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.header-tool-banner {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+
+  &.banner-warning {
+    background: var(--warning-light);
+    color: var(--text-primary);
+    border: 1px solid var(--warning);
+  }
+}
+
+// ========== 主体两栏 ==========
+
+.header-tool-body {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.profile-panel {
+  width: 200px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .profile-item {
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    background: var(--bg-card);
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: var(--bg-hover);
+    }
+
+    // active = 正在编辑（不代表生效）
+    &.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .profile-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .profile-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    // 生效中的 Profile 用绿点标记，与「编辑中」的蓝框区分
+    .profile-dot {
+      color: var(--success);
+      font-size: 10px;
+    }
+
+    .profile-remove {
+      border: none;
+      background: transparent;
+      color: var(--danger, #ef4444);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 2px;
+    }
+  }
+}
+
+.header-editor {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .editor-empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+}
+
+// ========== 表单区块 ==========
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+
+  > label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .form-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+}
+
+.resource-type-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+}
+
+// ========== 标签输入 ==========
+
+.tag-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+
+  .tag-input-field {
+    flex: 1;
+    min-width: 140px;
+    border: none;
+    background: transparent;
+    padding: 4px 6px;
+  }
+}
+
+.tag-input-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-light);
+  color: var(--text-primary);
+  font-size: 12px;
+
+  .tag-input-remove {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+}
+
+// ========== 规则组 ==========
+
+.rule-group {
+  // 停用的组：灰底 + 虚线边框 + 内容变淡，一眼能看出不参与生效
+  &.is-disabled {
+    background: var(--bg-hover);
+    border: 1px dashed var(--border-light);
+    box-shadow: none;
+
+    &:hover {
+      box-shadow: none;
+      transform: none;
+    }
+
+    .form-row,
+    .diagnostic-list {
+      opacity: 0.45;
+    }
+
+    .rule-group-name {
+      color: var(--text-secondary);
+    }
+  }
+
+  .rule-group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+
+    .rule-group-name {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+      font-weight: 600;
+    }
+
+    // 全局 .input 是 width:100%，这里必须收回，否则下拉框会独占整行把按钮挤下去
+    select.input {
+      flex: 0 0 132px;
+      width: auto;
+    }
+
+    .btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .group-toggle {
+      color: var(--success);
+      border-color: var(--success);
+      background: var(--bg-card);
+
+      &:hover {
+        color: var(--success);
+        background: var(--bg-card);
+        border-color: var(--success);
+      }
+
+      &.is-off {
+        color: var(--text-secondary);
+        border-color: var(--border-light);
+        background: var(--bg-card);
+
+        &:hover {
+          color: var(--text-primary);
+          border-color: var(--text-secondary);
+        }
+      }
+    }
+
+    // 输入框（8px 上下内边距）与 btn-sm（4px 上下内边距）默认高度不同，统一到 34px
+    .rule-group-name,
+    select.input,
+    .btn {
+      height: 34px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  .pattern-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    select.input {
+      flex: 0 0 96px;
+      width: auto;
+    }
+
+    .pattern-value {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
+  }
+}
+
+.header-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  // 与「添加 header」按钮同高，避免一行里两个控件高低不齐
+  .btn,
+  .header-history-select {
+    height: 34px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .header-history-select {
+    flex: 0 1 300px;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+// 轻量危险按钮：不填色，只在 hover 时给红色底，避免整页出现刺眼的实心红块
+.btn-quiet-danger {
+  color: var(--danger);
+
+  &:hover {
+    color: var(--danger);
+    background: var(--danger-light);
+    border-color: var(--danger);
+  }
+}
+
+.header-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr 0.7fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+
+  .header-op {
+    height: 34px;
+  }
+
+  .header-remove {
+    border: none;
+    background: transparent;
+    color: var(--danger, #ef4444);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+  }
+}
+
+// ========== 诊断 ==========
+
+.diagnostic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+
+  .diagnostic-item {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+
+    &.level-warning {
+      background: var(--warning-light);
+    }
+
+    &.level-error {
+      background: var(--danger-light, #fee2e2);
+      color: var(--danger, #ef4444);
+    }
+  }
+}
+

@@ -24,7 +24,9 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@typescript-eslint/parser": "^8.57.2",
+    "@vitejs/plugin-vue": "^6.0.11",
     "@vue/compiler-sfc": "^3.5.30",
+    "@vue/test-utils": "^2.6.0",
     "css-loader": "^7.1.4",
     "eslint": "^10.1.0",
     "eslint-plugin-jsdoc": "^62.9.0",
@@ -32,11 +34,13 @@
     "extension": "^3.9.3",
     "file-loader": "^6.2.0",
     "globals": "^17.4.0",
+    "happy-dom": "^21.0.4",
     "sass": "^1.98.0",
     "sass-loader": "^16.0.7",
     "style-loader": "^4.0.0",
     "typescript": "^5.3.3",
     "typescript-eslint": "^8.57.2",
+    "vitest": "^5.1.2",
     "vue-eslint-parser": "^10.4.0",
     "vue-loader": "^17.4.2",
     "vue-tsc": "^3.2.6"
@@ -53,7 +57,9 @@
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint src --ext .vue,.js,.ts",
     "lint:fix": "eslint src --ext .vue,.js,.ts --fix",
-    "check": "npm run lint && npm run typecheck"
+    "check": "npm run lint && npm run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "packageManager": "npm@11.9.0"
 }

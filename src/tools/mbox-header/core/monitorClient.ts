@@ -13,6 +13,8 @@ import type { MonitorEntry } from '../types';
 /** service worker 推来的快照 */
 export interface MonitorSnapshot {
   tabId: number | null;
+  /** 是否暂停记录（切到规则编辑页时暂停，数据保留） */
+  paused?: boolean;
   entries: MonitorEntry[];
 }
 
@@ -22,6 +24,8 @@ export interface MonitorClient {
   start: (tabId: number | null) => void;
   /** 切换统计的 tab */
   setTab: (tabId: number | null) => void;
+  /** 暂停记录（保留已有数据，切到规则编辑页时用） */
+  pause: () => void;
   /** 清空当前 tab 的记录 */
   clear: () => void;
   /** 停止监测并断开连接 */
@@ -67,7 +71,11 @@ export const createMonitorClient = (): MonitorClient => {
     port = chrome.runtime.connect({ name: MONITOR_PORT_NAME });
     port.onMessage.addListener((message: { type: string } & Partial<MonitorSnapshot>) => {
       if (message.type === 'snapshot') {
-        handler?.({ tabId: message.tabId ?? null, entries: message.entries ?? [] });
+        handler?.({
+          tabId: message.tabId ?? null,
+          paused: message.paused === true,
+          entries: message.entries ?? []
+        });
         return;
       }
       // 握手：SW 侧监听已就绪，此时补发一次 start 保证会话参数一定送达
@@ -106,6 +114,11 @@ export const createMonitorClient = (): MonitorClient => {
       tabId = nextTabId;
       if (!stopped) {
         post({ type: 'tab', tabId });
+      }
+    },
+    pause(): void {
+      if (!stopped) {
+        post({ type: 'pause' });
       }
     },
     clear(): void {

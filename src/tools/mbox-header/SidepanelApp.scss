@@ -104,6 +104,14 @@
     gap: 8px;
   }
 
+  // 暂停检测时的补充说明（小一号，不抢主行视觉）
+  .sp-status-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+  }
+
   .sp-status-start {
     flex: 0 0 auto;
     padding: 2px 8px;

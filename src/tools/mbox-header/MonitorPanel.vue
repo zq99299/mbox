@@ -19,7 +19,10 @@
         监测不可用（需未打包扩展 + 重新加载扩展）
       </template>
       <template v-else-if="running">
-        命中 <b>{{ summary.hits }}</b> 次 · {{ summary.requestCount }} 个请求 · {{ summary.groupCount }} 条规则
+        <span class="sp-monitor-target" :title="targetLabel">统计目标：{{ targetLabel }}</span>
+        <span>
+          命中 <b>{{ summary.hits }}</b> 次 · {{ summary.requestCount }} 个请求 · {{ summary.groupCount }} 条规则
+        </span>
       </template>
       <template v-else>
         未开启监测
@@ -43,7 +46,7 @@
         </div>
       </div>
       <div v-if="running && entries.length === 0" class="sp-empty">
-        等待命中…（本页还没有请求命中规则）
+        {{ paused ? '编辑页不统计，切回业务页面继续记录' : '等待命中…（本页还没有请求命中规则）' }}
       </div>
       <div v-if="!running && available" class="sp-empty">
         点「开始监测」统计本页命中的请求
@@ -76,6 +79,12 @@ const props = defineProps<{
   available: boolean;
   /** 当前 tab 的命中记录（时间正序） */
   entries: MonitorEntry[];
+  /** 数据来源标签页 host，仅用于展示 */
+  targetHost: string;
+  /** 是否因切到规则编辑页而暂停记录 */
+  paused: boolean;
+  /** 数据来源标签页是否已关闭 */
+  targetClosed: boolean;
 }>();
 
 const emit = defineEmits<{ start: []; stop: []; clear: [] }>();
@@ -91,6 +100,15 @@ const toggle = (): void => {
 
 /** 统计：命中次数 / 请求数 / 规则组数 */
 const summary = computed(() => summarize(props.entries));
+
+/** 统计目标展示名：host + 状态后缀（暂停 / 来源已关闭） */
+const targetLabel = computed(() => {
+  const host = props.targetHost || '当前标签页';
+  if (props.targetClosed) {
+    return `${host}（已关闭）`;
+  }
+  return props.paused ? `${host}（已暂停）` : host;
+});
 
 /** 新的在前，方便盯实时流量 */
 const displayEntries = computed(() => [...props.entries].reverse());

@@ -46,6 +46,16 @@
     color: var(--text-primary);
     font-weight: 600;
   }
+
+  // 统计目标：单独一行，空间不够时省略（完整值在 title 里）
+  .sp-monitor-target {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text-tertiary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 // ========== 命中列表（新的在前） ==========

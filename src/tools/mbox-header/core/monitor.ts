@@ -33,6 +33,28 @@ export const pathOf = (url: string): string => {
 };
 
 /**
+ * 取 URL 的 host（含端口）作为标签页显示名
+ *
+ * 只认 http(s)：编辑页、chrome:// 等内部页面返回空串，由调用方兜底文案
+ * @param {string | undefined} url - 完整 URL
+ * @returns {string} host，如 qa-hibo.example.com；解析失败或非 http(s) 返回空串
+ */
+export const hostOf = (url: string | undefined): string => {
+  if (!url) {
+    return '';
+  }
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    return parsed.host;
+  } catch {
+    return '';
+  }
+};
+
+/**
  * 时间戳格式化为 HH:MM:SS
  * @param {number} ts - 毫秒时间戳
  * @returns {string} 形如 09:01:05

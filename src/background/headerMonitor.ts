@@ -23,7 +23,7 @@ const PUSH_THROTTLE_MS = 150;
 
 /** 侧边栏 → service worker 的指令 */
 interface MonitorCommand {
-  type: 'start' | 'tab' | 'clear';
+  type: 'start' | 'tab' | 'clear' | 'pause';
   tabId?: number | null;
 }
 
@@ -34,6 +34,8 @@ const buffers = new Map<number, MonitorEntry[]>();
 let groupNames = new Map<number, string>();
 /** 当前统计的 tabId，null = 未指定（不记录） */
 let currentTabId: number | null = null;
+/** 是否暂停记录（切到规则编辑页时暂停，保留已有数据） */
+let paused = false;
 /** 命中记录自增序号（列表 key 用，避免 index 变化导致整表重建） */
 let entrySeq = 0;
 let keepaliveTimer: ReturnType<typeof setInterval> | null = null;
@@ -61,7 +63,7 @@ const refreshGroupNames = async (): Promise<void> => {
 const pushSnapshot = (): void => {
   pushTimer = null;
   const entries = currentTabId === null ? [] : buffers.get(currentTabId) ?? [];
-  const message = { type: 'snapshot', tabId: currentTabId, entries };
+  const message = { type: 'snapshot', tabId: currentTabId, paused, entries };
   ports.forEach((port) => {
     try {
       port.postMessage(message);
@@ -85,7 +87,8 @@ const schedulePush = (): void => {
  */
 const handleRuleMatched = (info: chrome.declarativeNetRequest.MatchedRuleInfoDebug): void => {
   const { request, rule } = info;
-  if (currentTabId === null || request.tabId !== currentTabId) {
+  // 暂停期间（切到规则编辑页）不记录，但已有数据保留
+  if (paused || currentTabId === null || request.tabId !== currentTabId) {
     return;
   }
   // 只认本工具的规则 ID 区间，避免误记其他来源
@@ -140,6 +143,7 @@ const endSession = (): void => {
   }
   buffers.clear();
   currentTabId = null;
+  paused = false;
 };
 
 /**
@@ -149,7 +153,14 @@ const endSession = (): void => {
 const handleCommand = (command: MonitorCommand): void => {
   if (command.type === 'start' || command.type === 'tab') {
     currentTabId = typeof command.tabId === 'number' ? command.tabId : null;
+    paused = false;
     void refreshGroupNames();
+    schedulePush();
+    return;
+  }
+  if (command.type === 'pause') {
+    // 保留 currentTabId 与 buffer：暂停只是不再接收新命中，面板继续展示已有数据
+    paused = true;
     schedulePush();
     return;
   }

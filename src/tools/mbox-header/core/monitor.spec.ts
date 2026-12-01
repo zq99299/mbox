@@ -4,7 +4,7 @@
  * @module tools/mbox-header/core/monitor.spec
  */
 import { describe, expect, it } from 'vitest';
-import { formatTime, pathOf, summarize } from './monitor';
+import { formatTime, hostOf, pathOf, summarize } from './monitor';
 import type { MonitorEntry } from '../types';
 
 const buildEntry = (overrides: Partial<MonitorEntry> = {}): MonitorEntry => ({
@@ -32,6 +32,24 @@ describe('formatTime', () => {
   it('补零到 HH:MM:SS', () => {
     const ts = new Date(2026, 0, 2, 9, 1, 5).getTime();
     expect(formatTime(ts)).toBe('09:01:05');
+  });
+});
+
+describe('hostOf', () => {
+  it('取 http(s) 的 host（含端口）', () => {
+    expect(hostOf('https://qa-hibo.example.com/order?id=1')).toBe('qa-hibo.example.com');
+    expect(hostOf('http://127.0.0.1:8080/api')).toBe('127.0.0.1:8080');
+  });
+
+  it('扩展页 / chrome 内部页返回空串', () => {
+    expect(hostOf('chrome-extension://abcdefghijklmnop/pages/tools/mbox-header.html')).toBe('');
+    expect(hostOf('chrome://extensions')).toBe('');
+  });
+
+  it('空值或非法 URL 返回空串', () => {
+    expect(hostOf(undefined)).toBe('');
+    expect(hostOf('')).toBe('');
+    expect(hostOf('not a url')).toBe('');
   });
 });
 

@@ -217,3 +217,99 @@ describe('compileProfile', () => {
     expect(compileProfile(profile).rules).toHaveLength(2);
   });
 });
+
+describe('mergeConditions · origin 域名', () => {
+  const baseWithOrigin: RuleCondition = {
+    ...baseCondition,
+    originDomains: ['qa.example.com', 'dev.example.com'],
+    excludedOriginDomains: ['admin.example.com']
+  };
+
+  it('叠加模式：origin 域名取交集', () => {
+    const group: RuleCondition = { ...cond([]), originDomains: ['qa.example.com'] };
+    const { condition, dead } = mergeConditions(baseWithOrigin, group, 'inherit');
+    expect(dead).toBe(false);
+    expect(condition.originDomains).toEqual(['qa.example.com']);
+  });
+
+  it('叠加模式：origin 域名无交集 → 死规则', () => {
+    const group: RuleCondition = { ...cond([]), originDomains: ['other.com'] };
+    const { dead } = mergeConditions(baseWithOrigin, group, 'inherit');
+    expect(dead).toBe(true);
+  });
+
+  it('叠加模式：组不填 origin 域名则继承基础条件（ALL ∩ X = X）', () => {
+    const { condition } = mergeConditions(baseWithOrigin, cond([]), 'inherit');
+    expect(condition.originDomains).toEqual(['qa.example.com', 'dev.example.com']);
+  });
+
+  it('排除 origin 域名取并集', () => {
+    const group: RuleCondition = { ...cond([]), excludedOriginDomains: ['cdn.example.com'] };
+    const { condition } = mergeConditions(baseWithOrigin, group, 'inherit');
+    expect(condition.excludedOriginDomains).toEqual(['admin.example.com', 'cdn.example.com']);
+  });
+
+  it('独立模式：只用自身 origin 域名，基础条件不参与', () => {
+    const { condition } = mergeConditions(baseWithOrigin, cond([]), 'standalone');
+    expect(condition.originDomains ?? []).toEqual([]);
+  });
+});
+
+describe('compileProfile · origin 域名', () => {
+  /**
+   * 构造带 origin 域名的 Profile
+   * @param {Partial<RuleCondition>} base - 基础条件覆盖项
+   * @param {Partial<RuleCondition>} group - 规则组条件覆盖项
+   * @returns {Profile} 测试用 Profile
+   */
+  const buildOriginProfile = (
+    base: Partial<RuleCondition> = {},
+    group: Partial<RuleCondition> = {}
+  ): Profile => ({
+    id: 'p-origin',
+    name: 'origin',
+    enabled: true,
+    scope: 'global',
+    baseCondition: { ...baseCondition, ...base },
+    ruleGroups: [
+      {
+        id: 'g-origin',
+        name: '组',
+        mode: 'inherit',
+        condition: { ...cond([]), ...group },
+        headers: [{ name: 'X-Gray', value: '1', op: 'set' }]
+      }
+    ]
+  });
+
+  it('编译为 initiatorDomains / excludedInitiatorDomains', () => {
+    const [rule] = compileProfile(
+      buildOriginProfile({
+        originDomains: ['qa.example.com'],
+        excludedOriginDomains: ['admin.example.com']
+      })
+    ).rules;
+    expect(rule.condition.initiatorDomains).toEqual(['qa.example.com']);
+    expect(rule.condition.excludedInitiatorDomains).toEqual(['admin.example.com']);
+  });
+
+  it('不填 origin 域名时不产出 initiatorDomains（= 不限发起方）', () => {
+    const [rule] = compileProfile(buildOriginProfile()).rules;
+    expect(rule.condition.initiatorDomains).toBeUndefined();
+    expect(rule.condition.excludedInitiatorDomains).toBeUndefined();
+  });
+
+  it('origin 域名与请求域名同时存在时两者都写入（DNR 天然 AND）', () => {
+    const [rule] = compileProfile(buildOriginProfile({ originDomains: ['qa.example.com'] })).rules;
+    expect(rule.condition.requestDomains).toEqual(['api.example.com']);
+    expect(rule.condition.initiatorDomains).toEqual(['qa.example.com']);
+  });
+
+  it('origin 域名无交集时产出死规则诊断并跳过', () => {
+    const { rules, diagnostics } = compileProfile(
+      buildOriginProfile({ originDomains: ['qa.example.com'] }, { originDomains: ['other.com'] })
+    );
+    expect(rules).toHaveLength(0);
+    expect(diagnostics.some((item) => item.groupId === 'g-origin' && item.message.includes('无交集'))).toBe(true);
+  });
+});

@@ -21,6 +21,15 @@ export interface RuleCondition {
   domains: string[];
   /** 排除域名（含子域） */
   excludedDomains: string[];
+  /**
+   * origin 域名（请求发起方 origin 的 host 部分，含子域）；空/缺省 = 不限发起方
+   *
+   * 编译为 DNR `initiatorDomains`：只取 host，不含协议与端口；
+   * 没有发起方的请求（如地址栏直接打开的导航）不会命中
+   */
+  originDomains?: string[];
+  /** 排除 origin 域名（含子域） */
+  excludedOriginDomains?: string[];
   /** 资源类型，空数组视为全部 */
   resourceTypes: string[];
   /** URL 匹配，value 为空表示不启用（基础条件不设路径） */

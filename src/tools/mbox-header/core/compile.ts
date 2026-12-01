@@ -21,6 +21,8 @@ export interface DnrModifyHeaderOp {
 export interface DnrRuleCondition {
   requestDomains?: string[];
   excludedRequestDomains?: string[];
+  initiatorDomains?: string[];
+  excludedInitiatorDomains?: string[];
   urlFilter?: string;
   regexFilter?: string;
   resourceTypes?: string[];
@@ -80,15 +82,20 @@ export const mergeConditions = (
     return { condition: group, dead: false };
   }
   const domains = intersectStrict(base.domains, group.domains);
+  const originDomains = intersectStrict(base.originDomains ?? [], group.originDomains ?? []);
   const resourceTypes = intersectStrict(base.resourceTypes, group.resourceTypes);
   return {
     condition: {
       domains: domains.value,
       excludedDomains: [...new Set([...base.excludedDomains, ...group.excludedDomains])],
+      originDomains: originDomains.value,
+      excludedOriginDomains: [
+        ...new Set([...(base.excludedOriginDomains ?? []), ...(group.excludedOriginDomains ?? [])])
+      ],
       resourceTypes: resourceTypes.value,
       urlPattern: group.urlPattern
     },
-    dead: domains.dead || resourceTypes.dead
+    dead: domains.dead || originDomains.dead || resourceTypes.dead
   };
 };
 
@@ -161,13 +168,13 @@ export const compileProfile = (profile: Profile): { rules: DnrRule[]; diagnostic
 
     const { condition: merged, dead } = mergeConditions(profile.baseCondition, group.condition, group.mode);
 
-    // 死规则：叠加模式下域名或资源类型无交集，永不命中，直接跳过
+    // 死规则：叠加模式下域名 / origin 域名 / 资源类型无交集，永不命中，直接跳过
     // 空交集绝不能当作「全部」编译，否则规则会污染所有网站
     if (dead) {
       diagnostics.push({
         level: 'warning',
         groupId: group.id,
-        message: `规则组「${group.name}」与基础条件的域名或资源类型无交集，永不命中（已跳过）`
+        message: `规则组「${group.name}」与基础条件的域名 / origin 域名 / 资源类型无交集，永不命中（已跳过）`
       });
       continue;
     }
@@ -178,6 +185,12 @@ export const compileProfile = (profile: Profile): { rules: DnrRule[]; diagnostic
     }
     if (merged.excludedDomains.length > 0) {
       condition.excludedRequestDomains = merged.excludedDomains;
+    }
+    if (merged.originDomains && merged.originDomains.length > 0) {
+      condition.initiatorDomains = merged.originDomains;
+    }
+    if (merged.excludedOriginDomains && merged.excludedOriginDomains.length > 0) {
+      condition.excludedInitiatorDomains = merged.excludedOriginDomains;
     }
     // DNR 省略 resourceTypes 时默认不含 main_frame，为空需显式传全量以表达「全部」
     condition.resourceTypes =

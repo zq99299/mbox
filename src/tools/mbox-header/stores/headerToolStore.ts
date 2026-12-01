@@ -31,6 +31,8 @@ const createRuleGroup = (index: number): RuleGroup => ({
   condition: {
     domains: [],
     excludedDomains: [],
+    originDomains: [],
+    excludedOriginDomains: [],
     resourceTypes: [...DEFAULT_RESOURCE_TYPES],
     urlPattern: { type: 'wildcard', value: '' }
   },
@@ -50,6 +52,8 @@ const createDefaultProfile = (name: string): Profile => ({
   baseCondition: {
     domains: [],
     excludedDomains: [],
+    originDomains: [],
+    excludedOriginDomains: [],
     resourceTypes: [...DEFAULT_RESOURCE_TYPES],
     urlPattern: { type: 'wildcard', value: '' }
   },

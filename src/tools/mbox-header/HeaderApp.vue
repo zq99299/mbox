@@ -124,6 +124,25 @@
             />
           </div>
           <div class="form-row">
+            <label>origin 域名（请求发起方，留空 = 不限）</label>
+            <TagInput
+              :values="editingProfile.baseCondition.originDomains ?? []"
+              placeholder="www.example.com，回车添加"
+              @add="addOriginDomain(editingProfile.baseCondition, $event)"
+              @remove="removeOriginDomain(editingProfile.baseCondition, $event)"
+            />
+            <span class="form-hint">按请求发起方的域名判断（origin 的 host，不含协议与端口）；地址栏直接打开的导航请求没有发起方，不会命中</span>
+          </div>
+          <div class="form-row">
+            <label>排除 origin 域名</label>
+            <TagInput
+              :values="editingProfile.baseCondition.excludedOriginDomains ?? []"
+              placeholder="留空 = 不排除"
+              @add="addExcludedOriginDomain(editingProfile.baseCondition, $event)"
+              @remove="removeExcludedOriginDomain(editingProfile.baseCondition, $event)"
+            />
+          </div>
+          <div class="form-row">
             <label>资源类型</label>
             <div class="resource-type-list">
               <label v-for="option in RESOURCE_TYPE_OPTIONS" :key="option.value">
@@ -175,12 +194,21 @@
           </div>
 
           <div class="form-row">
-            <label>自身域名（叠加模式下与基础条件取交集）</label>
+            <label>自身请求域名（叠加模式下与基础条件取交集）</label>
             <TagInput
               :values="group.condition.domains"
               placeholder="留空 = 不限定，回车添加"
               @add="addDomain(group.condition, $event)"
               @remove="removeDomain(group.condition, $event)"
+            />
+          </div>
+          <div class="form-row">
+            <label>自身 origin 域名（可选，叠加模式下与基础条件取交集）</label>
+            <TagInput
+              :values="group.condition.originDomains ?? []"
+              placeholder="留空 = 不限定，回车添加"
+              @add="addOriginDomain(group.condition, $event)"
+              @remove="removeOriginDomain(group.condition, $event)"
             />
           </div>
           <div class="form-row">
@@ -497,6 +525,40 @@ const removeExcludedDomain = (condition: RuleCondition, value: string): void => 
   condition.excludedDomains = condition.excludedDomains.filter((domain) => domain !== value);
 };
 
+const addOriginDomain = (condition: RuleCondition, value: string): void => {
+  const normalized = normalizeDomain(value);
+  if (!normalized) {
+    toast(`「${value}」不是合法域名`, 'error');
+    return;
+  }
+  condition.originDomains ??= [];
+  if (!condition.originDomains.includes(normalized)) {
+    condition.originDomains.push(normalized);
+  }
+};
+
+const removeOriginDomain = (condition: RuleCondition, value: string): void => {
+  condition.originDomains = (condition.originDomains ?? []).filter((domain) => domain !== value);
+};
+
+const addExcludedOriginDomain = (condition: RuleCondition, value: string): void => {
+  const normalized = normalizeDomain(value);
+  if (!normalized) {
+    toast(`「${value}」不是合法域名`, 'error');
+    return;
+  }
+  condition.excludedOriginDomains ??= [];
+  if (!condition.excludedOriginDomains.includes(normalized)) {
+    condition.excludedOriginDomains.push(normalized);
+  }
+};
+
+const removeExcludedOriginDomain = (condition: RuleCondition, value: string): void => {
+  condition.excludedOriginDomains = (condition.excludedOriginDomains ?? []).filter(
+    (domain) => domain !== value
+  );
+};
+
 const toggleResourceType = (condition: RuleCondition, type: string): void => {
   condition.resourceTypes = condition.resourceTypes.includes(type)
     ? condition.resourceTypes.filter((item) => item !== type)
@@ -519,6 +581,8 @@ const addGroup = (): void => {
     condition: {
       domains: [],
       excludedDomains: [],
+      originDomains: [],
+      excludedOriginDomains: [],
       resourceTypes: [],
       urlPattern: { type: 'wildcard', value: '' }
     },

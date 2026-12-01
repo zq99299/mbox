@@ -92,7 +92,8 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
   const effectiveRuleCount = computed(
     () =>
       activeProfile.value?.ruleGroups.filter((group) =>
-        isGroupEnabled(group) && group.headers.some((header) => header.name.trim())
+        isGroupEnabled(group) &&
+        group.headers.some((header) => header.enabled !== false && header.name.trim())
       ).length ?? 0
   );
 

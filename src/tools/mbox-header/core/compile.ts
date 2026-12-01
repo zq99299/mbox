@@ -155,13 +155,15 @@ export const compileProfile = (profile: Profile): { rules: DnrRule[]; diagnostic
     if (!isGroupEnabled(group)) {
       continue;
     }
-    const ops = group.headers
-      .filter((header) => header.name.trim())
-      .map((header) => ({
-        header: header.name.trim(),
-        operation: header.op,
-        value: header.value
-      }));
+    const ops: DnrModifyHeaderOp[] = group.headers
+      // 停用的 header 不参与编译（缺省视为启用，兼容旧数据）
+      .filter((header) => header.enabled !== false && header.name.trim())
+      // remove 操作不能带 value（DNR 会判定规则非法），切换类型后残留的值必须丢掉
+      .map((header) =>
+        header.op === 'remove'
+          ? { header: header.name.trim(), operation: 'remove' }
+          : { header: header.name.trim(), operation: 'set', value: header.value }
+      );
     if (ops.length === 0) {
       continue;
     }
@@ -213,6 +215,10 @@ export const compileProfile = (profile: Profile): { rules: DnrRule[]; diagnostic
     }
 
     for (const header of group.headers) {
+      // 停用的 header 不产出规则，也不参与覆盖检测
+      if (header.enabled === false) {
+        continue;
+      }
       const key = header.name.trim().toLowerCase();
       if (!key) {
         continue;

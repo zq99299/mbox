@@ -99,7 +99,7 @@
           :class="{ 'is-off': !isGroupEnabled(group) }"
         >
           <span class="sp-group-name" :title="group.name">{{ group.name }}</span>
-          <span class="sp-group-meta">{{ group.headers.length }} 条</span>
+          <span class="sp-group-meta">{{ enabledHeaderCount(group) }} 条</span>
           <button
             class="sp-group-toggle"
             :class="{ 'is-off': !isGroupEnabled(group) }"
@@ -255,6 +255,14 @@ const toggleAutoStartMonitor = (): void => {
 const enabledGroupCount = computed(
   () => activeProfile.value?.ruleGroups.filter((group) => isGroupEnabled(group)).length ?? 0
 );
+
+/**
+ * 规则组内启用的 header 条数（停用的不计入）
+ * @param {RuleGroup} group - 目标规则组
+ * @returns {number} 启用条数
+ */
+const enabledHeaderCount = (group: RuleGroup): number =>
+  group.headers.filter((header) => header.enabled !== false).length;
 
 /**
  * 启用 / 停用规则组

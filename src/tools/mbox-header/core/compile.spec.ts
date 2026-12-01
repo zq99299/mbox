@@ -177,6 +177,17 @@ describe('compileProfile', () => {
     expect(removeOp?.operation).toBe('remove');
   });
 
+  it('remove 操作不带 value（切换类型后残留的值必须丢掉，否则 DNR 判规则非法）', () => {
+    const profile = buildProfile();
+    profile.ruleGroups = profile.ruleGroups.map((group) =>
+      group.id === 'g4'
+        ? { ...group, headers: [{ name: 'X-Gray', value: '残留值', op: 'remove' }] }
+        : group
+    );
+    const [, rule] = compileProfile(profile).rules;
+    expect(rule.action.requestHeaders).toEqual([{ header: 'X-Gray', operation: 'remove' }]);
+  });
+
   it('死规则诊断（含「已跳过」）', () => {
     const { diagnostics } = compileProfile(buildProfile());
     const dead = diagnostics.find((item) => item.groupId === 'g2');
@@ -215,6 +226,25 @@ describe('compileProfile', () => {
   it('enabled 缺省视为启用（兼容旧数据）', () => {
     const profile = buildProfile();
     expect(compileProfile(profile).rules).toHaveLength(2);
+  });
+
+  it('停用的 header 不编译进规则，也不参与覆盖诊断', () => {
+    const profile = buildProfile();
+    // 组1 唯一的 header 停用 → 该组没有可用 header，整组不产出规则
+    profile.ruleGroups = profile.ruleGroups.map((group) =>
+      group.id === 'g1'
+        ? { ...group, headers: [{ name: 'X-Gray', value: '1', op: 'set', enabled: false }] }
+        : group
+    );
+    const { rules, diagnostics } = compileProfile(profile);
+    expect(rules.map((rule) => rule.id)).toEqual([ruleIdOf('g4')]);
+    // 组1 的 X-Gray 停用后不再与组4 争抢同名 header
+    expect(diagnostics.some((item) => !item.groupId && item.message.includes('X-Gray'))).toBe(false);
+  });
+
+  it('header 的 enabled 缺省视为启用（兼容旧数据）', () => {
+    const [rule] = compileProfile(buildProfile()).rules;
+    expect(rule.action.requestHeaders).toEqual([{ header: 'X-Gray', operation: 'set', value: '1' }]);
   });
 });
 

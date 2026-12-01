@@ -43,6 +43,8 @@ export interface HeaderEntry {
   op: HeaderOp;
   /** 中文备注，仅 UI 展示，不参与发送 */
   label?: string;
+  /** 是否启用，缺省视为启用（兼容旧数据）；停用的 header 不编译进 DNR 规则 */
+  enabled?: boolean;
 }
 
 /** 规则组 = 一批 header + 自身条件 */

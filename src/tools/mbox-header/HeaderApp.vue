@@ -248,17 +248,27 @@
           <div class="form-row">
             <label>Headers</label>
             <div class="header-rows">
-              <div v-for="(header, index) in group.headers" :key="index" class="header-row">
-                <input
-                  v-model="header.name"
-                  class="input"
-                  placeholder="Header 名，如 X-Gray"
-                  @change="rememberHeader(header)"
+              <div
+                v-for="(header, index) in group.headers"
+                :key="index"
+                class="header-row"
+                :class="{ 'is-off': header.enabled === false }"
+              >
+                <label
+                  class="header-enable"
+                  :title="header.enabled === false ? '启用该 header' : '停用该 header（不参与生效）'"
                 >
+                  <input
+                    type="checkbox"
+                    :checked="header.enabled !== false"
+                    @change="toggleHeader(header)"
+                  >
+                  <span class="header-enable-track" />
+                </label>
                 <input
-                  v-model="header.value"
+                  v-model="header.label"
                   class="input"
-                  placeholder="值"
+                  placeholder="中文名称（可选）"
                   @change="rememberHeader(header)"
                 >
                 <select v-model="header.op" class="input header-op">
@@ -270,9 +280,16 @@
                   </option>
                 </select>
                 <input
-                  v-model="header.label"
+                  v-model="header.name"
                   class="input"
-                  placeholder="备注（可选）"
+                  placeholder="请求头，如 X-Gray"
+                  @change="rememberHeader(header)"
+                >
+                <input
+                  v-model="header.value"
+                  class="input"
+                  :disabled="header.op === 'remove'"
+                  :placeholder="header.op === 'remove' ? '删除操作无需值' : '值'"
                   @change="rememberHeader(header)"
                 >
                 <button class="header-remove" title="移除此行" @click="removeHeader(group, index)">
@@ -398,7 +415,9 @@ const isEditingActive = computed(
 const editingRuleCount = computed(
   () =>
     editingProfile.value?.ruleGroups.filter(
-      (group) => isGroupEnabled(group) && group.headers.some((header) => header.name.trim())
+      (group) =>
+        isGroupEnabled(group) &&
+        group.headers.some((header) => header.enabled !== false && header.name.trim())
     ).length ?? 0
 );
 
@@ -607,7 +626,15 @@ const toggleGroup = (group: RuleGroup): void => {
 };
 
 const addGroupHeader = (group: RuleGroup): void => {
-  group.headers.push({ name: '', value: '', op: 'set', label: '' });
+  group.headers.push({ name: '', value: '', op: 'set', label: '', enabled: true });
+};
+
+/**
+ * 启用 / 停用单条 header（停用后该条不参与 DNR 编译，下一个请求即生效）
+ * @param {HeaderEntry} header - 目标 header
+ */
+const toggleHeader = (header: HeaderEntry): void => {
+  header.enabled = header.enabled === false;
 };
 
 const removeHeader = (group: RuleGroup, index: number): void => {

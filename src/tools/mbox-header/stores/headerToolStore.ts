@@ -125,7 +125,7 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
    * @returns {Profile} 新建的 Profile
    */
   const createProfile = (): Profile => {
-    const profile = createDefaultProfile(`Profile ${profiles.value.length + 1}`);
+    const profile = createDefaultProfile(`方案 ${profiles.value.length + 1}`);
     profiles.value.push(profile);
     return profile;
   };

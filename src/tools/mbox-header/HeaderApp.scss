@@ -18,6 +18,8 @@
   // 卡片头部通栏：抵消卡片内边距，保留自身 padding 与分隔线
   .card > .panel-header {
     margin: -16px -17px 14px;
+    // 通栏色带要跟着卡片圆角走，否则方角会盖住卡片 12px 圆角
+    border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
   }
 
   // 原生下拉箭头紧贴右边框，看着很挤；换成自绘 chevron，右侧留 10px 呼吸位
@@ -272,13 +274,25 @@
     .rule-group-name {
       color: var(--text-secondary);
     }
+
+    // 停用态整卡已是灰底，标题带退回透明 + 虚线分隔，避免和内容区同色糊在一起
+    .rule-group-header {
+      background: transparent;
+      border-bottom-style: dashed;
+    }
   }
 
+  // 标题行做成通栏色带：与下方条件区有明显分界，避免「标题和条件糊成一片」
   .rule-group-header {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 12px;
+    // 抵消卡片内边距（16px 17px），让色带贴到卡片左右边框
+    margin: -16px -17px 14px;
+    padding: 10px 17px;
+    background: var(--bg-hover);
+    border-bottom: 1px solid var(--border-light);
+    border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0; // 跟随卡片圆角，减 1px 边框
 
     .rule-group-name {
       flex: 1 1 0;

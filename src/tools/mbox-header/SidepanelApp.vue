@@ -33,7 +33,7 @@
         ⏸ 已暂停
       </div>
       <div v-else-if="!activeProfile" class="sp-status-line muted">
-        ○ 未激活 Profile
+        ○ 未激活方案
       </div>
       <div v-else-if="!monitorAvailable" class="sp-status-line muted">
         监测不可用（需重新加载扩展）
@@ -58,6 +58,19 @@
       </div>
     </div>
 
+    <!-- 生效方案：全局上下文，放在段切换之前（先看「用哪套」，再看「看哪块」） -->
+    <div class="sp-profile-row">
+      <span class="sp-profile-label">生效方案</span>
+      <select v-model="activeProfileSelect" class="input sp-profile-select" title="切换生效方案">
+        <option value="">
+          未激活
+        </option>
+        <option v-for="profile in headerStore.profiles" :key="profile.id" :value="profile.id">
+          {{ profile.name }}
+        </option>
+      </select>
+    </div>
+
     <!-- 段切换：规则组（启停）| 监测（浏览器回执的真实命中） -->
     <div class="btn-group sp-tabs">
       <button class="btn" :class="{ active: activeTab === 'groups' }" @click="activeTab = 'groups'">
@@ -68,24 +81,12 @@
       </button>
     </div>
 
-    <!-- 生效 Profile：下拉框即切换，选中项就是当前生效项（Profile 再多也不占纵向空间） -->
-    <div class="sp-profile-row">
-      <span class="sp-profile-label">生效 Profile</span>
-      <select v-model="activeProfileSelect" class="input sp-profile-select" title="切换生效 Profile">
-        <option value="">
-          未激活
-        </option>
-        <option v-for="profile in headerStore.profiles" :key="profile.id" :value="profile.id">
-          {{ profile.name }}
-        </option>
-      </select>
-    </div>
     <template v-if="activeTab === 'groups'">
       <div v-if="headerStore.profiles.length === 0" class="sp-empty">
-        暂无 Profile，请先在规则编辑页创建
+        暂无方案，请先在规则编辑页创建
       </div>
 
-      <!-- 生效 Profile 的规则组：点一下即启用 / 停用（与工具页同一份数据） -->
+      <!-- 生效方案的规则组：点一下即启用 / 停用（与工具页同一份数据） -->
       <div v-if="activeProfile" class="sp-groups">
         <div class="sp-groups-head">
           <span>规则组</span>
@@ -109,7 +110,7 @@
           </button>
         </div>
         <div v-if="activeProfile.ruleGroups.length === 0" class="sp-empty">
-          该 Profile 暂无规则组
+          该方案暂无规则组
         </div>
       </div>
     </template>

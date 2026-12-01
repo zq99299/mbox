@@ -8,10 +8,10 @@
         </template>
         <template v-else-if="headerStore.activeProfile">
           <span class="status-on">● 已开启</span>
-          · Profile「{{ headerStore.activeProfile.name }}」· {{ headerStore.effectiveRuleCount }} 条规则生效中
+          · 方案「{{ headerStore.activeProfile.name }}」· {{ headerStore.effectiveRuleCount }} 条规则生效中
         </template>
         <template v-else>
-          ○ 未激活 Profile
+          ○ 未激活方案
         </template>
       </div>
       <div class="btn-group">
@@ -37,7 +37,7 @@
       v-if="editingProfile && editingProfile.baseCondition.domains.length === 0 && editingRuleCount > 0"
       class="header-tool-banner banner-warning"
     >
-      ⚠ 此 Profile 的域名条件为空，启用后将作用于你访问的所有网站（含外部站点）
+      ⚠ 此方案的域名条件为空，启用后将作用于你访问的所有网站（含外部站点）
     </div>
 
     <!-- Profile 级诊断 -->
@@ -74,7 +74,7 @@
             {{ profile.ruleGroups.length }} 组
             <button
               class="profile-remove"
-              title="删除该 Profile"
+              title="删除该方案"
               @click.stop="removeProfile(profile.id)"
             >
               ×
@@ -82,7 +82,7 @@
           </span>
         </div>
         <button class="btn btn-primary btn-sm" @click="createProfile">
-          ＋ 新建 Profile
+          ＋ 新建方案
         </button>
       </aside>
 
@@ -93,16 +93,16 @@
             <h2>基础条件</h2>
             <span v-if="isEditingActive" class="effective-badge">● 生效中</span>
             <button v-else class="btn btn-sm btn-primary" @click="activateEditingProfile">
-              ▶ 启用此 Profile
+              ▶ 启用此方案
             </button>
           </div>
           <div class="form-row">
-            <label>Profile 名称</label>
+            <label>方案名称</label>
             <input
               v-model="editingProfile.name"
               class="input"
               type="text"
-              placeholder="Profile 名称"
+              placeholder="方案名称"
             >
           </div>
           <div class="form-row">
@@ -324,7 +324,7 @@
 
       <main v-else class="header-editor">
         <div class="card editor-empty">
-          选择或新建一个 Profile 开始配置
+          选择或新建一个方案开始配置
         </div>
       </main>
     </div>
@@ -424,7 +424,7 @@ const toggleEnabled = (): void => {
 const createProfile = (): void => {
   const profile = headerStore.createProfile();
   editingProfileId.value = profile.id;
-  toast('已新建 Profile，点「启用此 Profile」后生效');
+  toast('已新建方案，点「启用此方案」后生效');
 };
 
 /** 把当前编辑的 Profile 设为生效（与侧边栏点击切换语义一致） */
@@ -438,12 +438,12 @@ const activateEditingProfile = (): void => {
 
 const removeProfile = (id: string): void => {
   const profile = headerStore.profiles.find((item) => item.id === id);
-  if (profile && window.confirm(`确定删除 Profile「${profile.name}」？`)) {
+  if (profile && window.confirm(`确定删除方案「${profile.name}」？`)) {
     headerStore.deleteProfile(id);
     if (editingProfileId.value === id) {
       editingProfileId.value = null;
     }
-    toast('Profile 已删除');
+    toast('方案已删除');
   }
 };
 

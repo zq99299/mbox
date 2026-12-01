@@ -1,0 +1,104 @@
+/**
+ * 请求头工具 · 监测面板样式
+ *
+ * 与 SidepanelApp.scss 共用 .sp-empty 等基础类（同为全局样式）
+ */
+
+.sp-monitor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+// ========== 操作条：开始 / 停止 + 清空 ==========
+
+.sp-monitor-bar {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+
+  .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  // 运行中：按钮转成「停止」语义
+  .btn.is-on {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+}
+
+// ========== 统计条 ==========
+
+.sp-monitor-stat {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  font-size: 12px;
+  color: var(--text-secondary);
+
+  b {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+}
+
+// ========== 命中列表（新的在前） ==========
+
+.sp-monitor-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sp-monitor-item {
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  font-size: 12px;
+
+  .sp-monitor-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+
+    .t {
+      flex: 0 0 auto;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .m {
+      flex: 0 0 auto;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .u {
+      flex: 1 1 0;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .sp-monitor-group {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

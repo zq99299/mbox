@@ -16,6 +16,7 @@
   "permissions": [
     "storage",
     "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
     "sidePanel"
   ],
   "host_permissions": [

@@ -74,3 +74,28 @@ export interface CompileDiagnostic {
   /** 关联的规则组 ID（Profile 级诊断无此字段） */
   groupId?: string;
 }
+
+/**
+ * 监测到的一条命中记录
+ *
+ * 来源：chrome.declarativeNetRequest.onRuleMatchedDebug（仅未打包扩展可用），
+ * 是浏览器主动回执，不是客户端复算
+ */
+export interface MonitorEntry {
+  /** 会话内自增序号，仅用于列表 key（避免用 index 导致整表重建） */
+  id: number;
+  /** 命中时间戳（ms） */
+  ts: number;
+  /** 命中的 DNR 规则 ID */
+  ruleId: number;
+  /** 命中的规则组名（service worker 按 ruleId 反查） */
+  groupName: string;
+  /** 请求方法 */
+  method: string;
+  /** 完整请求 URL */
+  url: string;
+  /** 资源类型（xmlhttprequest / image / ...） */
+  type: string;
+  /** 请求发起方 origin */
+  initiator?: string;
+}

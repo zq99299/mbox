@@ -51,6 +51,27 @@
   }
 }
 
+// 段切换：规则组 / 监测（选中态用 accent 实底，与编辑页按钮组一致）
+.sp-tabs {
+  width: 100%;
+  flex: 0 0 auto;
+
+  .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .btn.active {
+    background: var(--accent);
+    color: #fff;
+
+    &:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+  }
+}
+
 // ========== 生效状态 ==========
 
 .sp-status {
@@ -70,12 +91,33 @@
       font-weight: 600;
     }
 
-    &.api {
-      color: var(--text-secondary);
-    }
-
     &.muted {
       color: var(--text-secondary);
+    }
+  }
+
+  // 监测未启用：文案 + 就地开启按钮
+  .sp-status-off {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sp-status-start {
+    flex: 0 0 auto;
+    padding: 2px 8px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--accent);
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   }
 }
@@ -117,6 +159,24 @@
   text-align: center;
   padding: 12px;
   font-size: 13px;
+}
+
+// 监测段底部设置行（纯 UI 偏好，不影响 DNR）
+.sp-monitor-setting {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
 }
 
 // ========== 规则组：与工具页同一份数据，点一下即启用 / 停用 ==========

@@ -1,0 +1,98 @@
+<template>
+  <div class="sp-monitor">
+    <div class="sp-monitor-bar">
+      <button
+        class="btn btn-sm"
+        :class="{ 'is-on': running }"
+        :disabled="!available || tabId === null"
+        @click="toggle"
+      >
+        {{ running ? '■ 停止监测' : '▶ 开始监测' }}
+      </button>
+      <button class="btn btn-sm" :disabled="entries.length === 0" @click="$emit('clear')">
+        清空
+      </button>
+    </div>
+
+    <div class="sp-monitor-stat">
+      <template v-if="!available">
+        监测不可用（需未打包扩展 + 重新加载扩展）
+      </template>
+      <template v-else-if="running">
+        命中 <b>{{ summary.hits }}</b> 次 · {{ summary.requestCount }} 个请求 · {{ summary.groupCount }} 条规则
+      </template>
+      <template v-else>
+        未开启监测
+      </template>
+    </div>
+
+    <div class="sp-monitor-list">
+      <div
+        v-for="entry in displayEntries"
+        :key="entry.id"
+        class="sp-monitor-item"
+        :title="entry.url"
+      >
+        <div class="sp-monitor-line">
+          <span class="t">{{ formatTime(entry.ts) }}</span>
+          <span class="m">{{ entry.method }}</span>
+          <span class="u">{{ pathOf(entry.url) }}</span>
+        </div>
+        <div class="sp-monitor-group">
+          {{ entry.groupName }}
+        </div>
+      </div>
+      <div v-if="running && entries.length === 0" class="sp-empty">
+        等待命中…（本页还没有请求命中规则）
+      </div>
+      <div v-if="!running && available" class="sp-empty">
+        点「开始监测」统计本页命中的请求
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+/**
+ * 请求头工具 · 监测面板（纯展示）
+ *
+ * 数据来自 service worker 的 onRuleMatchedDebug 回执（真实命中，非复算）。
+ * 会话状态由 SidepanelApp 持有（状态卡也要用），这里只负责渲染与事件上抛。
+ *
+ * @module tools/mbox-header/MonitorPanel
+ */
+import { computed } from 'vue';
+import { formatTime, pathOf, summarize } from './core/monitor';
+import type { MonitorEntry } from './types';
+
+defineOptions({ name: 'MonitorPanel' });
+
+const props = defineProps<{
+  /** 当前窗口激活标签页 ID，null = 取不到（按钮禁用） */
+  tabId: number | null;
+  /** 监测会话是否进行中 */
+  running: boolean;
+  /** onRuleMatchedDebug 是否可用 */
+  available: boolean;
+  /** 当前 tab 的命中记录（时间正序） */
+  entries: MonitorEntry[];
+}>();
+
+const emit = defineEmits<{ start: []; stop: []; clear: [] }>();
+
+/** 开始 / 停止监测（事件上抛，会话由 SidepanelApp 持有） */
+const toggle = (): void => {
+  if (props.running) {
+    emit('stop');
+  } else {
+    emit('start');
+  }
+};
+
+/** 统计：命中次数 / 请求数 / 规则组数 */
+const summary = computed(() => summarize(props.entries));
+
+/** 新的在前，方便盯实时流量 */
+const displayEntries = computed(() => [...props.entries].reverse());
+</script>
+

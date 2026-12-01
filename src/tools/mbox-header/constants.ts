@@ -10,11 +10,11 @@ export const HEADER_STORE_KEY = 'mbox-header';
 /** DNR 动态规则 ID 区间起点（专属区间 [10000, 20000)，便于识别与清理） */
 export const RULE_ID_BASE = 10000;
 
-/** badge 颜色（与主题 accent 一致） */
-export const BADGE_COLOR = '#3b82f6';
-
 /** header 历史上限 */
 export const HISTORY_LIMIT = 50;
+
+/** 侧边栏 ↔ service worker 的监测长连接名 */
+export const MONITOR_PORT_NAME = 'mbox-header-monitor';
 
 /** 新建条件的默认资源类型：接口请求 */
 export const DEFAULT_RESOURCE_TYPES = ['xmlhttprequest'];

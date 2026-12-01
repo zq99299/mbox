@@ -61,6 +61,7 @@ interface PersistedState {
   profiles?: Profile[];
   activeProfileId?: string | null;
   enabled?: boolean;
+  autoStartMonitor?: boolean;
   headerHistory?: HeaderHistoryItem[];
 }
 
@@ -71,6 +72,8 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
   const activeProfileId = ref<string | null>(null);
   /** 总开关，false = 一键暂停（service worker 会清空 DNR 规则） */
   const enabled = ref(true);
+  /** 打开侧边栏时是否自动开始命中监测（纯 UI 偏好，不影响 DNR） */
+  const autoStartMonitor = ref(true);
   /** header 历史（最新在前） */
   const headerHistory = ref<HeaderHistoryItem[]>([]);
 
@@ -103,6 +106,14 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
    */
   const setEnabled = (value: boolean): void => {
     enabled.value = value;
+  };
+
+  /**
+   * 设置「打开侧边栏时自动开始监测」
+   * @param {boolean} value - 是否自动开始
+   */
+  const setAutoStartMonitor = (value: boolean): void => {
+    autoStartMonitor.value = value;
   };
 
   /**
@@ -167,6 +178,7 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
     }
     activeProfileId.value = state.activeProfileId ?? null;
     enabled.value = state.enabled !== false;
+    autoStartMonitor.value = state.autoStartMonitor !== false;
     if (Array.isArray(state.headerHistory)) {
       headerHistory.value = state.headerHistory;
     }
@@ -191,11 +203,13 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
     profiles,
     activeProfileId,
     enabled,
+    autoStartMonitor,
     headerHistory,
     activeProfile,
     effectiveRuleCount,
     setActiveProfile,
     setEnabled,
+    setAutoStartMonitor,
     createProfile,
     deleteProfile,
     addHistory,
@@ -205,6 +219,6 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
   persist: {
     key: HEADER_STORE_KEY,
     storage: createChromeStorageAdapter('local'),
-    pick: ['profiles', 'activeProfileId', 'enabled', 'headerHistory']
+    pick: ['profiles', 'activeProfileId', 'enabled', 'autoStartMonitor', 'headerHistory']
   }
 });

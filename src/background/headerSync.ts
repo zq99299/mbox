@@ -1,16 +1,14 @@
 /**
  * 请求头工具后台同步模块
  *
- * service worker 常驻：storage 变化 → 防抖重编译 DNR 动态规则；
- * 标签页切换/URL 变化 → 维护按标签页 badge。
+ * service worker 常驻：storage 变化 → 防抖重编译 DNR 动态规则。
  * 单一写入者原则：DNR 规则只由 service worker 修改
  *
  * @module background/headerSync
  */
 
 import { compileProfile } from '../tools/mbox-header/core/compile';
-import { computePageStatus } from '../tools/mbox-header/core/match';
-import { BADGE_COLOR, HEADER_STORE_KEY, RULE_ID_BASE } from '../tools/mbox-header/constants';
+import { HEADER_STORE_KEY, RULE_ID_BASE } from '../tools/mbox-header/constants';
 import type { Profile } from '../tools/mbox-header/types';
 
 /** storage 变化后的同步防抖间隔，避免连续输入触发频繁重建 */
@@ -58,50 +56,6 @@ const getActiveProfile = async (): Promise<Profile | null> => {
 };
 
 /**
- * 设置指定标签页的 badge 文案与颜色
- * @param {number} tabId - 标签页 ID
- * @param {string} text - badge 文案（空串表示清除）
- */
-const setBadge = (tabId: number, text: string): void => {
-  chrome.action.setBadgeText({ tabId, text });
-  if (text) {
-    chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLOR });
-  }
-};
-
-/**
- * 更新单个标签页的 badge（按页面域名命中数展示）
- * @param {number} tabId - 标签页 ID
- */
-const updateBadgeForTab = async (tabId: number): Promise<void> => {
-  const profile = await getActiveProfile();
-  if (!profile) {
-    setBadge(tabId, '');
-    return;
-  }
-  let matchedCount = 0;
-  try {
-    const tab = await chrome.tabs.get(tabId);
-    if (tab.url) {
-      matchedCount = computePageStatus(new URL(tab.url), profile).matchedCount;
-    }
-  } catch {
-    // 标签页已关闭或 URL 无法解析时清空 badge
-  }
-  setBadge(tabId, matchedCount > 0 ? String(matchedCount) : '');
-};
-
-/** 刷新所有标签页的 badge */
-const refreshAllBadges = async (): Promise<void> => {
-  const tabs = await chrome.tabs.query({});
-  await Promise.all(
-    tabs
-      .filter((tab) => tab.id !== undefined)
-      .map((tab) => updateBadgeForTab(tab.id as number))
-  );
-};
-
-/**
  * 全量重建 DNR 动态规则
  *
  * 先移除本工具全部旧规则再添加新规则：幂等、简单可靠；
@@ -115,7 +69,6 @@ export const syncHeaderRules = async (): Promise<void> => {
     removeRuleIds,
     addRules: addRules as unknown as chrome.declarativeNetRequest.Rule[]
   });
-  await refreshAllBadges();
 };
 
 /** 防抖触发同步 */
@@ -138,14 +91,6 @@ export const initHeaderSync = (): void => {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes[HEADER_STORE_KEY]) {
       scheduleSync();
-    }
-  });
-  chrome.tabs.onActivated.addListener(({ tabId }) => {
-    updateBadgeForTab(tabId).catch(console.error);
-  });
-  chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-    if (changeInfo.url || changeInfo.status === 'complete') {
-      updateBadgeForTab(tabId).catch(console.error);
     }
   });
   syncHeaderRules().catch(console.error);

@@ -13,6 +13,7 @@ import { initAnalytics, trackPageView } from '../../utils/analytics';
 import SidepanelApp from './SidepanelApp.vue';
 import { registerSidePanelPing } from './sidepanelBridge';
 import './SidepanelApp.scss';
+import './MonitorPanel.scss';
 
 /**
  *

@@ -106,7 +106,7 @@
             :title="isGroupEnabled(group) ? '停用该规则组' : '启用该规则组'"
             @click="toggleGroup(group)"
           >
-            {{ isGroupEnabled(group) ? '✓ 启用' : '⏸ 停用' }}
+            {{ isGroupEnabled(group) ? '✓ 已启用' : '⏸ 已停用' }}
           </button>
         </div>
         <div v-if="activeProfile.ruleGroups.length === 0" class="sp-empty">

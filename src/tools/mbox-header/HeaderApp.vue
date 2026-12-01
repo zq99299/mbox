@@ -186,7 +186,7 @@
               :title="isGroupEnabled(group) ? '停用该规则组（不参与生效）' : '启用该规则组'"
               @click.stop="toggleGroup(group)"
             >
-              {{ isGroupEnabled(group) ? '✓ 启用中' : '⏸ 已停用' }}
+              {{ isGroupEnabled(group) ? '✓ 已启用' : '⏸ 已停用' }}
             </button>
             <button class="btn btn-sm btn-quiet-danger" @click.stop="removeGroup(group.id)">
               删除

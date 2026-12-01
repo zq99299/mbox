@@ -346,6 +346,11 @@ export const HISTORY_CONFIG = {
    * 最大数据大小（512KB）
    */
   MAX_DATA_SIZE: 512 * 1024,
+  /**
+   * 同一数据重复保存的节流窗口（毫秒）
+   * 窗口内重复格式化同一份数据不再触发状态变更与存储写入
+   */
+  SAVE_THROTTLE_MS: 2000,
 } as const;
 
 /**

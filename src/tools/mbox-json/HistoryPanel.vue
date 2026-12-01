@@ -47,6 +47,7 @@
         <div
           v-for="record in historyRecords"
           :key="record.id"
+          v-memo="[record.name, record.preview, record.createdAt, record.lastUsedAt, record.useCount, record.dataSize]"
           class="record-item"
         >
           <div class="record-header">
@@ -102,6 +103,7 @@
         <div
           v-for="record in favoriteRecords"
           :key="record.id"
+          v-memo="[record.name, record.preview, record.createdAt, record.lastUsedAt, record.useCount, record.dataSize]"
           class="record-item favorite-item"
         >
           <div class="record-header">

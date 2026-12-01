@@ -114,6 +114,11 @@ export const useJsonStore = defineStore('json', () => {
 
     if (existingIndex !== -1) {
       const record = historyRecords.value[existingIndex];
+      // 节流：自动格式化/多面板挂载会在短时间内重复保存同一数据，
+      // 窗口内跳过更新，避免无意义的全量持久化写入与跨页同步风暴
+      if (now - record.lastUsedAt < HISTORY_CONFIG.SAVE_THROTTLE_MS) {
+        return record;
+      }
       record.lastUsedAt = now;
       record.useCount++;
 
@@ -407,14 +412,15 @@ export const useJsonStore = defineStore('json', () => {
             const currentJson = JSON.stringify(historyRecords.value);
             const newJson = JSON.stringify(data.historyRecords);
             if (currentJson !== newJson) {
-              historyRecords.value = data.historyRecords;
+              // 原地替换保持数组引用不变，配合列表 v-memo 避免未变化记录的重渲染
+              historyRecords.value.splice(0, historyRecords.value.length, ...data.historyRecords);
             }
           }
           if (data.favoriteRecords) {
             const currentJson = JSON.stringify(favoriteRecords.value);
             const newJson = JSON.stringify(data.favoriteRecords);
             if (currentJson !== newJson) {
-              favoriteRecords.value = data.favoriteRecords;
+              favoriteRecords.value.splice(0, favoriteRecords.value.length, ...data.favoriteRecords);
             }
           }
         }

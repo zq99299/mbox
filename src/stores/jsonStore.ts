@@ -13,7 +13,7 @@ import type { PiniaPluginContext } from 'pinia';
 import { createChromeStorageAdapter, createStorageSync } from './adapters/chromeStorageAdapter';
 import { getDefaultUiSettings, migrateSettings } from '../tools/mbox-json/utils/settingsConverter';
 import type { UiSettings, HistoryRecord, FavoriteRecord } from '../tools/mbox-json/types';
-import { HISTORY_CONFIG, generatePreview, generateRecordId, generateContentHash } from '../tools/mbox-json/types';
+import { HISTORY_CONFIG, generatePreview, generateRecordId, generateContentHash } from '../tools/mbox-json/utils/recordUtils';
 
 export const useJsonStore = defineStore('json', () => {
   // ====================================

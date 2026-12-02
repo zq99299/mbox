@@ -418,6 +418,7 @@ import EditableLabel from '../../../../components/EditableLabel/index.vue';
 import Tooltip from '../../../../components/Tooltip/index.vue';
 import type { ButtonConfig } from '../../../../components/ResponsiveButtonGroup/types';
 import { uiSettingsToModelValue } from '../../utils/settingsConverter';
+import { countVisibleRows } from '../../utils/treeRows';
 import type { ModelValue, SortOrder, JsonNode } from '../../types';
 import { useJsonStore } from '../../../../stores/jsonStore';
 import { formatCode } from '../../../../utils/formatters';
@@ -540,6 +541,21 @@ const arrayCount = ref<number>(0);
 const compactVirtualHeight = ref<number | null>(null);
 
 /**
+ * 自适应面板高度（按解析内容的可见行数估算并 clamp）
+ */
+const autoPanelHeight = ref<number | null>(null);
+
+/**
+ * 用户拖拽覆盖的高度；重新解析后清空，回到自适应
+ */
+const manualPanelHeight = ref<number | null>(null);
+
+/**
+ * 最近一次解析的可见行数；smartHeight / 视窗尺寸变化时用于重新 clamp
+ */
+let lastVisibleRows = 0;
+
+/**
  * JSON 设置选项（从 jsonStore 获取）
  */
 const jsonSettings = computed<ModelValue>(() => {
@@ -561,10 +577,42 @@ const setCompactPanelHeight = (height: number): void => {
 };
 
 /**
- * 监听 smartHeight 设置变化，重置智能模式面板高度
+ * compact 面板高度上限：当前视窗高度减去页头、状态栏与间距的预留
  */
-watch(() => jsonStore.settings.smartHeight, (newHeight) => {
-  setCompactPanelHeight(newHeight);
+const compactMaxHeight = (): number => Math.max(200, window.innerHeight - 160);
+
+/**
+ * 应用当前生效的 compact 面板高度（手动拖拽 > 自适应 > smartHeight 兜底）
+ */
+const applyCompactPanelHeight = (): void => {
+  setCompactPanelHeight(manualPanelHeight.value ?? autoPanelHeight.value ?? jsonStore.settings.smartHeight);
+};
+
+/**
+ * 按可见行数估算面板高度，clamp 到 [smartHeight(最小), 视窗剩余高度]
+ * 行高按 itemHeight 估算，面板头部与内边距等固定区域按 60px 预留
+ */
+const updateAutoCompactHeight = (): void => {
+  if (!props.compact || lastVisibleRows === 0) return;
+  const minHeight = jsonStore.settings.smartHeight;
+  const contentHeight = lastVisibleRows * jsonSettings.value.itemHeight + 60;
+  autoPanelHeight.value = Math.round(Math.min(Math.max(contentHeight, minHeight), compactMaxHeight()));
+  applyCompactPanelHeight();
+};
+
+/**
+ * 视窗尺寸变化：视窗上限变化时重新 clamp 自适应高度，再重算树形可视高度
+ */
+const handleWindowResize = (): void => {
+  updateAutoCompactHeight();
+  calculateVirtualHeight();
+};
+
+/**
+ * 监听 smartHeight 设置变化（最小高度），重新 clamp 自适应高度
+ */
+watch(() => jsonStore.settings.smartHeight, () => {
+  updateAutoCompactHeight();
   calculateVirtualHeight();
 });
 
@@ -904,13 +952,13 @@ onMounted(() => {
   setupEventListeners();
   initWorker();
   calculateVirtualHeight();
-  window.addEventListener('resize', calculateVirtualHeight);
+  window.addEventListener('resize', handleWindowResize);
   initInputPanelButtons();
 
   if (props.compact) {
     const splitViewEl = document.getElementById('splitView-' + props.panelId);
     if (splitViewEl) {
-      splitViewEl.style.height = jsonStore.settings.smartHeight + 'px';
+      applyCompactPanelHeight();
       compactResizeObserver = new ResizeObserver(() => {
         calculateVirtualHeight();
       });
@@ -932,7 +980,7 @@ onBeforeUnmount(() => {
   }
   document.removeEventListener('mousemove', handleResize);
   document.removeEventListener('mouseup', stopResize);
-  window.removeEventListener('resize', calculateVirtualHeight);
+  window.removeEventListener('resize', handleWindowResize);
   if (compactResizeObserver) {
     compactResizeObserver.disconnect();
     compactResizeObserver = null;
@@ -1081,6 +1129,13 @@ const displayJsonResult = (formatted: string): void => {
     countNodes(parsed);
     objectCount.value = objCount;
     arrayCount.value = arrCount;
+
+    if (props.compact) {
+      // 智能模式：按初始可见行数自适应面板高度；重新解析时清除手动拖拽值
+      lastVisibleRows = countVisibleRows(parsed, jsonSettings.value.deep, jsonSettings.value.collapsedNodeLength);
+      manualPanelHeight.value = null;
+      updateAutoCompactHeight();
+    }
     
     updateLastUpdateTime();
     const record = jsonStore.addHistoryRecord(formatted, currentName.value === '未命名记录' ? undefined : currentName.value);
@@ -1478,6 +1533,8 @@ const startPanelHeightResize = (e: MouseEvent): void => {
   const handleUp = (): void => {
     document.removeEventListener('mousemove', handleMove);
     document.removeEventListener('mouseup', handleUp);
+    // 记录手动高度，覆盖自适应；下次解析数据后自动清除
+    manualPanelHeight.value = splitViewEl.offsetHeight;
     calculateVirtualHeight();
   };
 

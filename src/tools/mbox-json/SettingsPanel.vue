@@ -237,7 +237,7 @@
               </div>
               <div v-if="jsonStore.settings.virtual" class="setting-item" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light);">
                 <label class="setting-label">
-                  <span>🧠 智能模式面板高度</span>
+                  <span>🧠 智能模式面板最小高度</span>
                   <span class="setting-value">{{ jsonStore.settings.smartHeight }}px</span>
                 </label>
                 <input
@@ -248,7 +248,7 @@
                   step="50"
                   class="setting-range"
                 >
-                <div class="setting-hint">控制智能模式下每个 JSON 面板的初始高度，可拖拽面板底部单独调整</div>
+                <div class="setting-hint">智能模式面板按内容自适应高度（上限为一屏），此值为下限；拖拽面板底部可单独覆盖，重新解析后恢复自适应</div>
               </div>
             </div>
           </template>

@@ -66,19 +66,18 @@
         >
           <span class="profile-name">{{ profile.name }}</span>
           <span class="profile-meta">
-            <span
+            <Tooltip
               v-if="profile.id === headerStore.activeProfileId"
-              class="profile-dot"
-              title="当前生效"
-            >●</span>
-            {{ profile.ruleGroups.length }} 组
-            <button
-              class="profile-remove"
-              title="删除该方案"
-              @click.stop="removeProfile(profile.id)"
+              content="当前生效"
             >
-              ×
-            </button>
+              <span class="profile-dot">●</span>
+            </Tooltip>
+            {{ profile.ruleGroups.length }} 组
+            <Tooltip content="删除该方案">
+              <button class="profile-remove" @click.stop="removeProfile(profile.id)">
+                ×
+              </button>
+            </Tooltip>
           </span>
         </div>
         <button class="btn btn-primary btn-sm" @click="createProfile">
@@ -159,8 +158,12 @@
         </section>
 
         <!-- 规则组列表 -->
+        <div class="rule-groups-head">
+          <span>规则组</span>
+          <Tooltip content="顺序仅影响展示与维护，不影响规则执行；用组内 ↑ / ↓ 调整顺序" />
+        </div>
         <section
-          v-for="group in editingProfile.ruleGroups"
+          v-for="(group, groupIndex) in editingProfile.ruleGroups"
           :key="group.id"
           class="card rule-group"
           :class="{ 'is-disabled': !isGroupEnabled(group) }"
@@ -180,17 +183,40 @@
                 仅用自身条件
               </option>
             </select>
-            <button
-              class="btn btn-sm group-toggle"
-              :class="{ 'is-off': !isGroupEnabled(group) }"
-              :title="isGroupEnabled(group) ? '停用该规则组（不参与生效）' : '启用该规则组'"
-              @click.stop="toggleGroup(group)"
+            <Tooltip
+              :content="isGroupEnabled(group) ? '停用该规则组（不参与生效）' : '启用该规则组'"
             >
-              {{ isGroupEnabled(group) ? '✓ 已启用' : '⏸ 已停用' }}
-            </button>
-            <button class="btn btn-sm btn-quiet-danger" @click.stop="removeGroup(group.id)">
-              删除
-            </button>
+              <button
+                class="btn btn-sm group-toggle"
+                :class="{ 'is-off': !isGroupEnabled(group) }"
+                @click.stop="toggleGroup(group)"
+              >
+                {{ isGroupEnabled(group) ? '✓ 已启用' : '⏸ 已停用' }}
+              </button>
+            </Tooltip>
+            <div class="btn-group rule-group-actions">
+              <Tooltip content="上移该规则组（仅调整展示顺序）">
+                <button
+                  class="btn btn-sm"
+                  :disabled="groupIndex === 0"
+                  @click.stop="moveGroup(groupIndex, -1)"
+                >
+                  ↑
+                </button>
+              </Tooltip>
+              <Tooltip content="下移该规则组（仅调整展示顺序）">
+                <button
+                  class="btn btn-sm"
+                  :disabled="groupIndex === editingProfile.ruleGroups.length - 1"
+                  @click.stop="moveGroup(groupIndex, 1)"
+                >
+                  ↓
+                </button>
+              </Tooltip>
+              <button class="btn btn-sm btn-quiet-danger" @click.stop="removeGroup(group.id)">
+                删除
+              </button>
+            </div>
           </div>
 
           <div class="form-row">
@@ -254,17 +280,18 @@
                 class="header-row"
                 :class="{ 'is-off': header.enabled === false }"
               >
-                <label
-                  class="header-enable"
-                  :title="header.enabled === false ? '启用该 header' : '停用该 header（不参与生效）'"
+                <Tooltip
+                  :content="header.enabled === false ? '启用该 header' : '停用该 header（不参与生效）'"
                 >
-                  <input
-                    type="checkbox"
-                    :checked="header.enabled !== false"
-                    @change="toggleHeader(header)"
-                  >
-                  <span class="header-enable-track" />
-                </label>
+                  <label class="header-enable">
+                    <input
+                      type="checkbox"
+                      :checked="header.enabled !== false"
+                      @change="toggleHeader(header)"
+                    >
+                    <span class="header-enable-track" />
+                  </label>
+                </Tooltip>
                 <input
                   v-model="header.label"
                   class="input"
@@ -292,31 +319,34 @@
                   :placeholder="header.op === 'remove' ? '删除操作无需值' : '值'"
                   @change="rememberHeader(header)"
                 >
-                <button class="header-remove" title="移除此行" @click="removeHeader(group, index)">
-                  ×
-                </button>
+                <Tooltip content="移除此行">
+                  <button class="header-remove" @click="removeHeader(group, index)">
+                    ×
+                  </button>
+                </Tooltip>
               </div>
               <div class="header-actions">
                 <button class="btn btn-sm" @click="addGroupHeader(group)">
                   ＋ 添加 header
                 </button>
-                <select
-                  v-if="headerStore.headerHistory.length"
-                  class="input header-history-select"
-                  title="从历史添加（选择后立即添加）"
-                  @change="applyHistoryToGroup(group, $event)"
-                >
-                  <option value="">
-                    ＋ 从历史添加
-                  </option>
-                  <option
-                    v-for="item in headerStore.headerHistory"
-                    :key="item.name"
-                    :value="item.name"
+                <Tooltip content="从历史添加（选择后立即添加）">
+                  <select
+                    v-if="headerStore.headerHistory.length"
+                    class="input header-history-select"
+                    @change="applyHistoryToGroup(group, $event)"
                   >
-                    {{ item.label ? `${item.label} · ` : '' }}{{ item.name }}: {{ item.value || '(空)' }}
-                  </option>
-                </select>
+                    <option value="">
+                      ＋ 从历史添加
+                    </option>
+                    <option
+                      v-for="item in headerStore.headerHistory"
+                      :key="item.name"
+                      :value="item.name"
+                    >
+                      {{ item.label ? `${item.label} · ` : '' }}{{ item.name }}: {{ item.value || '(空)' }}
+                    </option>
+                  </select>
+                </Tooltip>
               </div>
             </div>
           </div>
@@ -360,10 +390,12 @@
 import { computed, onMounted, ref } from 'vue';
 import { useThemeStore } from '../../stores/themeStore';
 import ToastContainer from '../../components/ToastContainer/index.vue';
+import Tooltip from '../../components/Tooltip/index.vue';
 import { RESOURCE_TYPE_OPTIONS } from './constants';
 import { compileProfile, isGroupEnabled } from './core/compile';
 import { applyHistoryEntry } from './core/history';
 import { normalizeDomain } from './core/normalize';
+import { moveRuleGroup } from './core/ruleGroups';
 import { probeSidePanel } from './sidepanelBridge';
 import { useHeaderToolStore } from './stores/headerToolStore';
 import type { CompileDiagnostic, HeaderEntry, Profile, RuleCondition, RuleGroup } from './types';
@@ -614,6 +646,18 @@ const removeGroup = (id: string): void => {
   if (editingProfile.value) {
     editingProfile.value.ruleGroups = editingProfile.value.ruleGroups.filter((group) => group.id !== id);
   }
+};
+
+/**
+ * 上移 / 下移规则组（顺序仅影响展示，storage 自动持久化并同步侧边栏）
+ * @param {number} index - 当前下标
+ * @param {-1 | 1} direction - -1 上移 / 1 下移
+ */
+const moveGroup = (index: number, direction: -1 | 1): void => {
+  if (!editingProfile.value) {
+    return;
+  }
+  editingProfile.value.ruleGroups = moveRuleGroup(editingProfile.value.ruleGroups, index, direction);
 };
 
 /**

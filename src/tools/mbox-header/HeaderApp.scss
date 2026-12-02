@@ -254,6 +254,21 @@
 
 // ========== 规则组 ==========
 
+.rule-groups-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+
+  // 图标与文字基线对齐（emoji 图标的行盒偏高，会把图标顶出基线）
+  .tooltip-wrapper {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
 .rule-group {
   // 停用的组：灰底 + 虚线边框 + 内容变淡，一眼能看出不参与生效
   &.is-disabled {
@@ -342,6 +357,27 @@
       height: 34px;
       padding-top: 0;
       padding-bottom: 0;
+    }
+  }
+
+  // 组操作按钮组（↑ ↓ 删除）：高度压到与标题行其他控件一致
+  .rule-group-actions {
+    flex: 0 0 auto;
+
+    .btn {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+
+    // 全局 .btn-group 的 hover 配色会盖掉危险色 / 禁用态，按语义改回
+    .btn.btn-quiet-danger:hover {
+      color: var(--danger);
+    }
+
+    .btn:disabled:hover {
+      background: transparent;
+      color: var(--text-secondary);
     }
   }
 

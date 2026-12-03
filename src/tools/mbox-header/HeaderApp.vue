@@ -306,19 +306,127 @@
                     删除
                   </option>
                 </select>
-                <input
-                  v-model="header.name"
-                  class="input"
-                  placeholder="请求头，如 X-Gray"
-                  @change="rememberHeader(header)"
-                >
-                <input
-                  v-model="header.value"
-                  class="input"
-                  :disabled="header.op === 'remove'"
-                  :placeholder="header.op === 'remove' ? '删除操作无需值' : '值'"
-                  @change="rememberHeader(header)"
-                >
+                <div class="input-group">
+                  <input
+                    v-model="header.name"
+                    class="input"
+                    placeholder="请求头，如 X-Gray"
+                    @change="rememberHeader(header)"
+                  >
+                  <Tooltip content="复制请求头名">
+                    <button class="input-group-btn" @click="copyField(header.name)">
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect
+                          x="9"
+                          y="9"
+                          width="12"
+                          height="12"
+                          rx="2"
+                          ry="2"
+                        />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  <Tooltip content="粘贴到请求头名">
+                    <button class="input-group-btn" @click="pasteField(header, 'name')">
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <rect
+                          x="8"
+                          y="2"
+                          width="8"
+                          height="4"
+                          rx="1"
+                          ry="1"
+                        />
+                      </svg>
+                    </button>
+                  </Tooltip>
+                </div>
+                <div class="input-group">
+                  <input
+                    v-model="header.value"
+                    class="input"
+                    :disabled="header.op === 'remove'"
+                    :placeholder="header.op === 'remove' ? '删除操作无需值' : '值'"
+                    @change="rememberHeader(header)"
+                  >
+                  <Tooltip content="复制值">
+                    <button
+                      class="input-group-btn"
+                      :disabled="header.op === 'remove'"
+                      @click="copyField(header.value)"
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect
+                          x="9"
+                          y="9"
+                          width="12"
+                          height="12"
+                          rx="2"
+                          ry="2"
+                        />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                    </button>
+                  </Tooltip>
+                  <Tooltip content="粘贴到值">
+                    <button
+                      class="input-group-btn"
+                      :disabled="header.op === 'remove'"
+                      @click="pasteField(header, 'value')"
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <rect
+                          x="8"
+                          y="2"
+                          width="8"
+                          height="4"
+                          rx="1"
+                          ry="1"
+                        />
+                      </svg>
+                    </button>
+                  </Tooltip>
+                </div>
                 <Tooltip content="移除此行">
                   <button class="header-remove" @click="removeHeader(group, index)">
                     ×
@@ -679,6 +787,45 @@ const addGroupHeader = (group: RuleGroup): void => {
  */
 const toggleHeader = (header: HeaderEntry): void => {
   header.enabled = header.enabled === false;
+};
+
+/**
+ * 复制输入框内容到剪贴板
+ * @param {string} text - 要复制的内容
+ */
+const copyField = async (text: string): Promise<void> => {
+  if (!text.trim()) {
+    toast('没有可复制的内容');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('✅ 已复制');
+  } catch {
+    toast('复制失败，请手动复制');
+  }
+};
+
+/**
+ * 从剪贴板粘贴到目标字段
+ *
+ * 请求头名只取首行（从 curl / 文档整段复制时不会带进换行）；值保留整段
+ * @param {HeaderEntry} header - 目标行
+ * @param {'name' | 'value'} field - 目标字段
+ */
+const pasteField = async (header: HeaderEntry, field: 'name' | 'value'): Promise<void> => {
+  try {
+    const text = (await navigator.clipboard.readText()).trim();
+    if (!text) {
+      toast('剪贴板为空');
+      return;
+    }
+    header[field] = field === 'name' ? text.split('\n')[0].trim() : text;
+    rememberHeader(header);
+    toast('✅ 已粘贴');
+  } catch {
+    toast('粘贴失败，请手动粘贴');
+  }
 };
 
 const removeHeader = (group: RuleGroup, index: number): void => {

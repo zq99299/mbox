@@ -441,7 +441,7 @@
 .header-row {
   display: grid;
   // 启用开关 | 中文名称 | 类型 | 请求头 | 值 | 删除
-  grid-template-columns: auto 1fr 92px 1.3fr 1.6fr auto;
+  grid-template-columns: auto 1fr 92px 1.5fr 1.8fr auto;
   gap: 8px;
   align-items: center;
   padding: 6px 8px;
@@ -467,6 +467,62 @@
 
   .header-op {
     height: 34px;
+  }
+
+  // 输入框组：输入框 + 右侧贴合的复制 / 粘贴按钮
+  .input-group {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+
+    // Tooltip 包裹按钮后，包裹层才是 flex 子项：转成 flex 让按钮撑满高度
+    .tooltip-wrapper {
+      display: flex;
+    }
+
+    .tooltip-wrapper:last-child .input-group-btn {
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+
+    // 组内按钮之间不画分隔线：两个图标同处一个连续外框，读作一个整体
+    .tooltip-wrapper:not(:last-child) .input-group-btn {
+      border-right: none;
+    }
+
+    .input {
+      flex: 1 1 0;
+      min-width: 0;
+      border-radius: var(--radius-md) 0 0 var(--radius-md);
+    }
+
+    .input-group-btn {
+      flex: 0 0 auto;
+      width: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid var(--border-light);
+      border-left: none;
+      background: var(--bg-card);
+      color: var(--text-tertiary);
+      cursor: pointer;
+
+      &:hover {
+        background: var(--bg-hover);
+        color: var(--accent);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+
+        &:hover {
+          background: var(--bg-card);
+          color: var(--text-tertiary);
+        }
+      }
+    }
   }
 
   .header-remove {

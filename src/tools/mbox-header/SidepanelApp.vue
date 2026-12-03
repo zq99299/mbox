@@ -125,20 +125,31 @@
         :paused="monitorPaused"
         :target-host="sourceHost"
         :target-closed="sourceClosed"
+        :aggregate="headerStore.aggregateMonitor"
         @start="startMonitor"
         @stop="stopMonitor"
         @clear="clearMonitor"
       />
 
       <!-- 设置：只影响侧边栏自身行为，与 DNR 无关 -->
-      <label class="sp-monitor-setting">
-        <input
-          type="checkbox"
-          :checked="headerStore.autoStartMonitor"
-          @change="toggleAutoStartMonitor"
-        >
-        打开侧边栏时自动开始监测
-      </label>
+      <div class="sp-monitor-settings">
+        <label class="sp-monitor-setting">
+          <input
+            type="checkbox"
+            :checked="headerStore.autoStartMonitor"
+            @change="toggleAutoStartMonitor"
+          >
+          打开侧边栏时自动开始监测
+        </label>
+        <label class="sp-monitor-setting">
+          <input
+            type="checkbox"
+            :checked="headerStore.aggregateMonitor"
+            @change="headerStore.setAggregateMonitor(!headerStore.aggregateMonitor)"
+          >
+          按请求聚合展示（同一请求命中多个规则组合并一行）
+        </label>
+      </div>
     </template>
   </div>
 </template>

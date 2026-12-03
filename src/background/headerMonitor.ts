@@ -98,6 +98,7 @@ const handleRuleMatched = (info: chrome.declarativeNetRequest.MatchedRuleInfoDeb
   const list = buffers.get(request.tabId) ?? [];
   list.push({
     id: ++entrySeq,
+    requestId: request.requestId,
     ts: Date.now(),
     ruleId: rule.ruleId,
     groupName: groupNames.get(rule.ruleId) ?? `规则组 #${rule.ruleId}`,

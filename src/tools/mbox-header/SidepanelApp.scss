@@ -170,6 +170,12 @@
 }
 
 // 监测段底部设置行（纯 UI 偏好，不影响 DNR）
+.sp-monitor-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .sp-monitor-setting {
   flex: 0 0 auto;
   display: flex;

@@ -95,6 +95,8 @@ export interface CompileDiagnostic {
 export interface MonitorEntry {
   /** 会话内自增序号，仅用于列表 key（避免用 index 导致整表重建） */
   id: number;
+  /** 浏览器分配的请求 ID：同一请求命中多个规则组时回执多次、requestId 相同 */
+  requestId: string;
   /** 命中时间戳（ms） */
   ts: number;
   /** 命中的 DNR 规则 ID */

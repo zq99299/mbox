@@ -18,6 +18,20 @@ export interface MonitorSummary {
   requestCount: number;
 }
 
+/** 聚合后的监测行：一行 = 一个请求（可能命中多个规则组） */
+export interface AggregatedMonitorRow {
+  /** 首条命中记录的 id（作列表 key） */
+  id: number;
+  requestId: string;
+  /** 首次命中时间戳（ms） */
+  ts: number;
+  method: string;
+  url: string;
+  type: string;
+  /** 命中的规则组名（按回执顺序，已去重） */
+  groupNames: string[];
+}
+
 /**
  * 取 URL 的路径部分（含 query），解析失败时原样返回
  * @param {string} url - 完整 URL
@@ -73,5 +87,37 @@ export const formatTime = (ts: number): string => {
 export const summarize = (entries: MonitorEntry[]): MonitorSummary => ({
   hits: entries.length,
   groupCount: new Set(entries.map((entry) => entry.groupName)).size,
-  requestCount: new Set(entries.map((entry) => `${entry.method} ${entry.url}`)).size
+  // requestId 精确到「一次请求」；同 URL 重复调用不会被骗成一个
+  requestCount: new Set(entries.map((entry) => entry.requestId || `${entry.method} ${entry.url}`)).size
 });
+
+/**
+ * 按 requestId 聚合监测记录：同一请求命中多个规则组合并为一行
+ *
+ * requestId 缺失时按单条记录独立成行（防御旧数据 / 异常回执）。
+ * @param {MonitorEntry[]} entries - 命中记录（时间正序）
+ * @returns {AggregatedMonitorRow[]} 聚合行（保持首次命中的顺序）
+ */
+export const aggregateMonitorEntries = (entries: MonitorEntry[]): AggregatedMonitorRow[] => {
+  const rows = new Map<string, AggregatedMonitorRow>();
+  for (const entry of entries) {
+    const key = entry.requestId || `__entry-${entry.id}`;
+    const row = rows.get(key);
+    if (row) {
+      if (!row.groupNames.includes(entry.groupName)) {
+        row.groupNames.push(entry.groupName);
+      }
+      continue;
+    }
+    rows.set(key, {
+      id: entry.id,
+      requestId: entry.requestId,
+      ts: entry.ts,
+      method: entry.method,
+      url: entry.url,
+      type: entry.type,
+      groupNames: [entry.groupName]
+    });
+  }
+  return [...rows.values()];
+};

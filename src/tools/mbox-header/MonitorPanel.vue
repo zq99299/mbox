@@ -31,18 +31,25 @@
 
     <div class="sp-monitor-list">
       <div
-        v-for="entry in displayEntries"
-        :key="entry.id"
+        v-for="row in displayRows"
+        :key="row.id"
         class="sp-monitor-item"
-        :title="entry.url"
+        :title="row.url"
       >
         <div class="sp-monitor-line">
-          <span class="t">{{ formatTime(entry.ts) }}</span>
-          <span class="m">{{ entry.method }}</span>
-          <span class="u">{{ pathOf(entry.url) }}</span>
+          <span class="t">{{ formatTime(row.ts) }}</span>
+          <span class="m">{{ row.method }}</span>
+          <span class="u">{{ pathOf(row.url) }}</span>
         </div>
         <div class="sp-monitor-group">
-          {{ entry.groupName }}
+          <span
+            v-for="name in row.groupNames"
+            :key="name"
+            class="sp-monitor-tag"
+            :title="name"
+          >
+            {{ name }}
+          </span>
         </div>
       </div>
       <div v-if="running && entries.length === 0" class="sp-empty">
@@ -65,7 +72,8 @@
  * @module tools/mbox-header/MonitorPanel
  */
 import { computed } from 'vue';
-import { formatTime, pathOf, summarize } from './core/monitor';
+import { aggregateMonitorEntries, formatTime, pathOf, summarize } from './core/monitor';
+import type { AggregatedMonitorRow } from './core/monitor';
 import type { MonitorEntry } from './types';
 
 defineOptions({ name: 'MonitorPanel' });
@@ -85,6 +93,8 @@ const props = defineProps<{
   paused: boolean;
   /** 数据来源标签页是否已关闭 */
   targetClosed: boolean;
+  /** 是否按请求聚合展示（同一请求命中多个规则组合并为一行） */
+  aggregate: boolean;
 }>();
 
 const emit = defineEmits<{ start: []; stop: []; clear: [] }>();
@@ -110,7 +120,23 @@ const targetLabel = computed(() => {
   return props.paused ? `${host}（已暂停）` : host;
 });
 
-/** 新的在前，方便盯实时流量 */
-const displayEntries = computed(() => [...props.entries].reverse());
+/**
+ * 展示行：聚合 = 一个请求一行（组名并列）；未聚合 = 一条命中一行（现行为）
+ * 新的在前，方便盯实时流量
+ */
+const displayRows = computed<AggregatedMonitorRow[]>(() => {
+  const rows: AggregatedMonitorRow[] = props.aggregate
+    ? aggregateMonitorEntries(props.entries)
+    : props.entries.map((entry) => ({
+        id: entry.id,
+        requestId: entry.requestId,
+        ts: entry.ts,
+        method: entry.method,
+        url: entry.url,
+        type: entry.type,
+        groupNames: [entry.groupName]
+      }));
+  return rows.reverse();
+});
 </script>
 

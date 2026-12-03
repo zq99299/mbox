@@ -66,6 +66,7 @@ interface PersistedState {
   activeProfileId?: string | null;
   enabled?: boolean;
   autoStartMonitor?: boolean;
+  aggregateMonitor?: boolean;
   headerHistory?: HeaderHistoryItem[];
 }
 
@@ -78,6 +79,8 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
   const enabled = ref(true);
   /** 打开侧边栏时是否自动开始命中监测（纯 UI 偏好，不影响 DNR） */
   const autoStartMonitor = ref(true);
+  /** 监测列表是否按请求聚合展示（同一请求命中多个规则组合并为一行） */
+  const aggregateMonitor = ref(true);
   /** header 历史（最新在前） */
   const headerHistory = ref<HeaderHistoryItem[]>([]);
 
@@ -119,6 +122,14 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
    */
   const setAutoStartMonitor = (value: boolean): void => {
     autoStartMonitor.value = value;
+  };
+
+  /**
+   * 设置「监测列表按请求聚合展示」
+   * @param {boolean} value - 是否聚合
+   */
+  const setAggregateMonitor = (value: boolean): void => {
+    aggregateMonitor.value = value;
   };
 
   /**
@@ -184,6 +195,7 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
     activeProfileId.value = state.activeProfileId ?? null;
     enabled.value = state.enabled !== false;
     autoStartMonitor.value = state.autoStartMonitor !== false;
+    aggregateMonitor.value = state.aggregateMonitor !== false;
     if (Array.isArray(state.headerHistory)) {
       headerHistory.value = state.headerHistory;
     }
@@ -209,12 +221,14 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
     activeProfileId,
     enabled,
     autoStartMonitor,
+    aggregateMonitor,
     headerHistory,
     activeProfile,
     effectiveRuleCount,
     setActiveProfile,
     setEnabled,
     setAutoStartMonitor,
+    setAggregateMonitor,
     createProfile,
     deleteProfile,
     addHistory,
@@ -224,6 +238,6 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
   persist: {
     key: HEADER_STORE_KEY,
     storage: createChromeStorageAdapter('local'),
-    pick: ['profiles', 'activeProfileId', 'enabled', 'autoStartMonitor', 'headerHistory']
+    pick: ['profiles', 'activeProfileId', 'enabled', 'autoStartMonitor', 'aggregateMonitor', 'headerHistory']
   }
 });

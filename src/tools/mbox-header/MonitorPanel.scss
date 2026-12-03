@@ -104,9 +104,20 @@
   }
 
   .sp-monitor-group {
-    margin-top: 2px;
-    font-size: 11px;
-    color: var(--text-tertiary);
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .sp-monitor-tag {
+    max-width: 100%;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-hover);
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--text-secondary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

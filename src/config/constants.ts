@@ -7,6 +7,6 @@
 
 export const USER_GUIDE_URL = 'https://my.feishu.cn/wiki/B2ycwmaTnikqp0kp4uOcoawYnId'
 
-export const UPDATE_URL = 'https://my.feishu.cn/wiki/B2ycwmaTnikqp0kp4uOcoawYnId#doxcnVbKhBNySmqDCO1yVnsjACc'
+export const UPDATE_URL = 'https://my.feishu.cn/wiki/B2ycwmaTnikqp0kp4uOcoawYnId#doxcn9g9kqYGk1CW1z9x7tWgHh5'
 
 export const EXTENSION_VERSION = chrome.runtime.getManifest().version

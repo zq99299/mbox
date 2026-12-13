@@ -1,0 +1,87 @@
+# ====================================
+# 合并到 main 后自动构建并发布 GitHub Release
+# ====================================
+# 流程：类型检查 -> 构建 zip -> 按 manifest 版本创建 tag 与 Release
+# 版本号来源：src/manifest.json 的 version 字段
+#
+# 版本号重复时的行为：
+#   同一个版本重复发布不会报错，会覆盖 Release 上已有的 zip（--clobber），
+#   适合「改完小问题重新发同一版」的场景；要发新版请先改 manifest 的 version。
+# ====================================
+
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  # 允许在 Actions 页面手动触发，用于补发某个已合并的提交
+  workflow_dispatch:
+
+# 创建 Release 需要写权限；其余默认只读
+permissions:
+  contents: write
+
+# 同一分支同时只跑一个，避免两次合并抢同一个 tag
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci --no-audit --no-fund
+
+      - name: 类型检查
+        run: npm run typecheck
+
+      - name: 读取版本号
+        id: version
+        run: echo "value=$(node -p "require('./src/manifest.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: 构建 zip
+        run: npm run build:zip
+
+      - name: 定位产物
+        id: artifact
+        run: |
+          zip_path=$(ls dist/chrome/*.zip | head -1)
+          echo "path=$zip_path" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$zip_path")" >> "$GITHUB_OUTPUT"
+
+      # 即使 Release 环节失败，也能在 Actions 页面下载到这次的 zip
+      - name: 暂存产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: mbox-${{ steps.version.outputs.value }}
+          path: ${{ steps.artifact.outputs.path }}
+          retention-days: 14
+
+      - name: 发布 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.value }}
+          ZIP: ${{ steps.artifact.outputs.path }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG 已存在，覆盖上传 ${ZIP}"
+            gh release upload "$TAG" "$ZIP" --clobber
+          else
+            echo "创建 Release $TAG"
+            gh release create "$TAG" "$ZIP" \
+              --target "$GITHUB_SHA" \
+              --title "mbox $TAG" \
+              --generate-notes
+          fi

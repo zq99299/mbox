@@ -1,98 +1,69 @@
 # mbox 我的工具箱
 
-mbox 是一个基于 Vue 3 和 Extension.js 的浏览器扩展工具箱，为开发者提供实用的开发工具。
+面向开发者的浏览器扩展工具箱：JSON 格式化、代码对比、请求头改写。所有数据在本地处理，不上传服务器，断网也能用。
 
-## 功能特性
+目前只在 Chrome 上验证过，Edge 和 Firefox 未测试，不提供支持。
 
-- **JSON 格式化工具** - 高性能 JSON 格式化，支持语法高亮和错误检测
-- **代码对比工具** - 智能对比代码差异，支持多语言语法高亮
-- **响应式设计** - 适配不同屏幕尺寸
-- **深色主题** - 支持浅色/深色主题切换
-- **离线使用** - 无需网络连接
+## 工具与效果预览
 
-## 快速开始
+### JSON 格式化
 
-### 安装依赖
+高性能 JSON 格式化，支持语法高亮、错误定位与修复建议、正则搜索、历史记录和收藏。
+
+<img src="docs/效果图/JSON格式化效果图.jpg" width="820" alt="JSON 格式化工具效果图">
+
+[使用指南](docs/用户指南/JSON格式化工具.md)
+
+### 代码对比
+
+并排对比两段代码的差异，支持 70+ 语言语法高亮和一键格式化。
+
+<img src="docs/效果图/代码对比效果图.jpg" width="820" alt="代码对比工具效果图">
+
+[使用指南](docs/用户指南/代码对比工具.md)
+
+### 请求头工具
+
+按「方案 > 规则组 > 规则」三层结构改写或删除请求头，改完免刷新生效，下一个请求就带上新 header。
+
+<img src="docs/效果图/请求头工具效图.jpg" width="820" alt="请求头工具效果图">
+
+[使用指南](docs/用户指南/请求头工具.md)
+
+## 安装
+
+到 [GitHub Releases](https://github.com/zq99299/mbox/releases) 下载最新的 `mbox-x.y.z.crx`，在 `chrome://extensions/` 开启「开发者模式」后把 crx 拖进去即可。
+
+> Assets 里的 `Source code (zip)` 和 `Source code (tar.gz)` 是 GitHub 自动附带的源码快照，安装用不到。
+
+更新时直接拖入新版 crx 覆盖，**不要卸载重装**（会清空历史记录和设置）。完整步骤见 [安装与更新](docs/用户指南/安装与更新.md)。
+
+## 用户指南
+
+- [安装与更新](docs/用户指南/安装与更新.md) — 下载、安装、更新与常见问题
+- [JSON 格式化工具](docs/用户指南/JSON格式化工具.md) — 功能介绍、操作指南
+- [代码对比工具](docs/用户指南/代码对比工具.md) — 功能介绍、操作指南
+- [请求头工具](docs/用户指南/请求头工具.md) — 三层结构、条件匹配、命中监测
+
+## 开发
+
+技术栈：Vue 3 + TypeScript + Sass，构建用 Extension.js（Chrome Extension Manifest V3）。
 
 ```bash
 npm install
+npm run dev      # 开发模式，改代码自动重编译
+npm run build    # 生产构建，输出到 dist/
 ```
 
-### 开发模式
-
-```bash
-npm run dev
-```
-
-### 加载扩展
-
-1. 打开 Chrome 浏览器，访问 `chrome://extensions/`
-2. 启用「开发者模式」
-3. 点击「加载已解压的扩展程序」
-4. 选择项目目录中的 `dist/chrome` 文件夹
-
-## 项目结构
-
-```
-mbox/
-├── src/                    # 源代码
-│   ├── components/         # 通用组件
-│   ├── popup/             # 扩展弹出页面
-│   ├── tools/             # 工具页面
-│   ├── styles/            # 全局样式
-│   └── background.js      # 后台脚本
-├── docs/                  # 项目文档
-├── public/                # 静态资源
-└── package.json           # 项目配置
-```
-
-## 开发指南
-
-详细的开发文档请查看 [docs/](docs/) 目录：
-
-- [快速开始](docs/快速开始.md) - 详细的安装和开发指南
-- [项目开发规范](docs/项目开发规范.md) - 开发规范和最佳实践
-- [CSS 开发规范](docs/CSS开发规范.md) - 样式开发规范
-- [工具文档](docs/工具文档/) - 工具使用文档
-- [通用组件文档](docs/通用组件文档/) - 组件使用文档
-
-## 技术栈
-
-- **前端框架**：Vue 3
-- **构建工具**：Extension.js
-- **样式**：Sass (Dart Sass)
-- **语言**：TypeScript
-- **浏览器扩展**：Chrome Extension Manifest V3
-
-## 常用命令
-
-```bash
-# 开发模式
-npm run dev
-
-# 生产构建
-npm run build
-
-# 启动扩展
-npm run start
-
-# 预览扩展
-npm run preview
-```
-
-## 浏览器目标
-
-默认使用 Chromium，可指定其他浏览器：
-
-```bash
-npm run dev -- --browser=chrome    # Chrome
-npm run dev -- --browser=edge      # Edge
-npm run dev -- --browser=firefox   # Firefox
-```
+- [快速开始](docs/快速开始.md) — 环境要求、加载扩展、常用命令、构建与打包
+- [开发规范](docs/指南/) — Vue、TypeScript、CSS、测试、Git 提交等规范
+- [工具文档](docs/工具文档/) — 各工具的实现文档
+- [组件文档](docs/组件文档/) — 通用组件说明
+- [文档总览](docs/README.md) — 全部文档索引
 
 ## 贡献
 
-欢迎贡献代码和功能建议！请遵循项目的开发规范。
+欢迎提交 Issue 和 Pull Request，提交信息请遵循 [Git 提交规范](docs/指南/Git提交规范.md)。
 
 ## 许可证
 

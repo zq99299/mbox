@@ -57,6 +57,12 @@
       <span class="version">v{{ version }}</span>
       <span class="footer-links">
         <a :href="USER_GUIDE_URL" target="_blank" rel="noopener noreferrer">📖 用户指南</a>
+        <a
+          :href="FEISHU_GUIDE_URL"
+          class="feishu-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >(飞书文档)</a>
         <span class="separator">·</span>
         <a :href="UPDATE_URL" target="_blank" rel="noopener noreferrer">🔄 更新</a>
       </span>
@@ -71,7 +77,7 @@ import { metadata as jsonToolMeta } from '../tools/mbox-json/metadata';
 import { metadata as codeDiffToolMeta } from '../tools/mbox-code-diff/metadata';
 import { metadata as headerToolMeta } from '../tools/mbox-header/metadata';
 import { trackEvent } from '../utils/analytics';
-import { USER_GUIDE_URL, UPDATE_URL, EXTENSION_VERSION } from '../config/constants';
+import { USER_GUIDE_URL, FEISHU_GUIDE_URL, UPDATE_URL, EXTENSION_VERSION } from '../config/constants';
 
 /**
  * Popup 组件
@@ -554,6 +560,17 @@ const handleActivate = (tool: ToolConfig): void => {
 
 .separator {
   color: var(--border-light);
+}
+
+/**
+ * 飞书文档入口
+ *
+ * 次要入口，比主链接更淡，避免抢「用户指南」的视觉重心
+ */
+.app-footer a.feishu-link {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  white-space: nowrap;
 }
 
 .app-footer a {

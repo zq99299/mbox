@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.7.0](https://github.com/zq99299/mbox/compare/v1.6.1...v1.7.0) (2026-12-13)
+
+
+### Features
+
+* **popup:** 用户指南与更新入口改指仓库 ([ad35117](https://github.com/zq99299/mbox/commit/ad35117684a78b9ec24e419fba4533d10f9283ee))
+
+
+### Bug Fixes
+
+* **header:** 更正命中监测的可用条件说明 ([bb3f24e](https://github.com/zq99299/mbox/commit/bb3f24ed8eca762dcdeedf684411b99d175c16ac))
+
 ## [1.6.1](https://github.com/zq99299/mbox/compare/v1.6.0...v1.6.1) (2026-12-13)
 
 

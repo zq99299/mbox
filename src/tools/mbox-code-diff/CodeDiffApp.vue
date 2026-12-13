@@ -552,7 +552,7 @@ const showWhatsNew = (): void => {
 /**
  * 打开用户指南
  *
- * 在新标签页中打开语雀在线文档
+ * 在新标签页中打开在线使用手册
  */
 const openUserGuide = (): void => {
   window.open(USER_GUIDE_URL, '_blank');

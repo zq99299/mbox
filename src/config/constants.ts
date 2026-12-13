@@ -5,8 +5,8 @@
  * 修改时只需更新此文件，无需同步多处
  */
 
-export const USER_GUIDE_URL = 'https://www.yuque.com/mrcode.cn/note-combat/ccwcwuweuim6ag9y'
+export const USER_GUIDE_URL = 'https://my.feishu.cn/wiki/B2ycwmaTnikqp0kp4uOcoawYnId'
 
-export const UPDATE_URL = 'https://www.yuque.com/mrcode.cn/note-combat/qlb1r42qtq3dscx2'
+export const UPDATE_URL = 'https://my.feishu.cn/wiki/B2ycwmaTnikqp0kp4uOcoawYnId#doxcnVbKhBNySmqDCO1yVnsjACc'
 
 export const EXTENSION_VERSION = chrome.runtime.getManifest().version

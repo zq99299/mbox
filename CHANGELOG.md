@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/zq99299/mbox/compare/v1.6.0...v1.6.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **docs:** 更新日志链接指向飞书文档新锚点 ([29d47bc](https://github.com/zq99299/mbox/commit/29d47bc6513b438b27320ab1d927d55b34d31e5a))
+
 ## [1.6.0](https://github.com/zq99299/mbox/compare/v1.5.0...v1.6.0) (2026-12-13)
 
 

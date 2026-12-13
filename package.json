@@ -2,7 +2,7 @@
   "private": true,
   "name": "mbox",
   "description": "我的工具箱",
-  "version": "1.0.10",
+  "version": "1.4.0",
   "license": "MIT",
   "type": "module",
   "author": {
@@ -53,6 +53,7 @@
     "pack": "bash scripts/pack.sh",
     "pack:keep": "bash scripts/pack.sh --keep",
     "release": "npm run build:chrome && bash scripts/pack.sh",
+    "release:ci": "npm run build:chrome && bash scripts/pack-ci.sh",
     "preview": "extension preview --browser chrome",
     "build:chrome": "extension build --browser chrome",
     "build:firefox": "extension build --browser firefox",

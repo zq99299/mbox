@@ -1,12 +1,19 @@
 # ====================================
-# 合并到 main 后自动构建并发布 GitHub Release
+# 合并到 main 后：自动计算版本 -> 发 Release -> 打 crx 挂到 Release 上
 # ====================================
-# 流程：类型检查 -> 构建 zip -> 按 manifest 版本创建 tag 与 Release
-# 版本号来源：src/manifest.json 的 version 字段
+# 流程：
+#   1. 合并到 main，release-please 分析 conventional commits，
+#      自动开一个 release PR（改 package.json / src/manifest.json 的 version + 写 CHANGELOG.md）
+#   2. 合并这个 release PR，立刻打 tag（v1.4.1 这种）并创建 GitHub Release
+#   3. 同一个 workflow 检测到 release_created，按 tag 构建并打包 crx，上传到该 Release
 #
-# 版本号重复时的行为：
-#   同一个版本重复发布不会报错，会覆盖 Release 上已有的 zip（--clobber），
-#   适合「改完小问题重新发同一版」的场景；要发新版请先改 manifest 的 version。
+# 版本号规则（Chrome 硬约束）：
+#   manifest 的 version 只允许 1-4 段纯整数，所以只在 main 发正式版，
+#   不要用 prerelease 分支（1.5.0-beta.1 写不进 manifest）。
+#
+# 所需 secret：
+#   MBOX_PEM_BASE64  私钥文件内容的 base64（单行，无换行）
+#     本地生成：base64 -i ~/.mbox/mbox.pem | tr -d '\n' | pbcopy
 # ====================================
 
 name: Release
@@ -15,25 +22,42 @@ on:
   push:
     branches:
       - main
-  # 允许在 Actions 页面手动触发，用于补发某个已合并的提交
+  # 手动触发：用于重跑或首次验证
   workflow_dispatch:
 
-# 创建 Release 需要写权限；其余默认只读
 permissions:
   contents: write
+  pull-requests: write
+  issues: write
 
-# 同一分支同时只跑一个，避免两次合并抢同一个 tag
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build-and-release:
+  release-please:
     runs-on: ubuntu-latest
-
+    outputs:
+      released: ${{ steps.rp.outputs.release_created }}
+      tag: ${{ steps.rp.outputs.tag_name }}
     steps:
-      - name: 拉取代码
+      - name: 分析提交并维护 release PR
+        id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  build-crx:
+    needs: release-please
+    # 只有「这次真的产生了新版本」才构建，普通合并只走上面那步
+    if: needs.release-please.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出发布 tag
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag }}
 
       - name: 准备 Node
         uses: actions/setup-node@v4
@@ -44,44 +68,29 @@ jobs:
       - name: 安装依赖
         run: npm ci --no-audit --no-fund
 
-      - name: 类型检查
-        run: npm run typecheck
-
-      - name: 读取版本号
-        id: version
-        run: echo "value=$(node -p "require('./src/manifest.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: 构建 zip
-        run: npm run build:zip
-
-      - name: 定位产物
-        id: artifact
+      - name: 还原签名私钥
+        env:
+          MBOX_PEM_BASE64: ${{ secrets.MBOX_PEM_BASE64 }}
         run: |
-          zip_path=$(ls dist/chrome/*.zip | head -1)
-          echo "path=$zip_path" >> "$GITHUB_OUTPUT"
-          echo "name=$(basename "$zip_path")" >> "$GITHUB_OUTPUT"
+          if [ -z "$MBOX_PEM_BASE64" ]; then
+            echo "缺少 secret: MBOX_PEM_BASE64" >&2
+            exit 1
+          fi
+          printf '%s' "$MBOX_PEM_BASE64" | base64 -d > "$RUNNER_TEMP/mbox.pem"
+          chmod 600 "$RUNNER_TEMP/mbox.pem"
+          # 只输出「RSA key ok」，不打印任何密钥内容
+          openssl rsa -in "$RUNNER_TEMP/mbox.pem" -check -noout
 
-      # 即使 Release 环节失败，也能在 Actions 页面下载到这次的 zip
-      - name: 暂存产物
-        uses: actions/upload-artifact@v4
-        with:
-          name: mbox-${{ steps.version.outputs.value }}
-          path: ${{ steps.artifact.outputs.path }}
-          retention-days: 14
+      - name: 构建并打包 crx
+        env:
+          MBOX_PEM: ${{ runner.temp }}/mbox.pem
+        run: npm run release:ci
 
-      - name: 发布 Release
+      - name: 上传 crx 到 Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v${{ steps.version.outputs.value }}
-          ZIP: ${{ steps.artifact.outputs.path }}
+          TAG: ${{ needs.release-please.outputs.tag }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG 已存在，覆盖上传 ${ZIP}"
-            gh release upload "$TAG" "$ZIP" --clobber
-          else
-            echo "创建 Release $TAG"
-            gh release create "$TAG" "$ZIP" \
-              --target "$GITHUB_SHA" \
-              --title "mbox $TAG" \
-              --generate-notes
-          fi
+          VERSION="${TAG#v}"
+          gh release upload "$TAG" "dist/mbox-${VERSION}.crx" --clobber
+          gh release view "$TAG" --json assets --jq '.assets[].name'

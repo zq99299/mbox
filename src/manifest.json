@@ -3,7 +3,7 @@
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6BJc/LVsqYYJCOT9Mc41TeNO8uCO2a3wEG1/tvtWM0vbREHsAord7Akb+cb2LCsUjEExoOmsYzQ5ZJZbjiYp3Mkw1TjhEnn+1VgENSoJoj6jX0hvrxlPrjA4JEHA5prwjeclch8f3TivPC3nFd9bbfTz8cX79PoF4CBnj6mgGOPUkSUpQbOkfEYJ1kPk9BpG4XnhAjt4H33MPlsTelMtkBuLSmEjrkxJnvBnvJ+QlTo1hlTBkvsIHciAfxGALJj/TMrVrdENlUKsPKe6euGELZey5C6hw4i/KU5DQpd7beFHc3zzoefCD0t7P/XtluhijXb/0MCsFYKQwRwHUhqQ7wIDAQAB",
   "chromium:manifest_version": 3,
   "firefox:manifest_version": 2,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "name": "mbox",
   "description": "mbox - 开发者工具集合",
   "icons": {

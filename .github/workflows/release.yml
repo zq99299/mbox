@@ -4,7 +4,7 @@
 # 流程：
 #   1. 合并到 main，release-please 分析 conventional commits，
 #      自动开一个 release PR（改 package.json / src/manifest.json 的 version + 写 CHANGELOG.md）
-#   2. 合并这个 release PR，立刻打 tag（v1.4.1 这种）并创建 GitHub Release
+#   2. 合并这个 release PR，立刻打 tag 并创建 GitHub Release
 #   3. 同一个 workflow 检测到 release_created，按 tag 构建并打包 crx，上传到该 Release
 #
 # 版本号规则（Chrome 硬约束）：
@@ -12,8 +12,9 @@
 #   不要用 prerelease 分支（1.5.0-beta.1 写不进 manifest）。
 #
 # 所需 secret：
-#   MBOX_PEM_BASE64  私钥文件内容的 base64（单行，无换行）
-#     本地生成：base64 -i ~/.mbox/mbox.pem | tr -d '\n' | pbcopy
+#   MBOX_PEM_BASE64  私钥内容，二选一存法都支持：
+#     a) base64（推荐）：base64 -i ~/.mbox/mbox.pem | tr -d '\n' | pbcopy
+#     b) PEM 原文（多行粘贴）
 # ====================================
 
 name: Release
@@ -22,8 +23,15 @@ on:
   push:
     branches:
       - main
-  # 手动触发：用于重跑或首次验证
+  # 手动触发：
+  #   留空 tag = 只做常规发布检查（等于再跑一次分析）
+  #   填 tag   = 给已有的 Release 补挂 crx（补发、重发、修复产物时用）
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "已有 tag，例如 mbox-v1.5.0；留空则只做发布检查"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -50,14 +58,16 @@ jobs:
 
   build-crx:
     needs: release-please
-    # 只有「这次真的产生了新版本」才构建，普通合并只走上面那步
-    if: needs.release-please.outputs.released == 'true'
+    # 两种触发：这次真的发了新版，或手动指定了要补挂的 tag
+    if: needs.release-please.outputs.released == 'true' || inputs.tag != ''
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
     steps:
       - name: 检出发布 tag
         uses: actions/checkout@v4
         with:
-          ref: ${{ needs.release-please.outputs.tag }}
+          ref: ${{ inputs.tag || needs.release-please.outputs.tag }}
 
       - name: 准备 Node
         uses: actions/setup-node@v4
@@ -72,14 +82,40 @@ jobs:
         env:
           MBOX_PEM_BASE64: ${{ secrets.MBOX_PEM_BASE64 }}
         run: |
-          if [ -z "$MBOX_PEM_BASE64" ]; then
+          set -euo pipefail
+          raw="${MBOX_PEM_BASE64:-}"
+          if [ -z "$raw" ]; then
             echo "缺少 secret: MBOX_PEM_BASE64" >&2
             exit 1
           fi
-          printf '%s' "$MBOX_PEM_BASE64" | base64 -d > "$RUNNER_TEMP/mbox.pem"
-          chmod 600 "$RUNNER_TEMP/mbox.pem"
+
+          pem="$RUNNER_TEMP/mbox.pem"
+
+          if printf '%s' "$raw" | grep -q -- '-----BEGIN'; then
+            # 兼容直接把 PEM 原文存进 secret 的贴法
+            echo "secret 是 PEM 原文，直接写入临时文件"
+            printf '%s\n' "$raw" > "$pem"
+          else
+            # 兼容粘贴时带空格/换行/制表符，以及 URL-safe 变体
+            clean=$(printf '%s' "$raw" | tr -d ' \t\r\n')
+            if printf '%s' "$clean" | grep -q '[^A-Za-z0-9+/=_-]'; then
+              echo "secret 既不是 PEM 也不是合法 base64，以下是里面不该出现的字符：" >&2
+              printf '%s' "$clean" | tr -d 'A-Za-z0-9+/=_-' | fold -w1 | sort -u | head -10 >&2
+              exit 1
+            fi
+            # 补齐被截断的 padding
+            case $(( ${#clean} % 4 )) in
+              2) clean="${clean}==" ;;
+              3) clean="${clean}=" ;;
+              1) echo "base64 长度不合法（可能被截断）" >&2; exit 1 ;;
+            esac
+            printf '%s' "$clean" | tr '_-' '/+' | base64 -d > "$pem"
+          fi
+
+          chmod 600 "$pem"
+          head -1 "$pem" | grep -q 'PRIVATE KEY' || { echo "还原结果不是 PEM 私钥" >&2; exit 1; }
           # 只输出「RSA key ok」，不打印任何密钥内容
-          openssl rsa -in "$RUNNER_TEMP/mbox.pem" -check -noout
+          openssl rsa -in "$pem" -check -noout
 
       - name: 构建并打包 crx
         env:
@@ -89,8 +125,10 @@ jobs:
       - name: 上传 crx 到 Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.release-please.outputs.tag }}
         run: |
-          VERSION="${TAG#v}"
-          gh release upload "$TAG" "dist/mbox-${VERSION}.crx" --clobber
+          set -euo pipefail
+          # 产物名由 manifest 版本决定，不解析 tag（tag 可能带 mbox- 之类前缀）
+          crx=$(ls dist/mbox-*.crx | head -1)
+          echo "上传 ${crx} 到 ${TAG}"
+          gh release upload "$TAG" "$crx" --clobber
           gh release view "$TAG" --json assets --jq '.assets[].name'

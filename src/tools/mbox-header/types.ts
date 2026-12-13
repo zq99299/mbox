@@ -89,7 +89,7 @@ export interface CompileDiagnostic {
 /**
  * 监测到的一条命中记录
  *
- * 来源：chrome.declarativeNetRequest.onRuleMatchedDebug（仅未打包扩展可用），
+ * 来源：chrome.declarativeNetRequest.onRuleMatchedDebug（需开发者模式安装），
  * 是浏览器主动回执，不是客户端复算
  */
 export interface MonitorEntry {

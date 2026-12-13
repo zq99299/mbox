@@ -16,7 +16,7 @@
 
     <div class="sp-monitor-stat">
       <template v-if="!available">
-        监测不可用（需未打包扩展 + 重新加载扩展）
+        监测不可用（请重新加载扩展）
       </template>
       <template v-else-if="running">
         <span class="sp-monitor-target" :title="targetLabel">统计目标：{{ targetLabel }}</span>

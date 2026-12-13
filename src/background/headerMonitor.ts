@@ -2,7 +2,8 @@
  * 请求头工具 · 命中监测（service worker 侧）
  *
  * 数据源：chrome.declarativeNetRequest.onRuleMatchedDebug —— 浏览器主动回执
- * 「哪条规则命中了哪个请求」，仅未打包扩展可用，因此本工具不发布的前提下可用。
+ * 「哪条规则命中了哪个请求」，需要 declarativeNetRequestFeedback 权限 + 开发者模式安装
+ * （本项目通过 Releases 的 crx 手动安装，实测可用）。
  *
  * 生命周期：侧边栏建立 port 连接 = 监测会话开始；port 全部断开 = 会话结束（清数据）。
  * 保活：会话期间每 20s 调一次扩展 API，避免 service worker 空闲 30s 被回收后事件断流。
@@ -178,7 +179,8 @@ export const initHeaderMonitor = (): void => {
   const available = Boolean(chrome.declarativeNetRequest.onRuleMatchedDebug);
   if (!available) {
     console.warn(
-      '[mbox-header] onRuleMatchedDebug 不可用：需要未打包扩展 + declarativeNetRequestFeedback 权限'
+      '[mbox-header] onRuleMatchedDebug 不可用：需要 declarativeNetRequestFeedback 权限 + 开发者模式安装，' +
+        '改过权限后请重新加载扩展'
     );
   }
 

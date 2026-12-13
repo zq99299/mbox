@@ -210,7 +210,7 @@ const sourceClosed = ref(false);
 const monitorRunning = ref(false);
 /** 是否因切到规则编辑页而暂停记录（数据保留） */
 const monitorPaused = ref(false);
-/** onRuleMatchedDebug 是否可用（打包后的扩展不可用） */
+/** onRuleMatchedDebug 是否可用（商店打包版本不可用，需开发者模式安装） */
 const monitorAvailable = ref(true);
 /** 当前 tab 的命中记录 */
 const monitorEntries = ref<MonitorEntry[]>([]);

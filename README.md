@@ -32,11 +32,20 @@
 
 ## 安装
 
-到 [GitHub Releases](https://github.com/zq99299/mbox/releases) 下载最新的 `mbox-x.y.z.crx`，在 `chrome://extensions/` 开启「开发者模式」后把 crx 拖进去即可。
+到 [GitHub Releases](https://github.com/zq99299/mbox/releases) 下载安装包。先在 `chrome://version` 看一眼 Chrome 版本，按版本选包——两种方式都要先在 `chrome://extensions/` 打开「开发者模式」：
+
+| Chrome 版本 | 用哪个包 | 怎么装 |
+|-------------|----------|--------|
+| 120 及以下 | `mbox-x.y.z.crx` | 直接拖进扩展页面 |
+| 120 以上 | `mbox-x.y.z.zip` | 先试直接拖入 zip；没反应就解压到空文件夹，点「加载已解压的扩展程序」选中该文件夹 |
+
+- 120 是实测经验分界，不是官方政策：低版本 Chrome 拖 crx 正常；较新版本（本机实测 157）会提示「扩展程序未列在 Chrome 应用商店中」，装上了开关也是灰的、无法启用，只能改用 zip
+- 解压加载的副作用：那个文件夹不能删、不能移动，扩展直接读它
+- 两种方式装出来扩展 ID 相同（`manifest.json` 里固定了公钥），数据和设置互通
 
 > Assets 里的 `Source code (zip)` 和 `Source code (tar.gz)` 是 GitHub 自动附带的源码快照，安装用不到。
 
-更新时直接拖入新版 crx 覆盖，**不要卸载重装**（会清空历史记录和设置）。完整步骤见 [安装与更新](docs/用户指南/安装与更新.md)。
+更新时按当初安装的方式覆盖，**不要卸载重装**（会清空历史记录和设置）：crx/zip 直接把新包拖进去覆盖；解压方式则是覆盖文件夹内容后回扩展页面点「重新加载」。详见 [安装与更新](docs/用户指南/安装与更新.md)。
 
 ## 用户指南
 

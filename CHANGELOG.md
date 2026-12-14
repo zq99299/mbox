@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/zq99299/mbox/compare/v1.7.0...v1.7.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **ci:** 发版同时产出 crx 和 zip ([fe299af](https://github.com/zq99299/mbox/commit/fe299af864cd8e8406058d4c102e2bed3c3c7889))
+
 ## [1.7.0](https://github.com/zq99299/mbox/compare/v1.6.1...v1.7.0) (2026-12-13)
 
 

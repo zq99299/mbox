@@ -16,12 +16,15 @@
 #
 # 输出：
 #   dist/mbox-<version>.crx   （version 取自 dist/chrome/manifest.json）
+#   dist/mbox-<version>.zip   （与 crx 内容一致，Chrome 新版拦截 crx 手动安装时，
+#                              用户可解压后「加载已解压的扩展程序」安装）
 #
 # 退出码：
 #   0 = 打包且校验通过
 #   1 = 前置检查失败（缺私钥 / 缺构建产物 / 缺工具 / 找不到 Chrome）
 #   2 = 打包失败
 #   3 = 校验失败（ID 不一致，说明用错了私钥）
+#   4 = zip 打包失败
 # ====================================
 
 set -euo pipefail
@@ -32,6 +35,7 @@ ROOT_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 SRC_DIR="$ROOT_DIR/dist/chrome"
 MANIFEST="$SRC_DIR/manifest.json"
 CRX="$SRC_DIR.crx"
+ZIP="$SRC_DIR.zip"
 
 info() { printf '[info] %s\n' "$1"; }
 ok()   { printf '[ ok ] %s\n' "$1"; }
@@ -70,6 +74,7 @@ CHROME_BIN=$(detect_chrome)
 [ -f "$MANIFEST" ] || { fail "找不到构建产物：${MANIFEST}（先执行 npm run build:chrome）"; exit 1; }
 command -v python3 >/dev/null 2>&1 || { fail "缺少 python3（用于校验 crx）"; exit 1; }
 command -v openssl >/dev/null 2>&1 || { fail "缺少 openssl（用于比对公钥）"; exit 1; }
+command -v zip >/dev/null 2>&1 || { fail "缺少 zip（用于生成 zip 包）"; exit 1; }
 
 info "Chrome：$($CHROME_BIN --version 2>/dev/null || echo "$CHROME_BIN")"
 info "私钥：$MBOX_PEM"
@@ -97,6 +102,8 @@ pack_once() {
 }
 
 rm -f "$CRX"
+# 清掉扩展目录内的历史打包产物（如本地产物残留），否则会被卷进 crx 和 zip
+rm -f "$SRC_DIR"/*.zip "$SRC_DIR"/*.crx
 info "开始打包（第 1 次尝试）"
 pack_once
 
@@ -167,6 +174,19 @@ PY
 OUT="$ROOT_DIR/dist/mbox-${VERSION}.crx"
 mv -f "$CRX" "$OUT"
 
+# ---------- 生成 zip 包 ----------
+# 与 crx 内容一致，直接压 dist/chrome；manifest.json 必须在压缩包根目录
+# -x 排除 macOS 垃圾文件（.DS_Store 等）和 Finder 压缩残留的 __MACOSX
+info "开始生成 zip 包"
+rm -f "$ZIP"
+if ! ( cd "$SRC_DIR" && zip -qr "$ZIP" . -x ".*" "*/.*" "__MACOSX/*" ); then
+  fail "zip 打包失败"
+  exit 4
+fi
+ZIP_OUT="$ROOT_DIR/dist/mbox-${VERSION}.zip"
+mv -f "$ZIP" "$ZIP_OUT"
+
 ok "打包完成"
 echo "  产物：${OUT}（$(du -h "$OUT" | cut -f1)）"
+echo "  产物：${ZIP_OUT}（$(du -h "$ZIP_OUT" | cut -f1)）"
 exit 0

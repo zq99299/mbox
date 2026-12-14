@@ -1,11 +1,11 @@
 # ====================================
-# 合并到 main 后：自动计算版本 -> 发 Release -> 打 crx 挂到 Release 上
+# 合并到 main 后：自动计算版本 -> 发 Release -> 打 crx/zip 挂到 Release 上
 # ====================================
 # 流程：
 #   1. 合并到 main，release-please 分析 conventional commits，
 #      自动开一个 release PR（改 package.json / src/manifest.json 的 version + 写 CHANGELOG.md）
 #   2. 合并这个 release PR，立刻打 tag 并创建 GitHub Release
-#   3. 同一个 workflow 检测到 release_created，按 tag 构建并打包 crx，上传到该 Release
+#   3. 同一个 workflow 检测到 release_created，按 tag 构建并打包 crx 和 zip，上传到该 Release
 #
 # 版本号规则（Chrome 硬约束）：
 #   manifest 的 version 只允许 1-4 段纯整数，所以只在 main 发正式版，
@@ -25,7 +25,7 @@ on:
       - main
   # 手动触发：
   #   留空 tag = 只做常规发布检查（等于再跑一次分析）
-  #   填 tag   = 给已有的 Release 补挂 crx（补发、重发、修复产物时用）
+#   填 tag   = 给已有的 Release 补挂 crx/zip（补发、重发、修复产物时用）
   workflow_dispatch:
     inputs:
       tag:
@@ -117,18 +117,19 @@ jobs:
           # 只输出「RSA key ok」，不打印任何密钥内容
           openssl rsa -in "$pem" -check -noout
 
-      - name: 构建并打包 crx
+      - name: 构建并打包 crx 和 zip
         env:
           MBOX_PEM: ${{ runner.temp }}/mbox.pem
         run: npm run release:ci
 
-      - name: 上传 crx 到 Release
+      - name: 上传 crx 和 zip 到 Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           # 产物名由 manifest 版本决定，不解析 tag（tag 可能带 mbox- 之类前缀）
           crx=$(ls dist/mbox-*.crx | head -1)
-          echo "上传 ${crx} 到 ${TAG}"
-          gh release upload "$TAG" "$crx" --clobber
+          zip_file=$(ls dist/mbox-*.zip | head -1)
+          echo "上传 ${crx} ${zip_file} 到 ${TAG}"
+          gh release upload "$TAG" "$crx" "$zip_file" --clobber
           gh release view "$TAG" --json assets --jq '.assets[].name'

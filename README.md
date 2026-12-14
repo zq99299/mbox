@@ -32,16 +32,15 @@
 
 ## 安装
 
-到 [GitHub Releases](https://github.com/zq99299/mbox/releases) 下载安装包。先在 `chrome://version` 看一眼 Chrome 版本，按版本选包——两种方式都要先在 `chrome://extensions/` 打开「开发者模式」：
+到 [GitHub Releases](https://github.com/zq99299/mbox/releases) 下载安装包，先到 `chrome://extensions/` 打开「开发者模式」，然后按顺序试，成功就停：
 
-| Chrome 版本 | 用哪个包 | 怎么装 |
-|-------------|----------|--------|
-| 120 及以下 | `mbox-x.y.z.crx` | 直接拖进扩展页面 |
-| 120 以上 | `mbox-x.y.z.zip` | 先试直接拖入 zip；没反应就解压到空文件夹，点「加载已解压的扩展程序」选中该文件夹 |
+1. **`mbox-x.y.z.crx`**：拖进扩展页面，装上且卡片开关**能打开**就结束
+2. **`mbox-x.y.z.zip`**：crx 开关是灰的（Chrome 提示「未列在应用商店中」）就拖 zip；Chrome 会把内容复制到自己的目录，原 zip 可删
+3. **解压后「加载已解压的扩展程序」**：前两步都不行时，解压到固定文件夹再加载
 
-- 120 是实测经验分界，不是官方政策：低版本 Chrome 拖 crx 正常；较新版本（本机实测 157）会提示「扩展程序未列在 Chrome 应用商店中」，装上了开关也是灰的、无法启用，只能改用 zip
-- 解压加载的副作用：那个文件夹不能删、不能移动，扩展直接读它
-- 两种方式装出来扩展 ID 相同（`manifest.json` 里固定了公钥），数据和设置互通
+- 能不能装 crx 跟 Chrome 版本没有稳定规律：实测家里 Chrome 159 正常、公司 Chrome 157 被拦，所以别按版本号赌，按上面顺序试
+- 只有第 3 种方式要留着那个文件夹（不能删、不能移动）；拖 zip 安装由 Chrome 自己接管
+- 三种方式装出来扩展 ID 相同（`manifest.json` 里固定了公钥），数据和设置互通
 
 > Assets 里的 `Source code (zip)` 和 `Source code (tar.gz)` 是 GitHub 自动附带的源码快照，安装用不到。
 

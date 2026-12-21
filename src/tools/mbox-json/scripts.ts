@@ -6,7 +6,7 @@ import '../../styles/global.scss';
 import { createApp } from 'vue';
 import { pinia } from '../../stores';
 import { initAppStorage } from '../../stores/utils/storageInitializer';
-import { initAnalytics } from '../../utils/analytics';
+import { initPageAnalytics } from '../../utils/analytics';
 import JsonFormatApp from './JsonFormatApp.vue';
 
 /**
@@ -14,7 +14,7 @@ import JsonFormatApp from './JsonFormatApp.vue';
  */
 async function initApp() {
   await initAppStorage();
-  await initAnalytics();
+  await initPageAnalytics('/pv/tool/mbox-json', 'JSON 格式化');
   const app = createApp(JsonFormatApp);
   app.use(pinia);
   app.mount('#app');

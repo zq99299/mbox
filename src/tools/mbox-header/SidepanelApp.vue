@@ -168,6 +168,7 @@
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useThemeStore } from '../../stores/themeStore';
+import { trackAction } from '../../utils/analytics';
 import { isGroupEnabled } from './core/compile';
 import { EDITOR_PAGE_PATH, isEditorUrl } from './core/editorTab';
 import { hostOf } from './core/monitor';
@@ -229,8 +230,15 @@ monitorClient.onUnavailable(() => {
   monitorPaused.value = false;
 });
 
-/** 开始监测当前 tab */
-const startMonitor = (): void => {
+/**
+ * 开始监测当前 tab
+ *
+ * @param source - 触发来源，manual 为用户点击「开启」，auto 为自动启动（不埋点，避免切标签虚高）
+ */
+const startMonitor = (source: 'manual' | 'auto' = 'manual'): void => {
+  if (source === 'manual') {
+    trackAction('mbox-header/monitor-start');
+  }
   monitorClient.start(currentTabId.value);
   monitorRunning.value = true;
   monitorPaused.value = false;
@@ -259,7 +267,7 @@ const toggleAutoStartMonitor = (): void => {
   const next = !headerStore.autoStartMonitor;
   headerStore.setAutoStartMonitor(next);
   if (next) {
-    startMonitor();
+    startMonitor('auto');
   } else {
     stopMonitor();
   }
@@ -284,6 +292,7 @@ const enabledHeaderCount = (group: RuleGroup): number =>
  */
 const toggleGroup = (group: RuleGroup): void => {
   group.enabled = !isGroupEnabled(group);
+  trackAction('mbox-header/toggle-rule', isGroupEnabled(group) ? 'on' : 'off');
 };
 
 /**
@@ -386,7 +395,7 @@ onMounted(async () => {
   chrome.tabs.onRemoved.addListener(onTabRemoved);
   // 默认开启监测：拿到 tabId 后自动开始（取不到 tabId 时不启动，避免空转保活）
   if (headerStore.autoStartMonitor && currentTabId.value !== null) {
-    startMonitor();
+    startMonitor('auto');
   }
 });
 

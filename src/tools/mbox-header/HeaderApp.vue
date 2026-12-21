@@ -500,6 +500,7 @@
  */
 import { computed, onMounted, ref } from 'vue';
 import { useThemeStore } from '../../stores/themeStore';
+import { trackAction } from '../../utils/analytics';
 import ToastContainer from '../../components/ToastContainer/index.vue';
 import Tooltip from '../../components/Tooltip/index.vue';
 import { RESOURCE_TYPE_OPTIONS } from './constants';
@@ -633,6 +634,7 @@ const toggleSidePanel = async (): Promise<void> => {
       await chrome.sidePanel.close({ windowId: tab.windowId });
     } else {
       await chrome.sidePanel.open({ windowId: tab.windowId });
+      trackAction('mbox-header/sidepanel-open', 'from-tool');
     }
     sidePanelOpen.value = !wasOpen;
   } catch (error) {
@@ -777,6 +779,7 @@ const moveGroup = (index: number, direction: -1 | 1): void => {
  */
 const toggleGroup = (group: RuleGroup): void => {
   group.enabled = !isGroupEnabled(group);
+  trackAction('mbox-header/toggle-rule', isGroupEnabled(group) ? 'on' : 'off');
   toast(isGroupEnabled(group) ? `已启用「${group.name}」` : `已停用「${group.name}」`);
 };
 

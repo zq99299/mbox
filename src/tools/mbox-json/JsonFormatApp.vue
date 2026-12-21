@@ -224,7 +224,7 @@ import type { JsonToolMode, ExtractedJson } from './types';
 import { useJsonStore } from '../../stores/jsonStore';
 import { useThemeStore } from '../../stores/themeStore';
 import { metadata } from './metadata';
-import { trackPageView } from '../../utils/analytics';
+import { trackAction } from '../../utils/analytics';
 import { USER_GUIDE_URL } from '../../config/constants';
 
 /**
@@ -268,7 +268,7 @@ const standardPanelRef = ref<InstanceType<typeof JsonEditorPanel> & JsonEditorPa
 const mode = ref<JsonToolMode>(jsonStore.settings.defaultMode);
 
 watch(mode, (newMode) => {
-  trackPageView(`/json-format/${newMode}`, `${newMode === 'standard' ? '标准' : '智能'}模式`);
+  trackAction('mbox-json/mode', newMode);
 }, { immediate: true });
 
 /**

@@ -9,7 +9,7 @@ import { createApp } from 'vue';
 import CodeDiffApp from './CodeDiffApp.vue';
 import pinia from '../../stores/index';
 import { initAppStorage } from '../../stores/utils/storageInitializer';
-import { initAnalytics, trackPageView } from '../../utils/analytics';
+import { initPageAnalytics } from '../../utils/analytics';
 
 import '../../utils/logger'
 
@@ -21,8 +21,7 @@ import '../../utils/logger'
 const initApp = async (): Promise<void> => {
   // 初始化存储缓存
   await initAppStorage();
-  await initAnalytics();
-  trackPageView('/code-diff');
+  await initPageAnalytics('/pv/tool/mbox-code-diff', '代码对比');
 
   // 创建 Vue 应用实例
   const app = createApp(CodeDiffApp);

@@ -18,6 +18,7 @@ import {
 } from '../../../stores/adapters/chromeStorageAdapter';
 import { DEFAULT_RESOURCE_TYPES, HEADER_STORE_KEY, HISTORY_LIMIT } from '../constants';
 import { isGroupEnabled } from '../core/compile';
+import { trackAction } from '../../../utils/analytics';
 import { backfillLabels } from '../core/history';
 import type { HeaderHistoryItem, Profile, RuleGroup } from '../types';
 
@@ -109,6 +110,7 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
    */
   const setActiveProfile = (id: string | null): void => {
     activeProfileId.value = id;
+    trackAction('mbox-header/profile-switch', id ? 'select' : 'clear');
   };
 
   /**
@@ -117,6 +119,7 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
    */
   const setEnabled = (value: boolean): void => {
     enabled.value = value;
+    trackAction('mbox-header/toggle-enabled', value ? 'on' : 'off');
   };
 
   /**
@@ -140,6 +143,7 @@ export const useHeaderToolStore = defineStore('headerTool', () => {
    * @returns {Profile} 新建的 Profile
    */
   const createProfile = (): Profile => {
+    trackAction('mbox-header/profile-create');
     const profile = createDefaultProfile(`方案 ${profiles.value.length + 1}`);
     profiles.value.push(profile);
     return profile;

@@ -176,25 +176,22 @@ export async function initAnalytics(): Promise<void> {
 }
 
 /**
- * 追踪页面浏览（PV）
+ * 发送一次页面浏览打点
  *
- * 发送 PV 打点和访客 ID 自定义变量
  * 内部会自动拼接 BAIDU_BASE_URL 前缀和版本号路径
- * 版本信息用于在百度统计后台查看版本分布（免费功能）
+ * 版本信息用于在百度统计后台查看版本分布（免费版仅支持页面维度）
  *
- * @param pagePath - 页面路径，如 '/popup'
- * @param pageTitle - 页面标题，如 'JSON 格式化工具'
+ * @param pagePath - 页面路径或动作路径，如 '/pv/popup'、'/ev/mbox-json/mode'
+ * @param pageTitle - 页面标题
  *
  * @example
  * ```typescript
  * // 实际发送的 URL 会包含版本号：
- * // https://mbox.mrcode.cn/v1.0.10/json-format
- * trackPageView('/json-format', 'JSON 格式化工具');
+ * // https://mbox.mrcode.cn/v1.7.1/pv/popup
+ * sendPv('/pv/popup', 'mbox 工具箱');
  * ```
  */
-export function trackPageView(pagePath: string, pageTitle?: string): void {
-  if (!isInitialized) return
-
+function sendPv(pagePath: string, pageTitle?: string): void {
   const { ds, cl, ww, vl } = getScreenInfo()
   const { ln, ck, ja } = getNavigatorInfo()
   const now = Date.now().toString()
@@ -226,17 +223,81 @@ export function trackPageView(pagePath: string, pageTitle?: string): void {
     sn: Math.floor(Math.random() * 100000).toString(), // sessionNumber: 会话编号
     ww,                             // windowWidth: 窗口宽度（像素）
   })
+}
 
+/**
+ * 上报访客 ID 自定义变量
+ *
+ * 仅由页面级 PV 调用，避免动作打点重复上报同一变量
+ */
+function sendVisitorVar(): void {
   sendBeacon({
     si: BAIDU_SITE_ID,              // siteId: 百度统计站点ID
     et: '2',                        // eventType: 2=自定义变量
     ep: `1*visitor_id*${visitorId}*1`, // eventParams: 自定义变量
                                     //   格式: 索引*变量名*变量值*结束标记
                                     //   visitor_id 用于精确UV统计，基于chrome.storage持久化
-    lt: now,                        // loadTime: 事件触发时间戳（毫秒）
+    lt: Date.now().toString(),      // loadTime: 事件触发时间戳（毫秒）
     v: PROTOCOL_VERSION,            // version: 协议版本号
     rnd: getRandom(),               // random: 随机数，防止请求缓存
   })
+}
+
+/**
+ * 追踪页面浏览（PV）
+ *
+ * 发送 PV 打点和访客 ID 自定义变量
+ *
+ * @param pagePath - 页面路径，如 '/pv/popup'
+ * @param pageTitle - 页面标题，如 'mbox 工具箱'
+ *
+ * @example
+ * ```typescript
+ * // 实际发送的 URL 会包含版本号：
+ * // https://mbox.mrcode.cn/v1.7.1/pv/popup
+ * trackPageView('/pv/popup', 'mbox 工具箱');
+ * ```
+ */
+export function trackPageView(pagePath: string, pageTitle?: string): void {
+  if (!isInitialized) return
+
+  sendPv(pagePath, pageTitle)
+  sendVisitorVar()
+}
+
+/**
+ * 追踪功能动作（以虚拟 PV 形式上报）
+ *
+ * 免费版百度统计已下线事件分析报表，只能靠页面维度区分，
+ * 因此动作统一收敛到 /ev/ 前缀下，与真实页面（/pv/ 前缀）隔离
+ *
+ * @param name - 动作路径，如 'mbox-header/profile-switch'
+ * @param label - 枚举值标签，如 'on'、'from-popup'
+ *
+ * @example
+ * ```typescript
+ * // 实际发送：https://mbox.mrcode.cn/v1.7.1/ev/mbox-header/toggle-enabled/on
+ * trackAction('mbox-header/toggle-enabled', 'on');
+ * ```
+ */
+export function trackAction(name: string, label?: string): void {
+  if (!isInitialized) return
+
+  sendPv(`/ev/${name}${label ? `/${label}` : ''}`)
+}
+
+/**
+ * 页面入口埋点
+ *
+ * 初始化统计后，依次上报版本探针与当前页面 PV
+ *
+ * @param pagePath - 页面路径，如 '/pv/popup'
+ * @param pageTitle - 页面标题
+ */
+export async function initPageAnalytics(pagePath: string, pageTitle?: string): Promise<void> {
+  await initAnalytics()
+  trackAction('version')
+  trackPageView(pagePath, pageTitle)
 }
 
 /**
@@ -274,6 +335,8 @@ export function trackEvent(category: string, action: string, label?: string, val
  * 监听扩展安装和更新事件，自动发送对应的打点
  * 应在 background 脚本中调用
  *
+ * 注意：免费版百度统计无事件分析报表，故以虚拟 PV 形式上报
+ *
  * @example
  * ```typescript
  * initAnalytics().then(() => {
@@ -284,9 +347,9 @@ export function trackEvent(category: string, action: string, label?: string, val
 export function trackExtensionLifecycle(): void {
   chrome.runtime.onInstalled.addListener((details) => {
     if (details.reason === 'install') {
-      trackEvent('extension', 'install')
+      trackAction('extension/install')
     } else if (details.reason === 'update') {
-      trackEvent('extension', 'update', details.previousVersion)
+      trackAction('extension/update', details.previousVersion)
     }
   })
 }

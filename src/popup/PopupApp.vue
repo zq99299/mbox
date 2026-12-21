@@ -79,7 +79,7 @@ import { useThemeStore } from '../stores/themeStore';
 import { metadata as jsonToolMeta } from '../tools/mbox-json/metadata';
 import { metadata as codeDiffToolMeta } from '../tools/mbox-code-diff/metadata';
 import { metadata as headerToolMeta } from '../tools/mbox-header/metadata';
-import { trackEvent } from '../utils/analytics';
+import { trackAction } from '../utils/analytics';
 import { USER_GUIDE_URL, FEISHU_GUIDE_URL, UPDATE_URL, EXTENSION_VERSION } from '../config/constants';
 
 /**
@@ -189,14 +189,14 @@ const tools: ToolConfig[] = [
  * @param {ToolConfig} tool - 工具配置对象
  */
 const openTool = (tool: ToolConfig): void => {
-  trackEvent('tool', 'open', tool.id);
+  trackAction('popup/tool-open', tool.id);
   if (tool.id === 'mbox-header') {
     const windowId = currentWindowId.value;
     if (windowId === null) {
       chrome.tabs.create({ url: chrome.runtime.getURL(tool.path) });
       return;
     }
-    trackEvent('tool', 'open-sidepanel', tool.id);
+    trackAction('mbox-header/sidepanel-open', 'from-popup');
     // 必须同步调用：await 之后再调 sidePanel.open 会丢掉用户手势
     chrome.sidePanel.open({ windowId })
       .catch((error) => {

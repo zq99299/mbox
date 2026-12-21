@@ -12,7 +12,7 @@ import '../../styles/global.scss';
 import { createApp } from 'vue';
 import { pinia } from '../../stores';
 import { initAppStorage } from '../../stores/utils/storageInitializer';
-import { initAnalytics, trackPageView } from '../../utils/analytics';
+import { initPageAnalytics } from '../../utils/analytics';
 import SidepanelApp from './SidepanelApp.vue';
 import { registerSidePanelPing } from './sidepanelBridge';
 import './SidepanelApp.scss';
@@ -25,8 +25,7 @@ async function initApp(): Promise<void> {
   await initAppStorage();
   // 让工具页能探测到「侧边栏已打开」
   registerSidePanelPing();
-  await initAnalytics();
-  trackPageView('/sidepanel/mbox-header');
+  await initPageAnalytics('/pv/panel/mbox-header', '请求头工具 · 侧边栏');
   const app = createApp(SidepanelApp);
   app.use(pinia);
   app.mount('#app');

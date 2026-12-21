@@ -1,6 +1,6 @@
 # mbox 我的工具箱
 
-[![release](https://img.shields.io/github/v/release/zq99299/mbox?style=flat-square&label=release&color=2ea44f)](https://github.com/zq99299/mbox/releases) [![license](https://img.shields.io/github/license/zq99299/mbox?style=flat-square&color=2ea44f)](LICENSE)
+[![release](https://img.shields.io/github/v/release/zq99299/mbox?style=flat-square&label=release&color=2ea44f)](https://github.com/zq99299/mbox/releases) [![license](https://img.shields.io/github/license/zq99299/mbox?style=flat-square&color=2ea44f)](LICENSE) [![build](https://img.shields.io/github/actions/workflow/status/zq99299/mbox/release.yml?style=flat-square&label=build)](https://github.com/zq99299/mbox/actions/workflows/release.yml) [![manifest](https://img.shields.io/badge/manifest-v3-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](src/manifest.json)
 
 面向开发者的浏览器扩展工具箱：JSON 格式化、代码对比、请求头改写。所有数据在本地处理，不上传服务器，断网也能用。
 

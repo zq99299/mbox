@@ -52,10 +52,14 @@ export default [
                 }
             }],
             'jsdoc/require-param': 'warn',
-            'jsdoc/require-param-type': 'warn',
+            // 类型已在 TS 签名上声明，JSDoc 再写 {type} 属重复维护，故关闭
+            'jsdoc/require-param-type': 'off',
             'jsdoc/require-returns': 'warn',
-            'jsdoc/require-returns-type': 'warn',
-            'jsdoc/check-tag-names': 'warn',
+            'jsdoc/require-returns-type': 'off',
+            'jsdoc/check-tag-names': ['warn', {
+                // Vue 组件文档约定的自定义标签
+                definedTags: ['component', 'updated']
+            }],
             'jsdoc/check-types': 'warn',
         }
     },

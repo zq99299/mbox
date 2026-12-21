@@ -18,7 +18,12 @@
                 v{{ toolMetadata.version }}
               </div>
             </div>
-            <a class="update-link" :href="UPDATE_URL" target="_blank" rel="noopener noreferrer">
+            <a
+              class="update-link"
+              :href="UPDATE_URL"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               🔄 获取更新 v{{ EXTENSION_VERSION }}
             </a>
             <button class="close-btn" @click="handleClose">

@@ -56,7 +56,10 @@ const settle = async (rounds = 6): Promise<void> => {
   for (let i = 0; i < rounds; i++) await new Promise(r => setTimeout(r, 0));
 };
 
-/** 独立模块图 + 挂到 app 上激活 persistedstate 插件（pinia.use 在 app.use 前只是暂存） */
+/**
+ * 独立模块图 + 挂到 app 上激活 persistedstate 插件（pinia.use 在 app.use 前只是暂存）
+ * @returns 初始化完成的 json store 实例
+ */
 const createStore = async () => {
   vi.resetModules();
   const { createApp } = await import('vue');

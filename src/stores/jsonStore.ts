@@ -98,6 +98,8 @@ export const useJsonStore = defineStore('json', () => {
    * - 包含特殊字符 → 正常存储
    *
    * @param data - JSON数据字符串
+   * @param customName
+   * @returns 新增或命中的历史记录，数据为空或超过大小上限时返回 null
    */
   const addHistoryRecord = (data: string, customName?: string): HistoryRecord | null => {
     if (!data || !data.trim()) {

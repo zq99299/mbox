@@ -6,9 +6,12 @@ import '../../styles/global.scss';
 import { createApp } from 'vue';
 import { pinia } from '../../stores';
 import { initAppStorage } from '../../stores/utils/storageInitializer';
-import { initAnalytics, trackPageView } from '../../utils/analytics';
+import { initAnalytics } from '../../utils/analytics';
 import JsonFormatApp from './JsonFormatApp.vue';
 
+/**
+ *
+ */
 async function initApp() {
   await initAppStorage();
   await initAnalytics();

@@ -18,10 +18,9 @@
 import { ref, onMounted, onBeforeUnmount, watch, computed } from 'vue';
 import * as monaco from 'monaco-editor';
 import '../../utils/monaco-env';
-import { formatCode, isLanguageSupported } from '../../utils/formatters';
-import type { FormatResult, FormatError } from '../../utils/formatters';
+import { formatCode } from '../../utils/formatters';
+import type { FormatError } from '../../utils/formatters';
 import { SUPPORTED_LANGUAGES } from '../../stores/codeDiffStore';
-import type { LanguageConfig } from '../../stores/codeDiffStore';
 
 /**
  * 组件名称

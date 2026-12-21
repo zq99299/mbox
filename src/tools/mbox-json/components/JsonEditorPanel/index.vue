@@ -14,8 +14,9 @@
             :max-width="200"
             @update:model-value="handleNameChange"
           />
-          <Tooltip content="点击可编辑当前 JSON 数据的命名；无数据时不可编辑；如果该数据同时存在于收藏和历史中，重命名将同步更新两者" 
-                   :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }" 
+          <Tooltip
+            content="点击可编辑当前 JSON 数据的命名；无数据时不可编辑；如果该数据同时存在于收藏和历史中，重命名将同步更新两者" 
+            :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }" 
           />
         </div>
       </div>
@@ -67,9 +68,9 @@
         </div>
         <textarea
           :id="'jsonInput-' + panelId"
-          class="json-input-textarea"
           ref="jsonTextarea"
           v-model="jsonInput"
+          class="json-input-textarea"
           spellcheck="false"
           placeholder="例如：{&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;1.0&quot;}"
         />
@@ -139,13 +140,13 @@
                 <!-- 左侧：搜索输入框 + 搜索结果（两行） -->
                 <div class="search-left" :class="{ 'has-results-container': hasResults }">
                   <input
+                    ref="searchInputRef"
                     v-model="searchKeyword"
                     type="text"
                     placeholder="输入搜索关键词..."
-                    @keyup.enter="handleSearch"
                     class="search-input"
-                    ref="searchInputRef"
-                  />
+                    @keyup.enter="handleSearch"
+                  >
                   
                   <!-- 搜索结果信息：显示在左侧下方 -->
                   <div v-if="hasResults" class="search-result-inline">
@@ -155,18 +156,32 @@
                 
                 <!-- 右侧：所有按钮在一个 btn-group 中 -->
                 <div class="btn-group search-right">
-                  <button class="icon-btn" @click="handleSearch" title="搜索">
+                  <button class="icon-btn" title="搜索" @click="handleSearch">
                     🔍 搜索
                   </button>
                   
-                  <button class="icon-btn" :disabled="!hasResults" @click="handlePrevResult" title="上一个 (可使用快捷键 ↑)">⬆ 上一个</button>
-                  <button class="icon-btn" :disabled="!hasResults" @click="handleNextResult" title="下一个 (可使用快捷键 ↓)">⬇ 下一个</button>
+                  <button
+                    class="icon-btn"
+                    :disabled="!hasResults"
+                    title="上一个 (可使用快捷键 ↑)"
+                    @click="handlePrevResult"
+                  >
+                    ⬆ 上一个
+                  </button>
+                  <button
+                    class="icon-btn"
+                    :disabled="!hasResults"
+                    title="下一个 (可使用快捷键 ↓)"
+                    @click="handleNextResult"
+                  >
+                    ⬇ 下一个
+                  </button>
                   
                   <button 
                     class="icon-btn"
                     :class="{ 'active': searchCaseSensitive }"
-                    @click="searchCaseSensitive = !searchCaseSensitive"
                     title="大小写敏感"
+                    @click="searchCaseSensitive = !searchCaseSensitive"
                   >
                     Aa
                   </button>
@@ -174,20 +189,20 @@
                   <button 
                     class="icon-btn"
                     :class="{ 'active': searchUseRegex }"
-                    @click="searchUseRegex = !searchUseRegex"
                     title="正则表达式"
+                    @click="searchUseRegex = !searchUseRegex"
                   >
                     .*
                   </button>
                   
-                  <button class="icon-btn" @click="clearSearch" title="清除">
+                  <button class="icon-btn" title="清除" @click="clearSearch">
                     🗑 清除
                   </button>
                   
                   <button 
                     class="icon-btn"
-                    @click="toggleSearchPanel"
                     title="关闭搜索"
+                    @click="toggleSearchPanel"
                   >
                     ✕
                   </button>
@@ -252,8 +267,10 @@
                     </div>
                   </div>
                   <div v-if="editValue.length > 20" class="json-edit-textarea-actions">
-                    <Tooltip content="快捷键：Esc 取消，由于文本输入框可以换行，不支持 Enter 自动保存"
-                             :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }"/>
+                    <Tooltip
+                      content="快捷键：Esc 取消，由于文本输入框可以换行，不支持 Enter 自动保存"
+                      :content-style="{ whiteSpace: 'normal', maxWidth: '280px' }"
+                    />
                     <span class="json-edit-textarea-btns">
                       <button class="icon-btn confirm" title="保存" @click="handleSave">✓ 确认</button>
                       <button class="icon-btn cancel" title="取消 (Esc)" @click="handleCancel">✕ 取消</button>
@@ -270,13 +287,13 @@
                 >
                   <template v-for="(part, idx) in highlightText(defaultValue)" :key="idx">
                     <span v-if="typeof part === 'string'">{{ part }}</span>
-                    <component v-else :is="part as any" />
+                    <component :is="part as any" v-else />
                   </template>
                 </span>
                 <template v-else>
                   <template v-for="(part, idx) in highlightText(defaultValue)" :key="idx">
                     <span v-if="typeof part === 'string'">{{ part }}</span>
-                    <component v-else :is="part as any" />
+                    <component :is="part as any" v-else />
                   </template>
                 </template>
               </span>
@@ -571,6 +588,7 @@ const jsonSettings = computed<ModelValue>(() => {
 
 /**
  * 设置智能模式面板高度（DOM 操作）
+ * @param height
  */
 const setCompactPanelHeight = (height: number): void => {
   const splitViewEl = document.getElementById('splitView-' + props.panelId);
@@ -581,6 +599,7 @@ const setCompactPanelHeight = (height: number): void => {
 
 /**
  * compact 面板高度上限：当前视窗高度减去页头、状态栏与间距的预留
+ * @returns 面板高度上限（px）
  */
 const compactMaxHeight = (): number => Math.max(200, window.innerHeight - 160);
 
@@ -1519,6 +1538,7 @@ const calculateVirtualHeight = (): void => {
 
 /**
  * 开始拖拽调整面板高度（智能模式）
+ * @param e
  */
 const startPanelHeightResize = (e: MouseEvent): void => {
   e.preventDefault();
@@ -1899,6 +1919,7 @@ const shouldShowNodeActions = (node: JsonNode): boolean => {
  * @param expandAll
  * @param collapseAll
  * @param expandToLevel
+ * @returns 展开/折叠菜单项列表
  */
 const getExpandCollapseMenuItems = (
   node: JsonNode,
@@ -1984,6 +2005,7 @@ const getExpandCollapseMenuItems = (
 /**
  * 获取"更多"菜单项配置
  * @param node
+ * @returns 更多菜单项列表
  */
 const getMoreMenuItems = (node: JsonNode): DropdownMenuItem[] => {
   const items: DropdownMenuItem[] = [
@@ -2216,6 +2238,7 @@ const handleSearchResultChange = (newResults: any[]): void => {
 /**
  * 编辑面板键盘事件处理
  * 短值模式（≤20字符）：Enter 保存；长值模式：Enter 正常换行
+ * @param event
  */
 const handleEditKeydown = (event: KeyboardEvent): void => {
   if (editValue.value.length <= 20) {
@@ -2227,6 +2250,7 @@ const handleEditKeydown = (event: KeyboardEvent): void => {
 /**
  * 点击编辑图标，进入编辑模式
  * 设置编辑路径和初始值，通知组件进入编辑状态，自动聚焦输入框
+ * @param node
  */
 const handleEditClick = (node: JsonNode): void => {
   editingPath.value = node.path;
@@ -2291,6 +2315,7 @@ const handleCancel = (): void => {
 /**
  * 数据更新事件处理
  * 编辑保存后组件通过 update:data 事件通知数据变更，同步更新左侧输入框和本地数据
+ * @param newData
  */
 const handleDataUpdate = (newData: unknown): void => {
   const formatted = JSON.stringify(newData, null, 2);
@@ -2333,6 +2358,7 @@ const restoreFromHistory = (data: string, contentHash: string, name: string): vo
 
 /**
  * 获取当前内容哈希
+ * @returns 当前内容哈希，未加载内容时为 null
  */
 const getContentHash = (): string | null => {
   return currentContentHash.value;

@@ -251,14 +251,12 @@ const scrollToErrorMarker = (): void => {
   const text = codeElement.textContent || '';
   const lines = text.split('\n');
   
-  // 查找错误标记行（包含 ^ 的行）
-  let errorMarkerLineIndex = -1;
+  // 查找错误标记位置（包含 ^ 的行）
   let errorMarkerColumn = -1;
   
   for (let i = 0; i < lines.length; i++) {
     const caretIndex = lines[i].indexOf('^');
     if (caretIndex !== -1) {
-      errorMarkerLineIndex = i;
       errorMarkerColumn = caretIndex;
       break;
     }

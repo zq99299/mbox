@@ -70,7 +70,9 @@
                   <input v-model="jsonStore.settings.showLine" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
-                <div class="setting-hint">在键名和值之间绘制连接线，方便对齐查看嵌套结构</div>
+                <div class="setting-hint">
+                  在键名和值之间绘制连接线，方便对齐查看嵌套结构
+                </div>
               </div>
               <div class="setting-item">
                 <label class="setting-label">
@@ -107,7 +109,9 @@
                   <input v-model="jsonStore.settings.showLength" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
-                <div class="setting-hint">折叠对象或数组时，在后面显示包含的子项数量</div>
+                <div class="setting-hint">
+                  折叠对象或数组时，在后面显示包含的子项数量
+                </div>
               </div>
               <div class="setting-item">
                 <label class="setting-label">
@@ -117,7 +121,9 @@
                   <input v-model="jsonStore.settings.clickableLinks" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
-                <div class="setting-hint">自动识别 JSON 值中的 URL，点击可在新标签页打开</div>
+                <div class="setting-hint">
+                  自动识别 JSON 值中的 URL，点击可在新标签页打开
+                </div>
               </div>
             </div>
           </template>
@@ -166,7 +172,9 @@
                   <input v-model="jsonStore.settings.collapsedNodeLengthInfinity" type="checkbox">
                   <span>无限</span>
                 </label>
-                <div class="setting-hint">当对象或数组的子项数量超过此值时，自动折叠显示</div>
+                <div class="setting-hint">
+                  当对象或数组的子项数量超过此值时，自动折叠显示
+                </div>
               </div>
               <div class="setting-item">
                 <label class="setting-label">
@@ -197,7 +205,9 @@
                   <input v-model="jsonStore.settings.virtual" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
-                <div class="setting-hint">仅渲染可见区域的 DOM 节点，大幅提升大数据量时的滚动性能</div>
+                <div class="setting-hint">
+                  仅渲染可见区域的 DOM 节点，大幅提升大数据量时的滚动性能
+                </div>
               </div>
               <div v-if="jsonStore.settings.virtual" class="setting-item">
                 <label class="setting-label">
@@ -226,7 +236,9 @@
                   step="1"
                   class="setting-range"
                 >
-                <div class="setting-hint">虚拟滚动中每行预估高度，影响滚动条精度</div>
+                <div class="setting-hint">
+                  虚拟滚动中每行预估高度，影响滚动条精度
+                </div>
               </div>
               <div v-if="jsonStore.settings.virtual" class="setting-item">
                 <label class="setting-label">
@@ -236,7 +248,9 @@
                   <input v-model="jsonStore.settings.dynamicHeight" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
-                <div class="setting-hint">自动根据父容器计算可视区域高度</div>
+                <div class="setting-hint">
+                  自动根据父容器计算可视区域高度
+                </div>
               </div>
               <div v-if="jsonStore.settings.virtual" class="setting-item" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light);">
                 <label class="setting-label">
@@ -251,7 +265,9 @@
                   step="50"
                   class="setting-range"
                 >
-                <div class="setting-hint">智能模式面板按内容自适应高度（上限为一屏），此值为下限；拖拽面板底部可单独覆盖，重新解析后恢复自适应</div>
+                <div class="setting-hint">
+                  智能模式面板按内容自适应高度（上限为一屏），此值为下限；拖拽面板底部可单独覆盖，重新解析后恢复自适应
+                </div>
               </div>
             </div>
           </template>
@@ -279,7 +295,9 @@
                     <span>智能</span>
                   </label>
                 </div>
-                <div class="setting-hint">打开本工具页面时，默认打开的模式：<br>标准模式：单个 JSON 视图；<br>智能模式：智能提取日志中的 JSON 片段，展示多个 JSON 视图</div>
+                <div class="setting-hint">
+                  打开本工具页面时，默认打开的模式：<br>标准模式：单个 JSON 视图；<br>智能模式：智能提取日志中的 JSON 片段，展示多个 JSON 视图
+                </div>
               </div>
               <div class="setting-item">
                 <label class="setting-label">
@@ -304,7 +322,9 @@
                   <input v-model="jsonStore.settings.autoUnescape" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
-                <div class="setting-hint">自动移除 JSON 字符串中的转义字符，如 \&quot; → &quot;</div>
+                <div class="setting-hint">
+                  自动移除 JSON 字符串中的转义字符，如 \&quot; → &quot;
+                </div>
               </div>
               <div class="setting-item">
                 <label class="setting-label">
@@ -314,7 +334,9 @@
                   <input v-model="jsonStore.settings.editable" type="checkbox">
                   <span class="toggle-slider" />
                 </label>
-                <div class="setting-hint">开启后选中值节点，在操作栏中点击编辑按钮进行编辑</div>
+                <div class="setting-hint">
+                  开启后选中值节点，在操作栏中点击编辑按钮进行编辑
+                </div>
               </div>
             </div>
           </template>

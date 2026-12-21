@@ -103,16 +103,24 @@
     <!-- 智能模式 -->
     <div v-if="mode === 'smart'" class="smart-mode-container" @scroll="handleSmartModeScroll">
       <CollapsePanel v-model:open="logInputOpen" animated class="log-input-section">
-        <template #header="{ open }">
+        <template #header>
           <div class="log-input-header">
             <span style="cursor: pointer">
               <span>📋</span> 日志输入
             </span>
             <div class="log-input-header-actions">
-              <button class="icon-btn" @click.stop="parseLogInput">🔍 解析</button>
-              <button class="icon-btn" @click.stop="clearLogInput">🗑 清空</button>
-              <button class="icon-btn" @click.stop="pasteLogInput">📋 粘贴</button>
-              <button class="icon-btn" @click.stop="copyLogInput">📋 复制</button>
+              <button class="icon-btn" @click.stop="parseLogInput">
+                🔍 解析
+              </button>
+              <button class="icon-btn" @click.stop="clearLogInput">
+                🗑 清空
+              </button>
+              <button class="icon-btn" @click.stop="pasteLogInput">
+                📋 粘贴
+              </button>
+              <button class="icon-btn" @click.stop="copyLogInput">
+                📋 复制
+              </button>
             </div>
           </div>
         </template>
@@ -146,10 +154,10 @@
       <CollapseGroup v-model="openPanelValues" type="multiple" class="smart-panels-list">
         <CollapsePanel
           v-for="(item, idx) in extractedJsons"
+          :id="`smart-panel-${idx}`"
           :key="idx"
           :value="String(idx)"
           :animated="false"
-          :id="`smart-panel-${idx}`"
           class="smart-panel-wrapper"
         >
           <template #header>
@@ -197,7 +205,6 @@
     />
 
     <WhatsNew ref="whatsNewRef" :tool-metadata="metadata" />
-
   </div>
 </template>
 
@@ -331,6 +338,7 @@ const showScrollTopBtn = ref<boolean>(false);
 
 /**
  * 智能模式滚动监听
+ * @param e
  */
 const handleSmartModeScroll = (e: Event): void => {
   const target = e.target as HTMLElement;

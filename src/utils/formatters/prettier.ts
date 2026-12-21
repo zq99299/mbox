@@ -19,7 +19,7 @@ import * as parserYaml from 'prettier/plugins/yaml';
 import * as parserMarkdown from 'prettier/plugins/markdown';
 import * as parserGraphql from 'prettier/plugins/graphql';
 import type { FormatResult, FormatError } from './types';
-import { PRETTIER_LANGUAGE_MAP, ERROR_MESSAGE_MAP } from './types';
+import { PRETTIER_LANGUAGE_MAP } from './types';
 
 /**
  * Prettier 支持的语言列表
@@ -172,7 +172,7 @@ const generateSuggestion = (errorMessage: string, line?: number): string | undef
     [/Unexpected end/i, '代码可能不完整，请检查是否缺少结束符号'],
     [/Duplicate key/i, '对象中存在重复的键名，请检查并修改'],
     [/Unexpected string/i, '字符串格式可能有误，请检查引号是否匹配'],
-    [/exactly one expression.*unexpected character.*[`\'"]:/i, '可能是 JSON 对象缺少外层花括号 {}，请检查代码结构'],
+    [/exactly one expression.*unexpected character.*[`'"]:/i, '可能是 JSON 对象缺少外层花括号 {}，请检查代码结构'],
   ];
 
   for (const [pattern, suggestion] of suggestionMap) {

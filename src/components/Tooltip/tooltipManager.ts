@@ -39,6 +39,7 @@ let showTimer: ReturnType<typeof setTimeout> | null = null;
 /**
  * 获取全局共享的提示框 DOM 元素
  * 首次调用时懒创建并挂载到 body，后续调用直接返回缓存
+ * @returns 提示框 DOM 元素
  */
 function getTooltipEl(): HTMLElement {
   if (!tooltipEl) {

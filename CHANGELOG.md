@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.2](https://github.com/zq99299/mbox/compare/v1.7.1...v1.7.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **analytics:** 修复免费版百度统计采集不到工具动作数据 ([2c64f9a](https://github.com/zq99299/mbox/commit/2c64f9a8ce0619c5c63fd81c2f483a4a14543952))
+
 ## [1.7.1](https://github.com/zq99299/mbox/compare/v1.7.0...v1.7.1) (2026-12-14)
 
 

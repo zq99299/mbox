@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * Tooltip 单例管理器
  *

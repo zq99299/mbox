@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * 生成示例数据的工具函数
  * 该文件用于管理和生成各种类型的 JSON 示例数据

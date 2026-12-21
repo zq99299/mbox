@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * JSON 工具类型定义
  * 定义 JSON 格式化工具相关的 TypeScript 接口

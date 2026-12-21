@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * 树形视图行数统计校准测试
  * 用真实 vue-json-pretty 渲染出的 DOM 行数校准估算逻辑，

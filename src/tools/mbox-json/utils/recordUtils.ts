@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * 历史记录/收藏记录域的纯函数与配置
  * 消费方：jsonStore（记录的生成、去重、容量控制）

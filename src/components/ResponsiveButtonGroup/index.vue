@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 mrcode -->
+
 <template>
   <!-- 响应式按钮组容器 -->
   <div ref="buttonGroupRef" class="responsive-button-group">

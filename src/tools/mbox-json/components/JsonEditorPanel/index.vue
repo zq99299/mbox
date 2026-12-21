@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 mrcode -->
+
 <template>
   <div class="json-editor-panel" :class="{ 'is-compact': compact }">
     <div class="status-bar">

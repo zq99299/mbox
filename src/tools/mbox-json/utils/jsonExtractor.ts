@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * JSON 提取器
  * 从日志文本中智能识别和提取一段或多段 JSON 字符串

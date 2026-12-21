@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 mrcode -->
+
 <template>
   <div class="code-diff-container">
     <!-- 头部区域：标题和操作按钮 -->

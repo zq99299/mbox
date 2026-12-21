@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * 树形视图行数估算
  * 依赖 vue-json-pretty 的初始折叠规则，库升级时需用 treeRows.spec 重新校准

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * 代码对比工具元数据
  * 定义工具的基本信息和版本更新日志

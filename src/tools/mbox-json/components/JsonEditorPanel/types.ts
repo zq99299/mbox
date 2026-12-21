@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * JsonEditorPanel 组件类型定义
  * 定义 JSON 编辑器面板组件的 Props、Emits 和 Expose 接口

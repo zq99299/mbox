@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 import { initAnalytics, trackExtensionLifecycle } from './utils/analytics'
 import { initHeaderSync } from './background/headerSync'
 import { initHeaderMonitor } from './background/headerMonitor'

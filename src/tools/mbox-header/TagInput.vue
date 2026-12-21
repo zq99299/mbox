@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 mrcode -->
+
 <template>
   <div class="tag-input">
     <span v-for="value in values" :key="value" class="tag-input-tag">

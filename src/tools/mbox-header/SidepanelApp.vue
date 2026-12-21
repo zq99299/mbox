@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 mrcode -->
+
 <template>
   <div class="header-sidepanel">
     <!-- 顶部：标题 + 总开关 + 操作按钮组 -->

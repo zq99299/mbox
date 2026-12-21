@@ -3,7 +3,7 @@
   "name": "mbox",
   "description": "我的工具箱",
   "version": "1.7.1",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "author": {
     "name": "mrcode",

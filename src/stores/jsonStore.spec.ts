@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 /**
  * jsonStore 单元测试
  * 覆盖：同数据保存节流、跨页同步原地更新

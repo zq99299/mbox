@@ -1,5 +1,7 @@
 # mbox 我的工具箱
 
+[![release](https://img.shields.io/github/v/release/zq99299/mbox?style=flat-square&label=release&color=2ea44f)](https://github.com/zq99299/mbox/releases) [![license](https://img.shields.io/github/license/zq99299/mbox?style=flat-square&color=2ea44f)](LICENSE)
+
 面向开发者的浏览器扩展工具箱：JSON 格式化、代码对比、请求头改写。所有数据在本地处理，不上传服务器，断网也能用。
 
 目前只在 Chrome 上验证过，Edge 和 Firefox 未测试，不提供支持。
@@ -75,4 +77,8 @@ npm run build    # 生产构建，输出到 dist/
 
 ## 许可证
 
-MIT License
+本项目采用 [GNU Affero 通用公共许可证 v3.0](LICENSE)（AGPL-3.0-only）授权。
+
+你可以自由使用、修改和分发本项目。约束只有一条：把修改后的版本对外分发，或把它作为网络服务提供给用户时，必须同样以 AGPL-3.0 开放完整源码并保留版权声明。
+
+Copyright (c) 2026 mrcode

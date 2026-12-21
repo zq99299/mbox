@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 mrcode
+
 import { createApp } from 'vue';
 import PopupApp from './PopupApp.vue';
 import '../styles/reset.scss'
